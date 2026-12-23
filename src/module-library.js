@@ -7,7 +7,7 @@
 // Ajouter un module = un appel à define() : aucune autre modification n'est nécessaire (liste des zones, Paramètres › Général, espaces).
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const app = document.querySelector('.app'); if (!app) return;
   const API = () => window.api || {};
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -15,7 +15,7 @@
   const say = m => { try { (window.notify || (() => {}))(m); } catch {} };
   const errText = e => String((e && e.message) || e || 'erreur').replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '');
   const openSettings = s => { try { window.ccOpenSettings && window.ccOpenSettings(s); } catch {} };
-  const time = ms => new Date(ms).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const time = ms => new Date(ms).toLocaleTimeString(trad.regle('fr-BE'), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const empty = (box, txt, hint) => { const d = mk('div', 'zlib-empty'); d.appendChild(mk('div', 'zlib-empty-t', txt)); if (hint) d.appendChild(mk('div', 'zlib-empty-h', hint)); box.appendChild(d); return d; };
 
   // ---------------------------------------------------------------- journal d'activité (mémoire seulement, jamais écrit sur le disque)
@@ -267,7 +267,7 @@
       box.appendChild(row(!d ? '⚪' : d.ok ? '✅' : '⛔', 'Test OmniRoute : ' + (!d ? 'aucun dans cette session' : d.ok ? 'réussi' : 'échec'), d ? 'HTTP ' + (d.status || '—') + (d.ms != null ? ' · ' + d.ms + ' ms' : '') + (d.requested ? ' · ' + d.requested : '') : ''));
       // Rapport enregistré par l'auto-test réel (instance-selftest.js) : passed / total / summary / endedAt.
       if (st && Number.isFinite(st.total)) {
-        const when = st.endedAt || st.startedAt ? new Date(st.endedAt || st.startedAt).toLocaleString('fr-BE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        const when = st.endedAt || st.startedAt ? new Date(st.endedAt || st.startedAt).toLocaleString(trad.regle('fr-BE'), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
         box.appendChild(row(st.passed === st.total && !st.aborted ? '✅' : '⚠️', 'Auto-test réel des instances : ' + st.passed + ' / ' + st.total, (when ? 'le ' + when + ' · ' : '') + String(st.summary || '').slice(0, 220)));
       } else box.appendChild(row('⚪', 'Auto-test réel des instances : aucun résultat enregistré', 'Paramètres › OmniRoute › « Lancer les tests réels ».'));
       // Diagnostic de démarrage (startup-check.js) et avertissements du voyant de santé : réels, avec renvoi vers l'action à faire.

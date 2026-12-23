@@ -7,6 +7,7 @@
 //   - Paramètres › Capacités : état réel de chaque capacité et de chaque mode.
 // Aucune priorité de routage n'est modifiée ici.
 (function () {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   'use strict';
   const M = window.aiModes, CAP = window.capabilities, CL = window.capabilitiesLib;
   if (!M || !CAP || !CL) return;
@@ -82,7 +83,7 @@
   };
   const MM_KEY = 'modeMethods.v1';
   const overrides = () => { try { const o = JSON.parse(localStorage.getItem(MM_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
-  function methodOf(m) { if (!m) return ''; const o = overrides(); if (typeof o[m.id] === 'string') return o[m.id]; if (!m.builtin) return m.extra && typeof m.extra.method === 'string' ? m.extra.method : ''; return METHODS[m.id] || ''; }
+  function methodOf(m) { if (!m) return ''; const o = overrides(); if (typeof o[m.id] === 'string') return o[m.id]; if (!m.builtin) return m.extra && typeof m.extra.method === 'string' ? m.extra.method : ''; return trad.msg(METHODS[m.id] || ''); }
   function setMethod(id, text) { const o = overrides(); if (text == null) delete o[id]; else o[id] = String(text).slice(0, 2000); try { localStorage.setItem(MM_KEY, JSON.stringify(o)); } catch {} }
   window.modeMethodNote = () => { const m = M.getActive(); const t = methodOf(m).trim(); return t ? 'MÉTHODE DE TRAVAIL DU MODE « ' + m.name + ' » (à suivre pour cette demande, sauf consigne contraire de l’utilisateur) :\n' + t : null; };
   if (typeof window.ccRegisterSection === 'function') window.ccRegisterSection('mode-methods', 'Méthodes des Modes IA', async (box, ui) => {

@@ -2,7 +2,7 @@
 // Lecture seule tant que l'utilisateur ne clique pas sur une action (démarrer une instance, créer les clés éphémères, ouvrir un réglage).
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const API = () => window.api || {};
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const say = m => { try { (window.notify || (() => {}))(m); } catch {} };

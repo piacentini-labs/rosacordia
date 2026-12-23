@@ -3,6 +3,7 @@
 // Aucun fichier n'est copié dans l'application : le projet désigne un dossier, dont la taille ne dépend que du disque.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = window, lib = W.moduleLibrary; if (!lib) return;
   const api = () => W.api || {};
   const LABEL = { lecture: 'lecture seule', ecriture: 'lecture et écriture', complet: 'gestion complète' };
@@ -75,7 +76,7 @@
 
   const size = n => n < 1024 ? n + ' o' : n < 1048576 ? (n / 1024).toFixed(0) + ' Ko' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' Mo' : (n / 1073741824).toFixed(2) + ' Go';
   // Nom d'une version = date UTC (2027-01-02T03-04-05-006Z) : affichée à l'heure du PC.
-  const when = s => new Date(String(s).replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z.*$/, 'T$1:$2:$3.$4Z')).toLocaleString('fr-BE');
+  const when = s => new Date(String(s).replace(/T(\d\d)-(\d\d)-(\d\d)-(\d+)Z.*$/, 'T$1:$2:$3.$4Z')).toLocaleString(trad.regle('fr-BE'));
   // Conversion d'un livrable texte : même export Word / PDF que pour les discussions.
   async function convert(p, name, fmt) {
     const title = name.replace(/\.(md|txt)$/i, '');
@@ -94,7 +95,7 @@
       if (!list.length) body.appendChild(mk('div', 'zlib-meta', 'Aucun document. Sous une réponse de l’IA, cliquez sur « 📦 Garder dans le projet ».'));
       for (const f of list) {
         const item = mk('div', 'prj-card');
-        item.append(mk('div', 'zlib-txt', f.name), mk('div', 'zlib-meta', size(f.size) + ' · ' + new Date(f.mtime).toLocaleString('fr-BE') + (f.versions ? ' · ' + f.versions + ' version(s) gardée(s)' : '')));
+        item.append(mk('div', 'zlib-txt', f.name), mk('div', 'zlib-meta', size(f.size) + ' · ' + new Date(f.mtime).toLocaleString(trad.regle('fr-BE')) + (f.versions ? ' · ' + f.versions + ' version(s) gardée(s)' : '')));
         const acts = mk('div', 'zlib-acts');
         acts.appendChild(btn('📂 Montrer', run(() => api().deliverableReveal(p.id, f.name))));
         if (f.text) acts.append(btn('⤓ Word', run(() => convert(p, f.name, 'docx'))), btn('⤓ PDF', run(() => convert(p, f.name, 'pdf'))));

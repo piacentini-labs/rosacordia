@@ -2,7 +2,7 @@
 // Le texte affiché est celui de NOTICE-BRAND.md, à la racine du programme : une seule source, lisible sans connexion.
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = window, D = document; if (typeof W.ccRegisterSection !== 'function') return;
   const mk = (tag, cls, txt) => { const e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 

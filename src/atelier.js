@@ -9,7 +9,7 @@
 // Vérification (étape finale) : renvois [n] existants, sources réellement citées, illustration et audio réellement produits → « vérifié »,
 // « vérifié avec réserves » ou « non vérifié ». Discussion éphémère : rien n'est écrit sur le disque.
 (function () {
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = typeof window !== 'undefined' ? window : globalThis;
 
   // ------------------------------------------------------------------ fonctions pures (testées en Node)
@@ -27,18 +27,18 @@
   const docFormat = g => (/\bpdf\b/i.test(g) ? 'pdf' : /\b(odt|opendocument|libreoffice)\b/i.test(g) ? 'odt' : 'docx');
   const DONE = ['terminé', 'vérifié'], FINAL = ['terminé', 'vérifié', 'impossible'];
   const CMD_RE = /^\s*\/atelier\b[\s:,-]*/i;
-  const isCommand = q => CMD_RE.test(String(q || ''));
-  const goalOf = q => String(q || '').replace(CMD_RE, '').trim();
+  const isCommand = q => CMD_RE.test(String(q || '')) || !!trad.demande('atelier', q);
+  const goalOf = q => String(q || '').replace(CMD_RE, '').replace((trad.demande('atelier', q) || [''])[0], '').trim();
   /** Plan d'étapes d'après la demande et les pièces jointes (déterministe, sans appel au modèle). */
   function planFor(goal, { docs = 0 } = {}) {
     const g = String(goal || '');
     const types = [];
     if (docs > 0) types.push('documents');
-    if (!docs || /(recherch|sources?|internet|en ligne|\bweb\b|actualit|compl[eé]t|manquant|v[ée]rifi|[ée]tat de l['’]art|compar|r[ée]cent)/i.test(g)) types.push('recherche');
+    if (!docs || /(recherch|sources?|internet|en ligne|\bweb\b|actualit|compl[eé]t|manquant|v[ée]rifi|[ée]tat de l['’]art|compar|r[ée]cent)/i.test(g) || trad.demande('atelierRecherche', g)) types.push('recherche');
     types.push('redaction');
-    if (/(illustr|\bimages?\b|visuel|sch[ée]ma|dessin|photo|affiche|infographie)/i.test(g)) types.push('image');
-    if (/(audio|\bvoix\b|[ée]couter|podcast|à voix haute|version (orale|audio|parl[ée]e)|narrat|lire à haute)/i.test(g)) types.push('audio');
-    if (DOC_OUT.test(g)) types.push('document');
+    if (/(illustr|\bimages?\b|visuel|sch[ée]ma|dessin|photo|affiche|infographie)/i.test(g) || trad.demande('atelierImage', g)) types.push('image');
+    if (/(audio|\bvoix\b|[ée]couter|podcast|à voix haute|version (orale|audio|parl[ée]e)|narrat|lire à haute)/i.test(g) || trad.demande('atelierAudio', g)) types.push('audio');
+    if (DOC_OUT.test(g) || trad.demande('atelierDocument', g)) types.push('document');
     types.push('verification');
     return types.map((type, i) => ({ id: 's' + (i + 1), type, status: 'en attente', result: null, error: null, ...(type === 'document' ? { format: docFormat(g) } : {}) }));
   }
@@ -118,10 +118,10 @@
       if (st.webContext) parts.push(st.webContext);
       const missing = [docs && !DONE.includes(docs.status) ? 'lecture des documents : ' + (docs.error || 'non faite') : '', rec && !DONE.includes(rec.status) ? 'recherche Internet : ' + (rec.error || 'non faite') : ''].filter(Boolean);
       const wantImg = !!stepOf(st, 'image');
-      const prompt = (parts.length ? parts.join('\n\n---\n\n') + '\n\n---\n' : '') + 'TÂCHE : ' + st.goal + '\n\nRédige en français une synthèse structurée (titres Markdown, paragraphes courts). ' +
+      const prompt = (parts.length ? parts.join('\n\n---\n\n') + '\n\n---\n' : '') + 'TÂCHE : ' + st.goal + '\n\nRédige en ' + (trad.langueIA ? trad.langueIA() : 'français') + ' une synthèse structurée (titres Markdown, paragraphes courts). ' +
         (st.webContext ? 'Cite les sources Internet avec leur numéro [n] ; n’invente aucune source. ' : '') + (st.docText ? 'Pour les documents joints, indique le document (et la page si elle est connue). ' : '') +
         (missing.length ? 'Étapes qui n’ont PAS pu être faites (dis-le dans la synthèse, sans combler par des inventions) : ' + missing.join(' ; ') + '. ' : '') +
-        'Distingue ce qui vient des documents ou des sources et ce qui vient de tes connaissances générales. Termine par une section « Limites ».' +
+        'Distingue ce qui vient des documents ou des sources et ce qui vient de tes connaissances générales. Termine par une section « ' + trad.msg('Limites') + ' ».' +
         (wantImg ? '\nAjoute à la toute fin une ligne unique : « ILLUSTRATION : » suivie d’une description EN ANGLAIS d’une image d’illustration (sujet, composition, style), sans texte écrit dans l’image.' : '');
       const t = await W.askModelOnce(prompt, ctx.chat, 'Tu es un rédacteur rigoureux. Tu ne prétends jamais avoir lu ou vérifié ce qui ne t’a pas été fourni.');
       const sp = splitIllustration(t);
@@ -281,7 +281,7 @@
     const fmt = document.querySelector('.fmtbar'), input = document.getElementById('input'), web = document.getElementById('webBtn');
     if (fmt && input) {
       const b = mk('button', 'att-btn', '🧩'); b.type = 'button'; b.id = 'atelierBtn'; b.title = trad('Atelier : tâche en plusieurs étapes réelles (documents joints, recherche, synthèse sourcée, illustration, version audio, vérification). Écrivez votre demande après « /atelier ».'); b.setAttribute('aria-label', trad('Atelier multimodal'));
-      b.onclick = () => { if (!isCommand(input.value)) input.value = '/atelier ' + input.value.replace(/^\s+/, ''); input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch {} };
+      b.onclick = () => { if (!isCommand(input.value)) input.value = trad.msg('/atelier') + ' ' + input.value.replace(/^\s+/, ''); input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch {} };
       if (web && web.after) web.after(b); else fmt.appendChild(b);
     }
   } catch {}

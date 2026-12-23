@@ -1,6 +1,6 @@
 'use strict';
 (function () {
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = typeof window !== 'undefined' ? window : globalThis;
   const doc = typeof document !== 'undefined' ? document : null;
   if (!doc || !W.freeModel || !W.freeModelLib) return;

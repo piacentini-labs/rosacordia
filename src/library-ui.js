@@ -3,6 +3,7 @@
 // Sélection multiple (4b) : par identifiants stables, conservée quand on change de filtre ; aucune limite de nombre.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = window, lib = W.moduleLibrary; if (!lib) return;
   const api = () => W.api || {};
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -12,7 +13,7 @@
   const run = fn => async () => { try { await fn(); } catch (e) { say('Erreur : ' + errText(e)); } };
   const CAT = { document: ['📄', 'Documents'], tableur: ['📊', 'Tableurs'], presentation: ['📽️', 'Présentations'], image: ['🖼️', 'Images'], video: ['🎬', 'Vidéos'], audio: ['🎵', 'Audio'], archive: ['🗜️', 'Archives'], autre: ['📎', 'Autres'] };
   const size = n => n < 1024 ? n + ' o' : n < 1048576 ? (n / 1024).toFixed(0) + ' Ko' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' Mo' : (n / 1073741824).toFixed(2) + ' Go';
-  const date = ms => ms ? new Date(ms).toLocaleDateString('fr-BE') : '—';
+  const date = ms => ms ? new Date(ms).toLocaleDateString(trad.regle('fr-BE')) : '—';
   const PAGE = 200; // affichage par tranches : la liste complète reste cherchable et triable
   const SORTS = { recent: ['Plus récents', (a, b) => b.mtime - a.mtime], ancien: ['Plus anciens', (a, b) => a.mtime - b.mtime], nom: ['Nom (A → Z)', (a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true })], gros: ['Plus gros', (a, b) => b.size - a.size], petit: ['Plus petits', (a, b) => a.size - b.size] };
 
@@ -63,7 +64,7 @@
   async function details(item, panel, done) {
     panel.replaceChildren(mk('div', 'zlib-meta', 'Aperçu…'));
     const head = mk('div', 'prj-name', item.name), info = mk('div', 'lib-info');
-    for (const [k, v] of [['Format', (item.ext || 'sans extension').toUpperCase() + ' · ' + CAT[item.category][1]], ['Taille', size(item.size)], ['Modifié le', item.mtime ? new Date(item.mtime).toLocaleString('fr-BE') : '—'], ['Origine', item.source], ['Projet', item.projectName || 'aucun'], ['Emplacement', item.path]]) {
+    for (const [k, v] of [['Format', (item.ext || 'sans extension').toUpperCase() + ' · ' + CAT[item.category][1]], ['Taille', size(item.size)], ['Modifié le', item.mtime ? new Date(item.mtime).toLocaleString(trad.regle('fr-BE')) : '—'], ['Origine', item.source], ['Projet', item.projectName || 'aucun'], ['Emplacement', item.path]]) {
       info.append(mk('span', 'zlib-meta', k), mk('span', null, v));
     }
     const acts = mk('div', 'zlib-acts'), view = mk('div', 'lib-preview');

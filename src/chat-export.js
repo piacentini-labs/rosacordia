@@ -4,6 +4,8 @@
 // de simples archives ZIP (méthode « stockée ») construites ici ; le PDF est produit par Electron (main.js) à partir de html().
 // Deux niveaux : « propre » (échanges lisibles) et « technique » (+ heure, stratégie, modèle réel, instance, journal de l'agent).
 (function (root) {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
+  // Le contenu est composé en français ; ce que l'application y ajoute (intitulés, résumé de l'agent, journal) est traduit à la sortie.
   const ROLE = { user: 'MOI', assistant: 'IA' };
   const PLACEHOLDER = /^(Réflexion…|Codex travaille…)$/;
   const PHASES = { search: 'Recherche', read: 'Lecture', edit: 'Modification', run: 'Exécution', verify: 'Vérification' };
@@ -43,23 +45,23 @@
     if (v.provider) p.push('fournisseur ' + v.provider);
     if (v.instance) p.push('instance ' + v.instance + (v.account ? ' / ' + v.account : ''));
     if (v.decision) p.push('décision OmniRoute : ' + v.decision);
-    return p.join(' · ');
+    return p.map(trad.msg).join(' · ');
   }
   function activitySummary(a, technical) {
     const L = [];
     const state = { running: 'en cours', done: 'terminée', stopped: 'arrêtée par l’utilisateur', guard: 'arrêtée par un garde-fou', human: 'en attente de l’utilisateur', error: 'erreur bloquante' }[a.state] || a.state;
-    L.push('Tâche de l’agent — ' + state + (a.reason ? ' (' + a.reason + ')' : ''));
-    if (a.goal) L.push('Objectif : ' + a.goal);
+    L.push(trad.msg('Tâche de l’agent') + ' — ' + trad.msg(state) + (a.reason ? ' (' + trad.msg(a.reason) + ')' : ''));
+    if (a.goal) L.push(trad.msg('Objectif : ') + a.goal);   // l'objectif, les fichiers et les étapes viennent de l'utilisateur ou de l'IA : jamais traduits
     const parts = [(a.actions || 0) + ' action(s)'];
     if ((a.files || []).length) parts.push((a.files || []).length + ' fichier(s) créé(s)/modifié(s)');
     if (a.recovered) parts.push(a.recovered + ' erreur(s) récupérée(s)');
     if (a.failed) parts.push(a.failed + ' échec(s) de commande');
-    L.push(parts.join(' · '));
-    const ph = phaseLine(a.phases); if (ph) L.push('Étapes : ' + ph);
-    if ((a.files || []).length) L.push('Fichiers : ' + a.files.join(', '));
+    L.push(parts.map(trad.msg).join(' · '));
+    const ph = phaseLine(a.phases); if (ph) L.push(trad.msg('Étapes : ') + ph);
+    if ((a.files || []).length) L.push(trad.msg('Fichiers : ') + a.files.join(', '));
     if (a.model) L.push(a.model);
-    if (Array.isArray(a.plan) && a.plan.length) L.push('Plan : ' + a.plan.map((p, i) => (i + 1) + '. ' + p.step + ' [' + p.status + ']').join(' ; '));
-    if (technical) { const j = journalText(a); if (j) L.push('', 'Journal de travail :', j); }
+    if (Array.isArray(a.plan) && a.plan.length) L.push(trad.msg('Plan : ') + a.plan.map((p, i) => (i + 1) + '. ' + p.step + ' [' + p.status + ']').join(' ; '));
+    if (technical) { const j = journalText(a); if (j) L.push('', trad.msg('Journal de travail :'), ...j.split('\n')); }
     return L.join('\n');
   }
   // Journal lisible : heure · action · outil · fichier · résultat. Un événement « act » porte tool/file/ok/res (voir renderer.js).
@@ -73,30 +75,30 @@
     return out;
   }
   function journalText(a) {
-    return journalLines(a).map(l => (l.time ? l.time + ' · ' : '') + l.action + (l.tool ? ' · outil : ' + l.tool : '') + (l.file ? ' · fichier : ' + l.file : '') + (l.cmd ? ' · commande : ' + l.cmd : '') + (l.ok === false ? ' · ÉCHEC' : l.ok === true ? ' · OK' : '') + (l.res ? ' · ' + l.res : '')).join('\n');
+    return journalLines(a).map(l => (l.time ? l.time + ' · ' : '') + l.action + (l.tool ? ' · outil : ' + l.tool : '') + (l.file ? ' · fichier : ' + l.file : '') + (l.cmd ? ' · commande : ' + l.cmd : '') + (l.ok === false ? ' · ÉCHEC' : l.ok === true ? ' · OK' : '') + (l.res ? ' · ' + l.res : '')).map(trad.msg).join('\n');
   }
   function normalize(chat, opts) {
     const technical = !!(opts && opts.technical), out = [];
     for (const m of (chat && chat.messages) || []) {
       if (!m) continue;
       if (m.activity && typeof m.activity === 'object') { out.push({ role: 'assistant', kind: 'activity', text: activitySummary(m.activity, technical), at: m.at, activity: m.activity }); continue; }
-      let text = clean(m.text);
+      let text = m.media || m.meta ? trad.msg(clean(m.text)) : clean(m.text);
       if (m.media && typeof m.media === 'object') {
         const t = m.media.trace || {};
-        text = text + (m.media.prompt ? '\nDemande : ' + m.media.prompt : '') + (technical && t.used ? '\nMoteur : ' + t.used + (t.model ? ' / ' + t.model : '') : '') + (m.media.file ? '\nFichier : ' + m.media.file : '');
+        text = text + (m.media.prompt ? '\n' + trad.msg('Demande : ') + m.media.prompt : '') + (technical && t.used ? '\n' + trad.msg('Moteur : ') + t.used + (t.model ? ' / ' + t.model : '') : '') + (m.media.file ? '\n' + trad.msg('Fichier : ') + m.media.file : '');
       }
       if (!text.trim() || PLACEHOLDER.test(text.trim())) continue;
       // Sources Internet consultées : sans elles, les renvois [1], [2]… d'une réponse exportée ou copiée ne mènent nulle part.
       if (m.role !== 'user' && Array.isArray(m.sources) && m.sources.length) {
-        const d = s => { const x = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s.date || ''); return x ? ', ' + (s.dateKind || 'datée') + ' le ' + x[3] + '/' + x[2] + '/' + x[1] : ''; };
-        text += '\n\n' + (m.deepQueries && m.deepQueries.length ? 'Sources consultées (recherche approfondie : ' + m.deepQueries.map(q => '« ' + clean(q) + ' »').join(', ') + ') :' : 'Sources consultées :') + '\n'
-          + m.sources.slice(0, 40).map(s => '- [' + s.n + '] ' + clean(s.title || s.url) + ' — ' + clean(s.url) + d(s) + (s.read ? '' : ' (extrait du moteur de recherche seulement)')).join('\n');
-      } else if (m.role !== 'user' && m.webNote) text += '\n\n' + clean(m.webNote);
+        const d = s => { const x = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s.date || ''); return x ? ', ' + trad.msg((s.dateKind || 'datée') + ' le') + ' ' + x[3] + '/' + x[2] + '/' + x[1] : ''; };
+        text += '\n\n' + (m.deepQueries && m.deepQueries.length ? trad('Sources consultées (recherche approfondie : {0}) :', m.deepQueries.map(q => '« ' + clean(q) + ' »').join(', ')) : trad.msg('Sources consultées :')) + '\n'
+          + m.sources.slice(0, 40).map(s => '- [' + s.n + '] ' + clean(s.title || s.url) + ' — ' + clean(s.url) + d(s) + (s.read ? '' : trad.msg(' (extrait du moteur de recherche seulement)'))).join('\n');
+      } else if (m.role !== 'user' && m.webNote) text += '\n\n' + trad.msg(clean(m.webNote));
       out.push({ role: m.role === 'user' ? 'user' : 'assistant', kind: m.meta ? 'note' : 'text', text, at: m.at, via: m.via });
     }
     return out;
   }
-  const label = n => n.kind === 'note' ? 'NOTE' : n.kind === 'activity' ? 'AGENT' : ROLE[n.role];
+  const label = n => n.kind === 'note' ? 'NOTE' : n.kind === 'activity' ? 'AGENT' : trad.msg(ROLE[n.role]);
 
   // ---- Copie : une réponse, un échange, toute la conversation (texte brut lisible) ----
   function block(n, technical) {
@@ -125,16 +127,16 @@
   // ---- Export Markdown / TXT ----
   function header(chat, opts) {
     const o = opts || {};
-    return { title: clean((chat && chat.title) || 'Discussion'), lines: [
+    return { title: clean((chat && chat.title !== 'Nouvelle discussion' && chat.title) || trad.msg((chat && chat.title) || 'Discussion')), lines: [
       'Exporté le ' + dateFr(o.now || Date.now()) + (o.version ? ' — Rosacorde ' + o.version : ''),
       ...(chat && chat.id ? ['Discussion : ' + chat.id] : []),
       ...(o.technical && chat && chat.root ? ['Racine de travail : ' + chat.root] : [])
-    ] };
+    ].map(trad.msg) };
   }
   function toMarkdown(chat, opts) {
     const h = header(chat, opts), technical = !!(opts && opts.technical), L = ['# ' + h.title, '', ...h.lines.map(x => '*' + x + '*'), ''];
     for (const n of normalize(chat, opts)) {
-      L.push('## ' + { user: 'Moi', assistant: 'IA' }[n.role] + (n.kind === 'activity' ? ' (agent)' : n.kind === 'note' ? ' (note)' : '') + (technical && n.at ? ' — ' + hms(n.at) : ''), '');
+      L.push('## ' + trad.msg({ user: 'Moi', assistant: 'IA' }[n.role]) + (n.kind === 'activity' ? ' (agent)' : n.kind === 'note' ? ' (note)' : '') + (technical && n.at ? ' — ' + hms(n.at) : ''), '');
       L.push(n.kind === 'activity' || n.kind === 'note' ? '```\n' + n.text.replace(/```/g, '’’’') + '\n```' : n.text, '');
       if (technical && n.via) { const v = viaText(n.via); if (v) L.push('> ' + v, ''); }
     }
@@ -181,7 +183,7 @@
     for (const x of h.lines) B.push({ t: 'p', text: x, small: true });
     for (const n of normalize(chat, opts)) {
       // opts.document : document autonome (rapport de l'Atelier…) — le contenu seul, sans les intitulés « Moi » / « IA ».
-      if (!(opts && opts.document)) B.push({ t: 'h', level: 2, text: { user: 'Moi', assistant: 'IA' }[n.role] + (n.kind === 'activity' ? ' (agent)' : n.kind === 'note' ? ' (note)' : '') + (technical && n.at ? ' — ' + hms(n.at) : '') });
+      if (!(opts && opts.document)) B.push({ t: 'h', level: 2, text: trad.msg({ user: 'Moi', assistant: 'IA' }[n.role]) + (n.kind === 'activity' ? ' (agent)' : n.kind === 'note' ? ' (note)' : '') + (technical && n.at ? ' — ' + hms(n.at) : '') });
       if (n.kind === 'activity' || n.kind === 'note') B.push({ t: 'code', text: n.text });
       else { const mb = mdBlocks(n.text); if (opts && opts.document && mb[0] && mb[0].t === 'h' && mb[0].text.trim() === h.title.trim()) mb.shift(); B.push(...mb); } // document : titre non répété
       if (technical && n.via) { const v = viaText(n.via); if (v) B.push({ t: 'p', text: v, small: true }); }
@@ -201,7 +203,7 @@
       else if (b.t === 'code') o.push('<pre>' + esc(b.text) + '</pre>');
       else if (b.t === 'hr') o.push('<hr>');
     }
-    return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(header(chat, opts).title) + '</title><style>' +
+    return '<!doctype html><html lang="' + trad.regle('fr') + '"><head><meta charset="utf-8"><title>' + esc(header(chat, opts).title) + '</title><style>' +
       'body{font-family:Segoe UI,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#111;margin:0}h1{font-size:20pt;margin:0 0 4pt}h2{font-size:13pt;margin:16pt 0 4pt;padding-top:6pt;border-top:1px solid #ccc}h3{font-size:12pt}h4{font-size:11pt}' +
       'p{margin:0 0 6pt;overflow-wrap:anywhere}p.small{font-size:9pt;color:#666}p.quote{border-left:3px solid #bbb;padding-left:8pt;color:#444}p.li{padding-left:14pt;text-indent:-12pt}p.li span{display:inline-block;width:12pt;text-indent:0}' +
       'pre{background:#f3f3f5;border:1px solid #ddd;border-radius:4pt;padding:6pt 8pt;font:9pt Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{font:9.5pt Consolas,monospace;background:#f3f3f5;padding:0 2pt}hr{border:0;border-top:1px solid #ccc}' +

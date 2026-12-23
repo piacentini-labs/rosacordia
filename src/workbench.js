@@ -6,7 +6,7 @@
 // Tout est persistant via le magasin de configuration (configClient) avec un miroir local qui évite tout « flash » au démarrage.
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const WL = window.workspacesLib, AL = window.appearanceLib, Z = window.zoneLayout, CC = window.configClient;
   if (!WL || !AL || !Z) return;
   const API = () => window.api || {};

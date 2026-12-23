@@ -7,9 +7,10 @@
 // Rien n'est modifié ici ; aucun appel à un modèle ; aucune clé lue.
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const api = W.api || {};
   const mk =(tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const when = t => { if (!t) return '—'; const d = new Date(t); if (isNaN(d)) return '—'; const s = (Date.now() - d) / 1000; return s < 90 ? 'à l’instant' : s < 5400 ? 'il y a ' + Math.round(s / 60) + ' min' : s < 129600 ? 'il y a ' + Math.round(s / 3600) + ' h' : d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR').slice(0, 5); };
+  const when = t => { if (!t) return '—'; const d = new Date(t); if (isNaN(d)) return '—'; const s = (Date.now() - d) / 1000; return s < 90 ? 'à l’instant' : s < 5400 ? 'il y a ' + Math.round(s / 60) + ' min' : s < 129600 ? 'il y a ' + Math.round(s / 3600) + ' h' : d.toLocaleDateString(trad.regle('fr-FR')) + ' ' + d.toLocaleTimeString(trad.regle('fr-FR')).slice(0, 5); };
   const safe = async f => { try { return await f(); } catch { return null; } };
   const TASK = { running: 'en cours', waiting_human: 'attend votre réponse', stopped: 'arrêtée', interrupted: 'interrompue', failed: 'en échec', done: 'terminée' };
   const INST = { ok: 'en marche', stopped: 'arrêtée', starting: 'démarrage', unknown: 'état inconnu', auth: 'clé refusée', error: 'erreur', down: 'injoignable', degraded: 'dégradée' };
@@ -92,7 +93,7 @@
     const At = S.ateliers;
     openIn(card('🧩', 'Ateliers (tâches en plusieurs étapes)', At.unfinished.length ? 2 : At.reserves ? 1 : 0, [At.total + ' atelier(s) · ' + At.unfinished.length + ' inachevé(s) · ' + At.reserves + ' terminé(s) avec réserves', ...At.unfinished.slice(0, 3).map(a => '• « ' + String(a.goal || '').slice(0, 60) + ' » — ' + a.state + ', ' + a.done + '/' + a.steps + ' étape(s)' + (canOpen(a.chatId) ? '' : ' (▶ Reprendre dans sa discussion)'))], null), At.unfinished, a => a.goal);
     const E = S.errors;
-    card('🧾', 'Erreurs récentes (session)', E.some(e => e.level === 'error') ? 3 : E.length ? 1 : 0, E.length ? E.map(e => (e.level === 'error' ? '✗ ' : '⚠ ') + new Date(e.at).toLocaleTimeString('fr-FR').slice(0, 5) + ' — ' + e.text.slice(0, 110)) : ['Aucune erreur ni avertissement depuis l’ouverture.'], null);
+    card('🧾', 'Erreurs récentes (session)', E.some(e => e.level === 'error') ? 3 : E.length ? 1 : 0, E.length ? E.map(e => (e.level === 'error' ? '✗ ' : '⚠ ') + new Date(e.at).toLocaleTimeString(trad.regle('fr-FR')).slice(0, 5) + ' — ' + e.text.slice(0, 110)) : ['Aucune erreur ni avertissement depuis l’ouverture.'], null);
     const M = S.memory;
     card('🧠', 'Mémoire du projet', 0, [M.entries + ' élément(s) dans ' + M.scopes + ' mémoire(s)' + (M.disabled ? ' · ' + M.disabled + ' désactivée(s)' : '')], 'memory', 'Mémoire');
     const Wb = S.web;

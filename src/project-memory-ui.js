@@ -1,5 +1,6 @@
 'use strict';
 (function () {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = typeof window !== 'undefined' ? window : globalThis;
   const api = W.api || {};
   const doc = typeof document !== 'undefined' ? document : null;
@@ -22,7 +23,7 @@
     const r = await api.memoryNote(scopeOf(chat), q);
     return r && r.enabled !== false && r.note ? r : null;
   }
-  const isRemember = q => available() && REMEMBER_RE.test(String(q || ''));
+  const isRemember = q => available() && (REMEMBER_RE.test(String(q || '')) || !!trad.demande('retiens', q));
   async function remember(chat, q) {
     if (chat && chat.ephemeral) return '🧠 Discussion éphémère : rien n’est mémorisé (ouvrez une discussion normale pour enrichir la mémoire du projet).';
     const e = await api.memoryRemember(scopeOf(chat), q);
