@@ -147,17 +147,20 @@
   const SEC_GROUP = { health: 'state', general: 'ui', models: 'ai', routing: 'ai', agent: 'ai', resview: 'res', resources: 'res', providers: 'res', keys: 'res', quotas: 'res', omni: 'res', local: 'res', image: 'media', video: 'media', voice: 'media', avatar: 'media', perms: 'system', storage: 'system', maintenance: 'system', advanced: 'system' };
   let ov = null, body = null, cur = null;
   let instBusy = false; // une action d'instance (démarrer/arrêter) est en cours : ne pas reconstruire la page sous le bouton
+  function fillNav(nav) {
+    const y = nav.scrollTop; nav.textContent = ''; nav.appendChild(el('div', 'cc-nav-h', trad('⚙ Paramètres')));
+    for (const [g, gLabel] of NAV_GROUPS) {
+      const items = SECTIONS.filter(([id]) => (SEC_GROUP[id] || 'system') === g); if (!items.length) continue;
+      nav.appendChild(el('div', 'cc-nav-g', gLabel));
+      for (const [id, label] of items) { const b = el('button', 'cc-nav-i' + (id === cur ? ' on' : ''), trad(label)); b.dataset.sec = id; b.onclick = () => render(id); nav.appendChild(b); }
+    }
+    const close = el('button', 'cc-close', trad('Fermer')); close.onclick = closeSettings; nav.appendChild(close); nav.scrollTop = y;
+  }
   function openSettings(sec = 'health') {
     if (ov) { render(sec); return; }
     ov = el('div', 'cc-overlay');
     const box = el('div', 'cc-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', trad('Paramètres'));
-    const nav = el('nav', 'cc-nav'); nav.appendChild(el('div', 'cc-nav-h', trad('⚙ Paramètres')));
-    for (const [g, gLabel] of NAV_GROUPS) {
-      const items = SECTIONS.filter(([id]) => (SEC_GROUP[id] || 'system') === g); if (!items.length) continue;
-      nav.appendChild(el('div', 'cc-nav-g', gLabel));
-      for (const [id, label] of items) { const b = el('button', 'cc-nav-i', trad(label)); b.dataset.sec = id; b.onclick = () => render(id); nav.appendChild(b); }
-    }
-    const close = el('button', 'cc-close', trad('Fermer')); close.onclick = closeSettings; nav.appendChild(close);
+    const nav = el('nav', 'cc-nav'); fillNav(nav);
     body = el('div', 'cc-body');
     box.append(nav, body); ov.appendChild(box); document.body.appendChild(ov);
     ov.addEventListener('mousedown', e => { if (e.target === ov) closeSettings(); });
@@ -1357,7 +1360,10 @@
   window.ccRegisterSection = (id, label, fn, { group = 'system', after = null } = {}) => {
     if (!/^[a-z][a-z0-9-]{0,31}$/.test(String(id)) || typeof fn !== 'function') return false;
     if (!SECTIONS.some(s => s[0] === id)) { const i = after ? SECTIONS.findIndex(s => s[0] === after) : -1; if (i >= 0) SECTIONS.splice(i + 1, 0, [id, label]); else SECTIONS.push([id, label]); }
-    SEC_GROUP[id] = group; R[id] = box => fn(box, UI); return true;
+    SEC_GROUP[id] = group; R[id] = box => fn(box, UI);
+    // Paramètres déjà ouverts (premier démarrage sans clé : ouverture avant le chargement des derniers scripts) : la rubrique apparaît aussitôt.
+    const nav = ov && ov.querySelector('.cc-nav'); if (nav) fillNav(nav);
+    return true;
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
