@@ -6,6 +6,9 @@
 (function (trad) {
   if (!trad) return;
   const MEDIA = '(?:generate|create|draw|make|produce|design|paint|render|build|give me|show me)';
+  // Néerlandais : verbe en tête (« maak een foto ») ou à la fin d'une demande polie (« kun je een foto maken »).
+  const NL_VERBE = '(?:genereer|maak|teken|schilder|ontwerp|creëer|produceer|geef me|toon me|laat me)', NL_FIN = '(?:maken|genereren|tekenen|schilderen|ontwerpen|creëren|produceren)';
+  const nlMedia = noms => '\\b' + NL_VERBE + '\\b[^.?!\\n]{0,40}\\b(' + noms + ')(?![\\wà-ÿ])|\\b(?:kun|kan|kunt|wil|wilt|zou|zult) (?:je|u|jij)\\b[^.?!\\n]{0,60}\\b(' + noms + ')\\b[^.?!\\n]{0,60}\\b' + NL_FIN + '\\b';
   const REGLES = {
     en: {
       video: new RegExp('\\b' + MEDIA + '\\b[^.?!\\n]{0,40}\\b(videos?|clips?|animations?|films?|movies?)\\b', 'i'),
@@ -38,6 +41,38 @@
       urgent: /\b(immediate|quick) (answer|reply|response)\b|\b(answer|reply)( me)? (now|right away|immediately)\b|\bstop (running|testing|checking)\b|\bwithout (running|testing|checking|changing) anything\b/i,
       demandeInfo: /\?|\bwhat (is|are|does|do)\b|\b(explain|describe|summari[sz]e|tell me|show me)\b|^(how|why|where|which|who)\b/i,
       action: /\b(create|build|fix|repair|modify|edit|add|write|implement|generate|redo|refactor|delete|remove|install|develop|make|improve|put|change|find)\b/i
+    },
+    nl: {
+      video: new RegExp(nlMedia("video(?:['’]s)?|(?:video)?clips?|animaties?|films?|filmpjes?"), 'i'),
+      image: new RegExp(nlMedia("afbeelding(?:en)?|beeld(?:en)?|plaatjes?|illustraties?|foto(?:['’]s)?|tekening(?:en)?|logo(?:['’]s)?|posters?|affiches?|portret(?:ten)?|schilderij(?:en)?|achtergrond(?:en)?|schets(?:en)?|banners?") + '|^\\s*(afbeelding|foto|tekening|illustratie)\\s*:', 'i'),
+      nonImage: /\b(code|script|functie|svg|css|html|component|klasse|docker|container|website|webpagina)\b/i,
+      voix: /\b(lees|zeg|spreek|vertel)\b[^.?!\n]{0,60}\b(voor|hardop|luidop|uit)\b(?=[\s.!?]*$)|\b(lees|zeg|spreek)\b[^.?!\n]{0,40}\b(hardop|luidop)\b|\b(voorlezen|spraaksynthese)\b/i,
+      audio: /\btranscribe(er|ren)\b|\btranscriptie van\b/i,
+      avatar: /\b(sprekende|pratende|geanimeerde) avatar\b/i,
+      web: /\b(vandaag|(deze|dit) (week|maand|jaar)|recente?|onlangs|laatste nieuws|nieuwste|op dit moment|momenteel|actuele?|huidige|nieuws|weer(bericht)?(?= (in|op|voor|van)\b)|wisselkoers|beurskoers|prijs van|prijzen|zoek .{0,80}(op )?(het )?(internet|web|online|google)|(zoek|vind) .{0,80}\bop\b(?=[\s.!?]*$)|op (het )?(internet|web)|online|officiële (web)?site|bron(nen)?|wie (heeft|won) .{0,40}(gewonnen|won)?|uitslag(en)?( van)?)\b/i,
+      question: /\?|^(wat|hoe|waarom|welke?|wie|wanneer|waar)\b|\b(wat|hoe|waarom|welke?|vergelijk|analyseer|som op|leg uit|vat samen|verklaar)\b/i,
+      banal: /^(hoi|hallo|hey|dag|goedendag|goedemorgen|goedenavond|dank ?(je|u)( wel)?|bedankt|top|perfect|oké?|goed|prima|zeker|tot ziens|doei)[\s!.,]*$/i,
+      approfondie: /\b(diepgaande?|grondige?|uitgebreide?|gedetailleerde?|volledige?|uitvoerige?) (onderzoek|studie|analyse|overzicht|zoekopdracht)\b|\bstand van (de techniek|zaken)\b|\bliteratuur(studie|onderzoek)\b/i,
+      consigne: /\b(kun|kan|kunt|wil|wilt|zou) (je|u|jij)\s+|\b(alsjeblieft|alstublieft|aub)\b|\b(doe|voer|maak|verricht) (eens )?(een|wat)\b|\b(zoek|kijk) (eens )?(naar|op)?\b|\bop (het )?(internet|web)\b|\bonline\b|\b(doen|uitvoeren|maken|opzoeken|zoeken)\b(?=[\s.!?]*$)/gi,
+      preposition: /^\s*(over|naar|omtrent|betreffende)\s+/i,
+      developpement: /\b(officiële (docs?|documentatie|api)|documentatie|(laatste|huidige|recente|stabiele|nieuwste|lts)[- ]?(versie|release)|release ?notes|verouderd|compatib(el|iliteit)|browserondersteuning|kwetsbaarhe(id|den)|beveiligingslek(ken)?|(huidige|recente) best practices)\b/i,
+      donnees: /\b(statistiek(en)?|(recente|officiële|belangrijkste|huidige) (cijfers|gegevens|data)|bibliografie|(actuele|officiële) (referenties|verwijzingen)|(controleer|verifieer) (de|deze) (feiten|informatie|cijfers|gegevens)|fact[- ]?check)\b/i,
+      aveugle: /\bik (kan|ben niet in staat|heb niet de mogelijkheid)\b[^.\n]{0,60}\b(afbeelding(en)?|foto(['’]s)?|bijlagen?|schermafbeelding(en)?|plaatjes?)\b[^.\n]{0,30}\b(niet|geen)\b[^.\n]{0,20}\b(zien|bekijken|openen|weergeven|analyseren)\b|\bik kan (geen|niet)\b[^.\n]{0,30}\b(afbeelding(en)?|foto(['’]s)?|bijlagen?|schermafbeelding(en)?)\b[^.\n]{0,20}\b(zien|bekijken|openen|weergeven|analyseren)\b|\bik ben niet in staat\b[^.\n]{0,20}\b(afbeelding(en)?|foto(['’]s)?|bijlagen?)\b/i,
+      retiens: /^\s*(?:\/(?:geheugen|onthoud)|(?:alsjeblieft\s+)?onthoud(?=\s+dat\b|\s*[:,-])(?:\s+dat)?|vergeet niet dat|(?:noteer|notitie) voor later(?:\s+dat)?)\s*[:,-]?\s*([\s\S]{3,})$/i,
+      preference: /\b(verkies|(mijn |ik heb een )?voorkeur(en)?|altijd|nooit|ik hou van|ik heb (liever|graag)|antwoord (in het|altijd))\b/i,
+      decision: /\b(we hebben (beslist|besloten)|beslissing(en)?|we gebruiken|we (be)?houden|gekozen optie|er is (beslist|besloten))\b/i,
+      objectif: /\b(doel(en|stelling(en)?)?|streefdoel(en)?|tegen (het einde|eind|volgende?))\b/i,
+      fichier: /\b(bestand(en)?|document(en)?|map(pen)?|pad(en)?)\b/i,
+      tache: /\b(te doen|ta(ak|ken)|volgende stap(pen)?|nog (te|uit te voeren)|moet nog)\b/i,
+      atelier: /^\s*\/werkplaats\b[\s:,-]*/i,
+      atelierRecherche: /\b(onderzoek|zoek(en)?|opzoeken|bron(nen)?|internet|online|web|nieuws|aanvullen|vul .{0,40} aan|ontbrekende?|controleer|controleren|verifieer|stand van zaken|vergelijk(en)?|recente?)\b/i,
+      atelierImage: /\b(illustr\w*|afbeelding(en)?|beeld(en)?|schema(['’]s)?|diagram(men)?|tekening(en)?|foto(['’]s)?|posters?|affiches?|infografiek(en)?)(?![\wà-ÿ])|geïllustreerd/i,
+      atelierAudio: /\b(audio(versie)?|stem|beluisteren|podcasts?|hardop|voorlezen|gesproken versie|vertelstem)\b/i,
+      atelierDocument: /\b(produceer|genereer|maak|schrijf|bereid|exporteer|lever)\b\s+(?:me\s+|mij\s+)?(?:een|het|de)?\s*(?:[\wà-ÿ]+\s+)?(?:document|rapport|verslag|bestand|notulen)\b|\b(?:in|als(?: een)?|naar|formaat|versie|bestand)\s+(?:word|pdf|docx|odt|opendocument)\b/i,
+      scenes: /\b(\d)\s*(?:sc[èe]nes?|shots?|beelden|afbeeldingen)(?![\wà-ÿ])/i,
+      urgent: /\b(onmiddellijk|snel|direct) (antwoord)\b|\bantwoord( me)? (nu|meteen|onmiddellijk|direct)\b|\bstop met (uitvoeren|testen|controleren)\b|\bzonder iets (uit te voeren|te (testen|controleren|wijzigen))\b/i,
+      demandeInfo: /\?|\bwat (is|zijn|doet|doen|betekent)\b|\b(leg|verklaar|beschrijf|vat|vertel me|toon me)\b|^(hoe|waarom|waar|welke?|wie)\b/i,
+      action: /\b(maak|maken|bouw|bouwen|herstel(len)?|repareer|repareren|los .{0,40} op|oplossen|wijzig(en)?|bewerk(en)?|voeg|toevoegen|schrijf|schrijven|implementeer|implementeren|genereer|genereren|refactor|verwijder(en)?|installeer|installeren|ontwikkel(en)?|verbeter(en)?|verander(en)?|pas .{0,40} aan|aanpassen|zoek|zoeken|vind)\b/i
     }
   };
   // Mots qui orientent le profil de tâche (model-router.js), ajoutés à la liste d'origine.
@@ -46,6 +81,11 @@
       multimodal: 'pictures?|screen ?shots?|diagrams?|drawings?|videos?|posters?|scanned',
       coding: 'coding|functions|bugs|debugging|scripts?|programs?|programming|develop\\w*|implement\\w*|classes|methods?|variables?|compile\\w*|algorithms?|librar(?:y|ies)|syntax|website',
       research: 'analysis|comparison|summary|summaries|studies|reports?|references?|in[- ]depth|evaluation|assess\\w*|advantages|disadvantages|trends?|statistics|why|explain\\w*|history'
+    },
+    nl: {
+      multimodal: 'afbeelding(?:en)?|plaatjes?|schermafbeelding(?:en)?|schema(?:.s)?|diagram(?:men)?|tekening(?:en)?|foto(?:.s)?|video(?:.s)?|posters?|gescande?',
+      coding: 'coderen|programmeren|programma(?:.s)?|functies?|bugs?|fouten|debuggen|scripts?|ontwikkel\\w*|implement\\w*|klassen?|methodes?|variabelen?|compil\\w*|algoritmes?|bibliothe(?:ek|ken)|syntaxis|website',
+      research: 'analyse|vergelijking|vergelijk|samenvatting|synthese|studies?|rapport(?:en)?|verslag|bronnen|diepgaande?|evaluatie|beoordeel\\w*|voordelen|nadelen|trends?|statistiek(?:en)?|waarom|uitleg|verklaar|geschiedenis'
     }
   };
   const code = () => (trad.code ? trad.code() : 'fr');

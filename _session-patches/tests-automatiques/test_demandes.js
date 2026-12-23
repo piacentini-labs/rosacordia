@@ -3,7 +3,7 @@ const path = require('path'), fs = require('fs'), vm = require('vm');
 const SRC = process.env.SRC || path.resolve(__dirname, '..', '..', 'src');
 const I = require(path.join(SRC, 'i18n.js')), R = require(path.join(SRC, 'demandes.js')), { trad } = I;
 let ko = 0; const ok = (c, m) => { console.log((c ? '  ✔ ' : '  ✘ ECHEC: ') + m); if (!c) ko++; };
-const lire = f => JSON.parse(fs.readFileSync(path.join(SRC, 'langues', f + '.json'), 'utf8')), en = f => { I.definir('en', lire('en'), lire('en-messages')); try { return f(); } finally { I.definir('fr'); } };
+const lire = f => JSON.parse(fs.readFileSync(path.join(SRC, 'langues', f + '.json'), 'utf8')), dans = (c, f) => { I.definir(c, lire(c), lire(c + '-messages')); try { return f(); } finally { I.definir('fr'); } }, en = f => dans('en', f);
 const { detectCategory } = require(path.join(SRC, 'engine-registry.js')), { parseRemember } = require(path.join(SRC, 'project-memory.js'));
 const A = require(path.join(SRC, 'atelier.js')), V = globalThis.videoMakerLib || require(path.join(SRC, 'video-maker.js')), MR = require(path.join(SRC, 'model-router.js'));
 const M = fs.readFileSync(path.join(SRC, 'chat-media.js'), 'utf8'), a = M.indexOf('  const WEB_CUE'), b = M.indexOf('  // Contenu du message utilisateur');
@@ -42,4 +42,30 @@ const types = en(() => A.planFor('Compare the options, write an illustrated repo
 ok(en(() => rapide('What is this software for?')) && en(() => rapide('Explain the folder structure')) && !en(() => rapide('Can you fix the login page?')) && !en(() => rapide('Create a page')), 'question rapide ou travail à faire');
 ok(en(() => MR.classifyTask('Why does this algorithm fail to compile?').id) === 'coding' && en(() => MR.classifyTask('Give me a summary with the advantages').id) === 'research', 'profil de tâche');
 ok(/narrée en français sur/.test(V.storyboardPrompt('x', 4)) && /narrée en anglais sur/.test(en(() => V.storyboardPrompt('x', 4))), 'scénario vidéo dans la langue de l’interface');
+
+// Autres langues : mêmes vérifications, une fiche par langue.
+const FICHES = {
+  nl: {
+    cat: [['Genereer een afbeelding van een kat', 'image'], ['Kun je een tekening van een huis maken?', 'image'], ['Teken een logo voor mijn winkel', 'image'], ['Maak een korte film over de zee', 'video'], ['Kunt u een video over bijen maken?', 'video'], ['Lees deze tekst hardop', 'voice'], ['Lees dit bericht voor', 'voice'], ['Transcribeer deze opname', 'audio'],
+      ['Maak een sprekende avatar', 'avatar'], ['Hallo, hoe gaat het?', 'text'], ['Schrijf een functie die afbeeldingen maakt', 'text'], ['Maak een Docker image voor mijn app', 'text'], ['Toon me het verschil tussen twee lijsten', 'text'], ['Leg uit hoe films worden gemaakt', 'text'], ['Lees dit document en vat het samen', 'text']],
+    web: ['Wat is het weer in Brussel deze week?', 'Zoek op internet naar warmtepompen', 'Wie heeft de wedstrijd gewonnen?', 'Zoek de prijs van koper online'], sansWeb: ['Dank je wel', 'Schrijf een gedicht over herfstbladeren', 'Vertaal deze zin naar het Spaans'],
+    modes: [['Vergelijk deze twee methodes voor mij', 'search'], ['Is deze bibliotheek compatibel met Node 24? bekijk de release notes', 'code'], ['Controleer de feiten in deze alinea', 'pdf']],
+    approfondie: 'Doe een diepgaand onderzoek over warmtepompen in koude klimaten', requete: /^warmtepompen in koude klimaten$/i, aveugle: 'Het spijt me, maar ik kan de afbeelding niet bekijken.',
+    memoire: [['Onthoud dat ik korte antwoorden verkies', 'préférence'], ['Onthoud: we hebben besloten SQLite te gebruiken', 'décision'], ['Vergeet niet dat het doel juni is', 'objectif'], ['/onthoud de volgende stap is testen', 'tâche'], ['Onthoud dat de lucht blauw is', 'note']], sansMemoire: 'Onthoud je die dag nog?',
+    atelier: ['/werkplaats Analyseer dit', 'Analyseer dit'], plan: 'Vergelijk de opties, schrijf een geïllustreerd verslag in pdf en een podcast', scenes: 'een video van 5 scènes',
+    rapide: ['Waarvoor dient deze software en wat doet hij?', 'Leg de mappenstructuur uit'], travail: ['Kun je de loginpagina herstellen?', 'Maak een pagina'], profils: [['Waarom geeft dit algoritme fouten bij het compileren?', 'coding'], ['Geef me een samenvatting met de voordelen', 'research']], ia: 'néerlandais'
+  }
+};
+for (const l of I.LANGUES.filter(l => !['fr', 'en'].includes(l.code))) {
+  const f = FICHES[l.code], ici = g => dans(l.code, g), verif = (liste, g, m) => { const r = liste.filter(x => !ici(() => g(x))); ok(!r.length, l.nom + ' : ' + m + (r.length ? ' ' + JSON.stringify(r) : '')); };
+  console.log('[5] ' + l.nom); if (!f) { ok(false, 'aucune fiche de test pour ' + l.code); continue; }
+  ok(R.noms.every(n => R.REGLES[l.code][n] instanceof RegExp) && Object.keys(R.REGLES[l.code]).length === R.noms.length && R.MOTS[l.code], l.nom + ' : aucune règle manquante');
+  verif(f.cat, ([t, c]) => detectCategory(t) === c, 'images, vidéos, voix et demandes ordinaires'); verif(F, ([t, c]) => detectCategory(t) === c, 'demandes françaises toujours comprises');
+  verif(f.web, t => CM.wantsWeb(t).on, 'recherche quand il le faut'); verif(f.sansWeb, t => !CM.wantsWeb(t).on, 'pas de recherche inutile'); verif(f.modes, ([t, c]) => CM.wantsWeb(t, { modeCaps: [c] }).on, 'Modes IA avec recherche');
+  verif([f.approfondie], t => CM.wantsDeep(t, { on: true }), 'recherche approfondie'); const r = ici(() => CM.cleanSearchQuery(f.approfondie)); ok(f.requete.test(r), l.nom + ' : requête nettoyée « ' + r + ' »'); verif([f.aveugle], t => CM.looksBlind(t), 'image non vue');
+  verif(f.memoire, ([t, k]) => (parseRemember(t) || {}).kind === k, 'mémoire et type d’élément'); verif([f.sansMemoire], t => parseRemember(t) === null, 'phrase ordinaire non mémorisée'); ok(f.memoire.every(([t]) => parseRemember(t) === null), l.nom + ' : rien en français');
+  verif([f.atelier], ([t, g]) => A.isCommand(t) && A.goalOf(t) === g && A.isCommand('/atelier x'), 'commande de l’Atelier'); const p = ici(() => A.planFor(f.plan, { docs: 1 })).map(s => s.type).join(); ok(p === 'documents,recherche,redaction,image,audio,document,verification', l.nom + ' : plan ' + p);
+  verif([f.scenes], t => (trad.demande('scenes', t) || [])[1] === '5', 'nombre de scènes'); verif(f.rapide, t => rapide(t), 'question rapide'); verif(f.travail, t => !rapide(t), 'travail à faire'); verif(f.profils, ([t, id]) => MR.classifyTask(t).id === id, 'profil de tâche');
+  verif([f.ia], ia => V.storyboardPrompt('x', 4).includes('narrée en ' + ia), 'langue du scénario vidéo');
+}
 console.log(ko ? '\nECHECS : ' + ko : '\nOK'); process.exit(ko ? 1 : 0);

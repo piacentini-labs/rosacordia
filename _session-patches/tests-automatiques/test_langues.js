@@ -51,6 +51,7 @@ const T2 = [['Aucun projet actif.', 'No active project.'], ['✅ 12 Mo', '✅ 12
 for (const [a, b] of T2) if (b) ok(trad.msg(a) === b, '« ' + a + ' » → « ' + trad.msg(a) + ' »');
 ok(trad.msg(trad.msg('Aucun projet actif.')) === 'No active project.' && trad.source('No active project.') === 'Aucun projet actif.', 'jamais traduit deux fois ; texte français retrouvé');
 const t0 = Date.now(); for (let i = 0; i < 300; i++) trad.msg('phrase inconnue ' + i + ' avec des mots, des virgules et : des signes — partout'); ok(Date.now() - t0 < 1500, 'rapide : 300 textes inconnus en ' + (Date.now() - t0) + ' ms');
+ok(trad.msg('OmniRoute A : Aucun fournisseur connecté dans cette instance : seuls les services sans clé fonctionnent. Ouvrir http://localhost:20128 (mot de passe de l’instance) › Providers, puis ajouter un fournisseur (voir la liste « À faire »).').startsWith('OmniRoute A: No provider'), 'phrase connue contenant elle-même deux-points, après un nom');
 I.definir('fr');
 
 console.log('[2 ter] Exports de discussions');
@@ -105,6 +106,21 @@ const diag = () => ['win32', 'linux'].flatMap(plateforme => ['installe', 'portab
 const forme = l => JSON.stringify(l.map(c => c.map(x => [x.id, x.state, (x.action || {}).kind, (x.action || {}).section]))), dFr = diag(); I.definir('en', dico('en'), dico('en-messages')); const dEn = diag(); I.definir('fr');
 ok(forme(dFr) === forme(dEn) && JSON.stringify(dFr) !== JSON.stringify(dEn), 'diagnostic de démarrage : mêmes décisions dans les deux langues (' + dFr.length + ' cas)');
 const parle = JSON.stringify(dEn.map(c => c.map(x => [x.label, x.detail, (x.action || {}).label]))); ok(!/[éèêàç]/.test(parle), 'diagnostic : aucun mot français affiché en anglais ' + (/.{0,30}[éèêàç].{0,30}/.exec(parle) || ''));
+
+console.log('[4 bis] Autres langues : page, exports, diagnostic et guides');
+const FR = /[«»]|\b(les|des|est|une|avec|pour|dans|sur|cette|aucune?|fichiers?|réglages?|clés?|tâches?|sont|votre|vos)\b/i;   // mots français sans équivalent identique dans les langues proposées
+for (const l of I.LANGUES.filter(l => !['fr', 'en'].includes(l.code))) {
+  const w = page(l.code), src = f => fs.readdirSync(path.join(SRC, '..', 'apprentissage', f), { withFileTypes: true }).filter(e => e.isDirectory() && !I.connue(e.name)).flatMap(e => fs.readdirSync(path.join(SRC, '..', 'apprentissage', f, e.name)).map(n => e.name + '/' + n)).sort();
+  ok(w.document.documentElement.lang === l.code && ids(w) === ids(ref), l.nom + ' : page traduite, identifiants et valeurs inchangés');
+  const mots = [...w.document.querySelectorAll('button,option,[title],[placeholder],[aria-label]')].flatMap(e => [e.children.length ? '' : e.textContent, e.title, e.getAttribute('placeholder'), e.getAttribute('aria-label')]).filter(t => t && FR.test(t)); ok(!mots.length, l.nom + ' : aucun français dans la page de départ ' + JSON.stringify(mots.slice(0, 3)));
+  I.definir(l.code, dico(l.code), dico(l.code + '-messages')); const ex = CE.toMarkdown(dis, { technical: true }), d = diag(), t = trad.msg('3 fichier(s) copié(s) dans : C:\\Images'), brut = trad.msg('Mon devis de plomberie'); I.definir('fr');
+  ok((ex.match(/Annuler/g) || []).length === (exFr.match(/Annuler/g) || []).length && !ex.replace(/Annuler( le devis)?/g, '').split('\n').some(x => FR.test(x)), l.nom + ' : export traduit, contenus de l’utilisateur intacts');
+  const dit = JSON.stringify(d.map(c => c.map(x => [x.label, x.detail, (x.action || {}).label]))); ok(forme(d) === forme(dFr) && !FR.test(dit), l.nom + ' : diagnostic traduit, mêmes décisions ' + (FR.exec(dit) || [''])[0]);
+  ok(/^3 .*C:\\Images$/.test(t) && !FR.test(t) && brut === 'Mon devis de plomberie', l.nom + ' : « ' + t + ' » ; un texte inconnu reste tel quel');
+  ok(JSON.stringify(src(l.code)) === JSON.stringify(src('')), l.nom + ' : tous les guides sont traduits');
+  const D = Object.assign({}, dico(l.code), dico(l.code + '-messages')), E = Object.assign({}, dico('en'), dico('en-messages')), manque = Object.keys(E).filter(k => !D[k]); ok(!manque.length, l.nom + ' : mêmes textes que l’anglais ' + JSON.stringify(manque.slice(0, 3)));
+  const oubli = Object.keys(D).filter(k => FR.test(D[k])); ok(!oubli.length, l.nom + ' : aucun mot français oublié ' + JSON.stringify(oubli.slice(0, 5).map(k => D[k])));
+}
 
 console.log('[5] Mémorisation');
 const M = lire('main.js');
