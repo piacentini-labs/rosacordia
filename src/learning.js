@@ -24,15 +24,20 @@ const RETIRED = '_retires';
 const extOf = n => (path.extname(n).slice(1) || '').toLowerCase();
 const titleFromMd = txt => { const m = /^\s*#\s+(.+)$/m.exec(String(txt).slice(0, 4000)); return m ? m[1].trim().slice(0, 160) : ''; };
 
-function createLearningLibrary({ appDir, userDir, fsImpl = fs } = {}) {
+// langue : code de la langue de l'interface ; un guide fourni est lu dans <appDir>/<code>/<catégorie>/ s'il y est traduit, sinon en français.
+function createLearningLibrary({ appDir, userDir, langue = () => 'fr', fsImpl = fs } = {}) {
   if (!appDir || !userDir) throw Error('dossiers requis');
   const roots = { app: path.resolve(appDir), user: path.resolve(userDir) };
   const inside = (root, p) => { const r = path.relative(root, p); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
+  function fichier(source, cat, name) {
+    const base = path.join(roots[source], cat, name), c = source === 'app' ? langue() : 'fr'; if (!/^[a-z]{2}$/.test(c) || c === 'fr') return base;
+    const t = path.join(roots.app, c, cat, name); return fsImpl.existsSync(t) ? t : base;
+  }
   function parseId(id) {
     const m = /^(app|user):([a-z]+)\/(.+)$/.exec(String(id || ''));
     if (!m || !CAT_IDS.includes(m[2]) || !NAME_RE.test(m[3]) || m[3].includes('..') || m[3] !== path.basename(m[3])) throw Error('Document invalide.');
     if (!ALLOWED.has(extOf(m[3]))) throw Error('Type de document non pris en charge.');
-    const file = path.join(roots[m[1]], m[2], m[3]);
+    const file = fichier(m[1], m[2], m[3]);
     if (!inside(roots[m[1]], file)) throw Error('Document invalide.');
     let real; try { real = fsImpl.realpathSync(file); } catch { throw Error('Document introuvable.'); }
     let realRoot; try { realRoot = fsImpl.realpathSync(roots[m[1]]); } catch { throw Error('Document introuvable.'); }
@@ -43,9 +48,9 @@ function createLearningLibrary({ appDir, userDir, fsImpl = fs } = {}) {
     const dir = path.join(roots[source], cat); let names = [];
     try { names = fsImpl.readdirSync(dir, { withFileTypes: true }).filter(e => e.isFile() && ALLOWED.has(extOf(e.name)) && NAME_RE.test(e.name)).map(e => e.name); } catch { return []; }
     return names.slice(0, MAX_FILES_PER_CAT).map(name => {
-      let st = null; try { st = fsImpl.statSync(path.join(dir, name)); } catch {}
+      let st = null; try { st = fsImpl.statSync(fichier(source, cat, name)); } catch {}
       let title = '';
-      if (extOf(name) === 'md' && st && st.size <= MAX_READ) { try { title = titleFromMd(fsImpl.readFileSync(path.join(dir, name), 'utf8')); } catch {} }
+      if (extOf(name) === 'md' && st && st.size <= MAX_READ) { try { title = titleFromMd(fsImpl.readFileSync(fichier(source, cat, name), 'utf8')); } catch {} }
       return { id: source + ':' + cat + '/' + name, source, category: cat, name, title: title || name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), ext: extOf(name), size: st ? st.size : 0, mtime: st ? st.mtime.toISOString() : null, readable: READABLE.has(extOf(name)) };
     });
   }

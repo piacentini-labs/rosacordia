@@ -3,7 +3,7 @@
 // L'écran principal ne reçoit qu'un petit voyant et un bouton ⚙ ; tout le détail est dans les Paramètres.
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const CC = { omni: null, keys: null, perms: [], tasks: [], at: 0 };
   try { CC.selectedTaskId = localStorage.getItem('selectedTaskId') || null; } catch {} // tâche sélectionnée (liste Tâches › Ouvrir)
   const LV = { ok: 0, attention: 1, warning: 2, error: 3, critical: 4 };
@@ -922,7 +922,7 @@
       const LG = window.i18n;
       if (LG && api.langueChoisir) {
         h3(box, trad('Langue')); const row = el('div', 'cc-row'), sel = el('select'); sel.id = 'langueSel'; sel.setAttribute('aria-label', trad('Langue de l’interface'));
-        for (const l of LG.LANGUES) { const o = el('option', null, l.nom + (l.essai ? ' (' + trad('essai, traduction partielle') + ')' : '')); o.value = l.code; o.lang = l.code; sel.appendChild(o); }
+        for (const l of LG.LANGUES) { const o = el('option', null, l.nom + (l.essai ? ' (' + trad('essai, à relire') + ')' : '')); o.value = l.code; o.lang = l.code; sel.appendChild(o); }
         sel.value = LG.code(); row.append(el('span', null, trad('Langue de l’interface :') + ' '), sel); box.appendChild(row);
         sel.onchange = async () => {
           // Recharger l'interface : mêmes précautions que « Reconnecter » (réponse en cours, discussions éphémères).

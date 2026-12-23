@@ -4,7 +4,7 @@
 // l'attribut data-mod : l'apparence propre à chaque module et les calques s'appliquent (data-slot = place dans la grille à six zones).
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const D = window.dockLib, Z = window.zoneLayout, CC = window.configClient;
   const bar = document.getElementById('appbar');
   if (!D || !Z || !bar) return;

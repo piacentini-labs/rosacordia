@@ -1,5 +1,5 @@
 'use strict';
-const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 // ===== DIAGNOSTIC DE DÉMARRAGE (processus principal, module pur et testable) =====
 // Répond, pour un utilisateur non technique, à « qu'est-ce qui empêche l'application de fonctionner, et que faire ? ».
 // Chaque contrôle : { id, label, state: 'ok'|'warn'|'error'|'info', detail, cause, action: { kind, label, section?, id? } }.

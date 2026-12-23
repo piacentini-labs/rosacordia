@@ -1,7 +1,7 @@
 // ===== Libellés exacts selon le système (Windows, Linux) et le mode (installé, portable) =====
 // Chargé en premier. Sans processus principal (tests, aperçu) : libellés Windows installés, comme en 0.1.0.
 (() => {
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const e = (window.api && window.api.env) || {}, linux = e.plateforme === 'linux', portable = e.mode === 'portable', c = e.chiffrement;
   window.SYS = {
     linux, portable,

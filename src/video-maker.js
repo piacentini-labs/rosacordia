@@ -9,6 +9,7 @@
 // L'enregistrement se fait en temps réel (durée de la vidéo). Fichier : <données>/medias/<date>/<projet>/video/ (rien en discussion éphémère).
 (function () {
   const W = typeof window !== 'undefined' ? window : globalThis;
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 
   // ------------------------------------------------------------------ fonctions pures (testées en Node)
   /** Scénario JSON (bloc ```json, tableau nu ou objet { scenes }) → [{ title, narration, image }] (bornes : 1 à max scènes). */
@@ -63,7 +64,7 @@
   }
   /** Consigne au modèle de texte. */
   function storyboardPrompt(subject, n, fromImages = 0) {
-    return 'Écris le scénario d’une courte vidéo narrée en français sur le sujet suivant : « ' + subject + ' ».\n' +
+    return 'Écris le scénario d’une courte vidéo narrée en ' + (trad.langueIA ? trad.langueIA() : 'français') + ' sur le sujet suivant : « ' + subject + ' ».\n' +
       (fromImages ? 'La vidéo utilisera ' + fromImages + ' images fournies par l’utilisateur, dans l’ordre : écris EXACTEMENT ' + fromImages + ' scènes, une par image (décris ce que la narration dit de chaque image ; le champ "image" peut rester vide).\n' : 'Écris ' + n + ' scènes.\n') +
       'Réponds UNIQUEMENT avec un tableau JSON, sans autre texte : [{"titre":"titre court (5 mots max)","narration":"1 à 2 phrases naturelles à dire à voix haute (30 mots max)","image":"description visuelle précise EN ANGLAIS pour un générateur d’images (sujet, décor, lumière, style), sans texte écrit dans l’image"}]';
   }
@@ -270,7 +271,7 @@
         p.state = 'scénario'; note('story', 'rédaction par le modèle de texte…');
         let scenes = [];
         try {
-          const n = images.length ? Math.min(8, images.length) : (/\b(\d)\s*(scènes|plans|images)\b/i.exec(p.subject) ? Math.min(8, Math.max(2, +RegExp.$1)) : 4);
+          const n = images.length ? Math.min(8, images.length) : (m => (m ? Math.min(8, Math.max(2, +m[1])) : 4))(/\b(\d)\s*(scènes|plans|images)\b/i.exec(p.subject) || trad.demande('scenes', p.subject));
           scenes = parseStoryboard(await W.videoMakerAsk(storyboardPrompt(p.subject, n, images.length), chat), 8);
           if (!scenes.length && !images.length) throw Error('le modèle n’a pas renvoyé de scénario exploitable');
           note('story', (images.length || scenes.length) + ' scène(s)');

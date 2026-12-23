@@ -6,7 +6,7 @@
 // Plein écran : la zone est affichée par-dessus les autres (classes CSS) SANS modifier la disposition → restauration exacte.
 (function () {
   'use strict';
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const KEY = 'layout.v1', OLD_KEY = 'panelSizes.v1';
   const MODS = {
     project: { title: trad('Projet'), icon: '📁' },

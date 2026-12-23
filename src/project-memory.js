@@ -1,4 +1,5 @@
 'use strict';
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 // ===== MÉMOIRE PAR PROJET (processus principal, module pur : dossier injectable pour les tests) =====
 // Une mémoire STRUCTURÉE et séparée des conversations : décisions, objectifs, préférences, fichiers de référence, tâches, résultats, points
 // de reprise, notes. Portée : « general » (mode Conversation) ou un projet (racine de travail). L'utilisateur la consulte, la modifie, l'exporte
@@ -90,17 +91,17 @@ function memoryNote(mem, question = '', budget = 3000) {
 }
 /** Commande explicite de mémorisation dans un message (« retiens que … », « mémorise : … », « /mémoire … ») → { kind, text } ou null. */
 function parseRemember(q) {
-  const m = /^\s*(?:\/m[ée]moire|\/retiens|retiens (?:bien )?que|m[ée]morise(?:\s+que)?|n['’]oublie pas que|note (?:dans la m[ée]moire|pour la suite)\s*(?:que)?)\s*[:,-]?\s*([\s\S]{3,})$/i.exec(String(q || ''));
+  const m = /^\s*(?:\/m[ée]moire|\/retiens|retiens (?:bien )?que|m[ée]morise(?:\s+que)?|n['’]oublie pas que|note (?:dans la m[ée]moire|pour la suite)\s*(?:que)?)\s*[:,-]?\s*([\s\S]{3,})$/i.exec(String(q || '')) || trad.demande('retiens', q);
   if (!m) return null;
   const text = m[1].trim();
   // Fin de mot compatible avec les lettres accentuées (\b de JavaScript ne connaît que l'ASCII : « décidé » n'y finit pas par un mot).
   const E = '(?![A-Za-zÀ-ÿ0-9])';
   const has = re => new RegExp('(^|[^A-Za-zÀ-ÿ0-9])(' + re + ')' + E, 'i').test(text);
-  const kind = has('je pr[ée]f[èe]re|pr[ée]f[ée]rence|toujours|jamais|j[\'’]aime|r[ée]ponds? (en|toujours)') ? 'préférence'
-    : has('on a d[ée]cid[ée]|d[ée]cision|nous utilisons|on utilise|on garde|choix retenu|il est d[ée]cid[ée]') ? 'décision'
-    : has('objectif|but|cible|d[\'’]ici (le|la|fin)') ? 'objectif'
-    : has('fichier|document|dossier|chemin') || /\.[a-z]{2,4}\b/i.test(text) ? 'fichier'
-    : has('à faire|todo|t[âa]che|prochaine [ée]tape|reste à') ? 'tâche' : 'note';
+  const kind = has('je pr[ée]f[èe]re|pr[ée]f[ée]rence|toujours|jamais|j[\'’]aime|r[ée]ponds? (en|toujours)') || trad.demande('preference', text) ? 'préférence'
+    : has('on a d[ée]cid[ée]|d[ée]cision|nous utilisons|on utilise|on garde|choix retenu|il est d[ée]cid[ée]') || trad.demande('decision', text) ? 'décision'
+    : has('objectif|but|cible|d[\'’]ici (le|la|fin)') || trad.demande('objectif', text) ? 'objectif'
+    : has('fichier|document|dossier|chemin') || /\.[a-z]{2,4}\b/i.test(text) || trad.demande('fichier', text) ? 'fichier'
+    : has('à faire|todo|t[âa]che|prochaine [ée]tape|reste à') || trad.demande('tache', text) ? 'tâche' : 'note';
   return { kind, text };
 }
 

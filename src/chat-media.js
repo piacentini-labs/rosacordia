@@ -13,7 +13,7 @@
 // Rien n'est inventé : chaque élément affiche son état réel (prêt, en cours, erreur et cause). Les contenus joints restent en MÉMOIRE (session) :
 // seules leurs métadonnées (nom, type, taille) sont enregistrées avec la discussion ; une discussion éphémère n'enregistre rien.
 (function () {
-  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = typeof window !== 'undefined' ? window : globalThis;
   const api = W.api || {};
   const doc = typeof document !== 'undefined' ? document : null;
@@ -65,11 +65,12 @@
   const TRIVIAL = /^(merci|ok|d['’]accord|super|parfait|bien|oui|non|bonjour|salut|cool|top|génial|genial|thanks?|yes|no)[\s!.,]*$/i;
   // Recherche APPROFONDIE : Mode « Études approfondies » ou demande explicite (plusieurs requêtes complémentaires, plus de pages lues).
   const DEEP_CUE = /(recherche|étude|etude|analyse) (approfondie|complète|complete|détaillée|detaillee|exhaustive)|en profondeur|de (manière|façon) approfondie|état de l['’]art|etat de l['’]art|revue de (la )?littérature|synthèse (complète|des sources)|deep research/i;
-  function wantsDeep(q, { modeId = null, on = false } = {}) { return !!on && (modeId === 'etudes' || DEEP_CUE.test(String(q || ''))); }
+  function wantsDeep(q, { modeId = null, on = false } = {}) { return !!on && (modeId === 'etudes' || DEEP_CUE.test(String(q || '')) || !!trad.demande('approfondie', q)); }
   /** Requête de repli tirée de la demande : consignes (« fais une recherche approfondie : », « peux-tu… ») retirées. */
   function cleanSearchQuery(q) {
     let t = String(q || '').replace(/```[\s\S]*?```/g, ' ');
     t = t.replace(/\b(peux-tu|pourrais-tu|merci de)\s+/gi, ' ').replace(/\b(faire|fais|faites|fait|réalise|realise|réaliser|effectue|effectuer|mène|mene|mener|lance|lancer)\b\s*(une?|des|moi)?\s*/gi, ' ').replace(DEEP_CUE, ' ').replace(/\b(sur internet|sur le web|en ligne)\b/gi, ' ');
+    if (trad.demande('consigne', t)) t = t.replace(trad.regleDe('consigne'), ' ').replace(trad.regleDe('approfondie'), ' ').trim().replace(trad.regleDe('preposition'), '');
     t = t.replace(/^[\s:,.!-]+|[\s:,.!-]+$/g, '').replace(/^\s*(sur|à propos de|au sujet de|concernant)\s+/i, '').replace(/\s+/g, ' ').trim();
     return (t || String(q || '')).slice(0, 200);
   }
@@ -89,17 +90,17 @@
     if (mode === 'off' || !t) return { on: false, why: mode === 'off' ? 'désactivée' : 'question vide' };
     if (mode === 'on') return { on: true, why: 'toujours activée' };
     if (ephemeral) return { on: false, why: 'discussion éphémère : recherche automatique désactivée (choisissez « Toujours » pour l’autoriser)' };
-    if (TRIVIAL.test(t) || t.length < 8) return { on: false, why: 'message trop court' };
-    if (WEB_CUE.test(t)) return { on: true, why: 'question d’actualité ou demande explicite' };
+    if (TRIVIAL.test(t) || trad.demande('banal', t) || t.length < 8) return { on: false, why: 'message trop court' };
+    if (WEB_CUE.test(t) || trad.demande('web', t)) return { on: true, why: 'question d’actualité ou demande explicite' };
     const caps = modeCaps || [];
-    if (caps.includes('search') && t.length >= 15 && /[?]|\b(qu|comment|pourquoi|quel|quelle|quels|quelles|combien|o[uù]|compar|analys|liste|explique|r[ée]sume|what|how|why|which)/i.test(t)) return { on: true, why: 'Mode IA avec recherche' };
-    if (caps.includes('code') && DEV_CUE.test(t)) return { on: true, why: 'Mode IA de développement : documentation, version ou compatibilité à vérifier' };
-    if (caps.includes('pdf') && DOC_CUE.test(t)) return { on: true, why: 'Mode IA Documents : chiffres ou références à vérifier' };
+    if (caps.includes('search') && t.length >= 15 && /[?]|\b(qu|comment|pourquoi|quel|quelle|quels|quelles|combien|o[uù]|compar|analys|liste|explique|r[ée]sume|what|how|why|which)/i.test(t) || caps.includes('search') && t.length >= 15 && trad.demande('question', t)) return { on: true, why: 'Mode IA avec recherche' };
+    if (caps.includes('code') && (DEV_CUE.test(t) || trad.demande('developpement', t))) return { on: true, why: 'Mode IA de développement : documentation, version ou compatibilité à vérifier' };
+    if (caps.includes('pdf') && (DOC_CUE.test(t) || trad.demande('donnees', t))) return { on: true, why: 'Mode IA Documents : chiffres ou références à vérifier' };
     return { on: false, why: 'aucun besoin détecté' };
   }
   // Un modèle qui ignore l'image et répond qu'il ne la voit pas : traité comme un refus (« no_vision »), jamais comme une vraie réponse.
   const BLIND = /(je ne (peux|suis pas en mesure de|suis pas capable de) (pas )?(voir|visualiser|afficher|ouvrir|acc[ée]der à|analyser) (l['’]|les |cette |ces |votre |vos )?(image|photo|capture|pi[èe]ce jointe)|je ne vois (pas|aucune) (l['’]|d['’]|les |cette )?(image|photo|capture)|aucune image (n['’]a [ée]t[ée]|n['’]est|ne m['’]a [ée]t[ée]) (jointe|fournie|partag[ée]e|transmise|envoy[ée]e)|(je n['’]ai|n['’]ayant) pas (la )?(capacit[ée]|possibilit[ée]) de (voir|traiter|analyser) (les |des )?images|I (can(no|['’])t|cannot|am (not able|unable) to) (see|view|access|open|process) (the |any |your )?(image|picture|photo|attachment)|no image (was|has been|is) (attached|provided|shared|included)|as a text[- ]based (AI|model|assistant))/i;
-  function looksBlind(text) { return BLIND.test(String(text || '').slice(0, 600)); }
+  function looksBlind(text) { return BLIND.test(String(text || '').slice(0, 600)) || !!trad.demande('aveugle', String(text || '').slice(0, 600)); }
   // Contenu du message utilisateur : texte (recherche, documents, transcriptions, question) + images au format OpenAI (image_url).
   function buildUserContent(q, { web = null, docs = [], images = [], note = '' } = {}) {
     const parts = [];
@@ -210,7 +211,7 @@
     upd(it, { step: 'lecture du document…' });
     const r = await api.docExtract(it.path, {});
     if (!r || !r.ok) throw Error((r && r.error) || 'lecture impossible');
-    upd(it, { status: 'ready', text: r.text, pages: r.pages, totalChars: r.chars, truncated: !!r.truncated, warnings: r.warnings || [], embedded: r.images || 0, engine: r.ocr && r.ocr.pages && r.ocr.pages.length ? 'pages ' + r.ocr.pages.join(', ') + ' lues par ' + ((window.SYS || {}).ocr || 'OCR Windows') : '', summary: (r.pages ? r.pages + ' p. — ' : '') + r.chars.toLocaleString('fr-FR') + ' caractères lus' + (r.truncated ? ' (seuls les ' + r.text.length.toLocaleString('fr-FR') + ' premiers sont utilisables)' : '') + ((r.warnings || []).length ? ' ⚠' : '') });
+    upd(it, { status: 'ready', text: r.text, pages: r.pages, totalChars: r.chars, truncated: !!r.truncated, warnings: r.warnings || [], embedded: r.images || 0, engine: r.ocr && r.ocr.pages && r.ocr.pages.length ? 'pages ' + r.ocr.pages.join(', ') + ' lues par ' + ((window.SYS || {}).ocr || 'OCR Windows') : '', summary: (r.pages ? r.pages + ' p. — ' : '') + r.chars.toLocaleString(trad.regle('fr-FR')) + ' caractères lus' + (r.truncated ? ' (seuls les ' + r.text.length.toLocaleString(trad.regle('fr-FR')) + ' premiers sont utilisables)' : '') + ((r.warnings || []).length ? ' ⚠' : '') });
   }
   async function addEmbeddedImages(it) {
     it.imagesAdded = true; paintList();
@@ -694,11 +695,11 @@
       ui.h3(box, 'Lecture des pages');
       const num = (k, min, max, step, label) => { const i = mk('input'); i.type = 'number'; i.min = min; i.max = max; i.step = step; i.value = s[k]; i.style.width = '80px'; i.onchange = () => save({ [k]: Number(i.value) }); const l = mk('label', 'ws-field'); l.append(mk('span', 'ws-flabel', label), i); return l; };
       const g = mk('div', 'ws-grid'); g.append(num('maxResults', 1, 10, 1, 'Résultats retenus'), num('readPages', 0, 6, 1, 'Pages lues en entier'), num('pageChars', 1000, 20000, 500, 'Caractères par page'), num('timeoutMs', 3000, 60000, 1000, 'Délai par page (ms)'));
-      const lg = mk('select'); [['fr', 'français'], ['en', 'anglais'], ['de', 'allemand'], ['es', 'espagnol'], ['it', 'italien']].forEach(([v, t]) => { const o = mk('option', null, t); o.value = v; lg.appendChild(o); }); lg.value = s.lang || 'fr'; lg.onchange = () => save({ lang: lg.value });
+      const lg = mk('select'); [['fr', 'français'], ['en', 'anglais'], ['de', 'allemand'], ['es', 'espagnol'], ['it', 'italien']].forEach(([v, t]) => { const o = mk('option', null, t); o.value = v; lg.appendChild(o); }); lg.value = s.lang || (trad.code ? trad.code() : 'fr'); lg.onchange = () => save({ lang: lg.value });
       const ll = mk('label', 'ws-field'); ll.append(mk('span', 'ws-flabel', 'Langue (Wikipédia)'), lg); g.appendChild(ll); box.appendChild(g);
       ui.h3(box, 'Essai réel');
-      ui.note(box, st.lastOkAt ? '✔ Dernière recherche réussie : ' + new Date(st.lastOkAt).toLocaleString('fr-FR') : 'Aucune recherche réussie depuis le démarrage.' + (st.lastError ? ' Dernière erreur : ' + st.lastError : ''));
-      const q = mk('input'); q.type = 'text'; q.placeholder = 'Question à chercher'; q.value = 'dernière version de Node.js'; q.style.minWidth = '280px';
+      ui.note(box, st.lastOkAt ? '✔ Dernière recherche réussie : ' + new Date(st.lastOkAt).toLocaleString(trad.regle('fr-FR')) : 'Aucune recherche réussie depuis le démarrage.' + (st.lastError ? ' Dernière erreur : ' + st.lastError : ''));
+      const q = mk('input'); q.type = 'text'; q.placeholder = 'Question à chercher'; q.value = trad.msg('dernière version de Node.js'); q.style.minWidth = '280px';
       const out = mk('div', 'cc-note');
       row(q, ui.btnEl('🔎 Chercher et lire', async e => {
         e.target.disabled = true; out.textContent = 'Recherche en cours…';
@@ -740,7 +741,7 @@
       const fld = (label, ...els) => { const l = mk('label', 'ws-field'); l.append(mk('span', 'ws-flabel', label), ...els); return l; };
       g2.append(fld('Voix', vs), fld('Débit (-5 à +5)', rr, rv), fld('Volume', vol, vv)); box.appendChild(g2);
       if (!c.voices.length) ui.note(box, 'Aucune voix du système installée : la lecture utilisera un autre moteur de voix s’il est configuré (Paramètres › Audio et voix).');
-      const t = mk('input'); t.type = 'text'; t.value = 'Bonjour, ceci est la voix de lecture de Rosacorde.'; t.style.minWidth = '320px';
+      const t = mk('input'); t.type = 'text'; t.value = trad.msg('Bonjour, ceci est la voix de lecture de Rosacorde.'); t.style.minWidth = '320px';
       const r = mk('div', 'cc-row ws-row'); r.append(t, ui.btnEl('🔊 Essayer la voix', async e => {
         e.target.disabled = true;
         try { const Q = ttsPrefs(); const g = await api.mediaGenerate({ category: 'voice', prompt: t.value, ephemeral: true, id: 'essai-voix', ...(Q.voice ? { voice: Q.voice } : {}), ...(Q.rate ? { rate: Q.rate } : {}) }); if (!g.ok) throw Error((g.trace && g.trace.reason) || 'aucun moteur de voix'); const au = new Audio(g.dataUrl); try { au.volume = Q.volume; } catch {} await au.play(); ui.notify('Voix : ' + (g.trace.modelReturned || g.trace.used)); }

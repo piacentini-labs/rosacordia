@@ -1,4 +1,4 @@
-const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 let category = null;
 let active = null;
 let currentChat = null;
@@ -2870,10 +2870,10 @@ function isQuickQuestion(q) {
   const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t || t.length > 600) return false;
   const urgent = /r[ée]ponse (imm[ée]diate|rapide)|r[ée]ponds?(-moi)? (de suite|tout de suite|imm[ée]diatement|maintenant)|arr[êe]te\w* (de )?(lancer|tester|v[ée]rifier)|sans (rien )?(lancer|tester|v[ée]rifier|modifier)/.test(t);
-  if (urgent) return true;
+  if (urgent || trad.demande('urgent', t)) return true;
   const question = /\?|(^| )[àa] quoi (sert|[çc]a sert|il sert|elle sert)|(^| )explique|c'est quoi|qu'est[- ]ce|(^| )comment (ça|ca|je |on |il |elle |l'|le |la |faire marcher)|(^| )pourquoi|(^| )(r[ée]sume|d[ée]cris|dis-moi|montre-moi)|(^| )(que|qu') (fait|contient|y a)|(^| )o[ùu] (est|sont|se trouve)/.test(t);
   const action = /(^| )(cr[ée]e|cr[ée]er|construis|construire|corrige|corriger|r[ée]pare|r[ée]parer|modifie|modifier|ajoute|ajouter|[ée]cris|[ée]crire|impl[ée]mente|g[ée]n[èe]re|g[ée]n[ée]rer|refais|refactor|supprime|installe|d[ée]veloppe|fais|am[ée]liore|mets|met|change|trouve)( |$|,|\.|!)/.test(t);
-  return question && !action;
+  return (question || !!trad.demande('demandeInfo', t)) && !action && !trad.demande('action', t);
 }
 const AGENT_FORCE_ANSWER = '\nRAPPEL SYSTÈME — RÉPONDS MAINTENANT : tu as assez lu. Réponds directement à la question de l’utilisateur avec ce que tu sais déjà, en texte clair et complet, SANS aucun bloc outil, sans rien relire, sans rien tester ni modifier. Commence par « BILAN : ». Si une information manque, dis-le simplement.';
 const AGENT_MAX_ERRORS = AGENT_DEFAULTS.maxConsecutiveErrors; // conservés pour compatibilité
