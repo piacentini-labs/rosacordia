@@ -1480,6 +1480,7 @@
  " (en mémoire : discussion éphémère)": " (in memory: temporary chat)",
  "{0} — {1} Ko{2}": "{0} — {1} KB{2}",
  "Impossible : ": "Not possible: ",
+ "Impossible": "Not possible",
  "Échec : ": "Failed: ",
  "Illustration de l’atelier": "Illustration of the workshop",
  "📂 Ouvrir le document": "📂 Open the document",

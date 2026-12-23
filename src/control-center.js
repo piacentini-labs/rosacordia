@@ -192,7 +192,7 @@
   // Mode installé / portable : où sont les données, dossier de départ des projets, copie de l'environnement vers une version portable.
   function sectionMode(box, info) {
     const portable = info.mode === 'portable';
-    h3(box, trad('Version {0}', portable ? 'portable' : trad('installée')));
+    h3(box, portable ? trad('Version portable') : trad('Version installée'));
     note(box, portable ? trad('Tout est rangé dans {0} : vous pouvez déplacer ou copier ce dossier (application fermée). Vos clés sont dans « Donnees-personnelles » : ne partagez jamais ce dossier.', info.racine)
       : trad('Le programme et vos données sont séparés : désinstaller ou mettre à jour Rosacorde ne touche pas à vos données.'));
     const l = el('div', 'cc-note', trad('Dossier de départ des projets : {0}', info.projets)), dit = r => { if (r) { l.textContent = trad('Dossier de départ des projets : {0} (au prochain démarrage de Rosacorde)', r.dir); } };

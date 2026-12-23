@@ -10,7 +10,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   // « essai » : traduction pas encore relue par une personne, signalée comme telle dans les Paramètres.
-  const LANGUES = [{ code: 'fr', nom: 'Français', regle: 'fr-BE', ia: 'français' }, { code: 'en', nom: 'English', regle: 'en-GB', ia: 'anglais', essai: true }];
+  const LANGUES = [{ code: 'fr', nom: 'Français', regle: 'fr-BE', ia: 'français' }, { code: 'en', nom: 'English', regle: 'en-GB', ia: 'anglais', essai: true },
+    { code: 'nl', nom: 'Nederlands', regle: 'nl-BE', ia: 'néerlandais', essai: true }];
   const connue = c => LANGUES.some(l => l.code === c);
   let code = 'fr', dico = {}, messages = {};
   const sources = new Map(); // texte affiché → texte français : pour ce qui se décide sur les mots (couleur d'une notification)
@@ -86,7 +87,10 @@
     const f = /^([^\n]+?\)) \(([^()]+)\)$/.exec(b);
     if (f) { const x = sous(f[1]), y = sous(f[2]); if (x !== f[1] || y !== f[2]) return t.replace(b, () => x + ' (' + y + ')'); }
     for (const [s, j] of SEPARES) if (b.includes(s)) {
-      const p = couper(b, s), q = p.map(sous);
+      const p = couper(b, s);
+      // « Instance : phrase connue qui contient elle-même deux-points » : d’abord le nom, puis tout le reste.
+      if (s === ' : ' && p.length > 2) { const y = p.slice(1).join(s), r = sous(y); if (r !== y) return t.replace(b, () => sous(p[0]) + j + r); }
+      const q = p.map(sous);
       if (q.some((x, i) => x !== p[i])) return t.replace(b, () => q.join(j));
     }
     let m = /^\(([^()]+)\)$/.exec(b);

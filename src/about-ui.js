@@ -28,7 +28,7 @@
     head.append(mk('p', 'about-slogan', trad('Toutes vos intelligences, un seul atelier.')), mk('p', 'cc-note', trad('Many minds. One workspace. · Édité par Piacentini Labs')));
     box.appendChild(head);
     const api = W.api || {};
-    try { const i = api.appInfo ? await api.appInfo() : null; if (i) ui.note(box, trad('Version {0}{1}{2}', i.version, i.electron ? trad(' · Electron {0}', i.electron) : '', i.mode ? trad(' · version {0}{1}', i.mode === 'portable' ? 'portable' : trad('installée'), i.plateforme === 'linux' ? ' Linux' : i.plateforme === 'win32' ? ' Windows' : '') : '')); } catch {}
+    try { const i = api.appInfo ? await api.appInfo() : null; if (i) ui.note(box, trad('Version {0}{1}{2}', i.version, i.electron ? trad(' · Electron {0}', i.electron) : '', i.mode ? (p => i.mode === 'portable' ? trad(' · version portable{0}', p) : trad(' · version installée{0}', p))(i.plateforme === 'linux' ? ' Linux' : i.plateforme === 'win32' ? ' Windows' : '') : '')); } catch {}
     ui.h3(box, trad('Licence'));
     ui.note(box, trad('© 2026 Jessy Piacentini (Piacentini Labs). Logiciel libre sous GNU GPL, version 3 : vous pouvez le redistribuer et le modifier selon ses termes. Fourni SANS AUCUNE GARANTIE. Texte complet : fichier LICENSE ; mentions de tiers : fichier NOTICE.'));
     ui.h3(box, trad('Nom et identité'));
