@@ -33,6 +33,17 @@ Page du logiciel : https://jessy-piacentini.com/rosacorde · Contact : jessypiac
 
 Détail : [CHANGELOG.md](CHANGELOG.md).
 
+## L'origine de Rosacorde
+Rosacorde est né d'une réflexion commencée il y a plusieurs années, avec l'émergence de l'intelligence artificielle.
+
+Chaque service a sa propre interface, ses propres modèles et ses propres limites. Je cherchais une solution plus simple, plus souple et plus adaptable pour utiliser différents modèles et différents fournisseurs, sans passer sans cesse d'un outil à l'autre ni dépendre d'un seul.
+
+Depuis environ deux ans, je travaille sur plusieurs projets logiciels en parallèle. J'avance par étapes : concevoir, développer, expérimenter, tester. Rosacorde est issu de cette réflexion et de ce travail progressif.
+
+Aujourd'hui, il réunit plusieurs fournisseurs et modèles dans un même atelier, que chacun adapte à ses besoins. Il est gratuit et libre.
+
+**Créateur et concepteur :** Jessy Piacentini · **Éditeur :** Piacentini Labs
+
 ## Fonctions
 - Discussions et **agent autonome** sur les dossiers que vous autorisez ; **Modes IA** ; recherche Web sourcée.
 - **Mes projets** : dossiers liés (droits accordés à chaque session) et projets autonomes avec documents, versions et export.
