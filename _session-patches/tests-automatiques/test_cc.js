@@ -52,6 +52,14 @@ const prov = [{ id: 'omniroute', label: 'OmniRoute', baseUrl: 'http://localhost:
   ok(hb().dataset.level !== '4', 'mise à jour instantanée sur événement de surveillance');
   s.omni = { state: 'stopped', detail: 'connexion refusée', autostart: true }; await a.ev('ccRefresh()');
 
+  console.log('\n[CC1 bis] Paramètres ouverts pendant le démarrage : les rubriques ajoutées ensuite apparaissent');
+  a.w.ccOpenSettings('omni'); await tick(60); const nav = () => [...a.doc.querySelectorAll('.cc-nav-i')], n0 = nav().length, actif = () => (a.doc.querySelector('.cc-nav-i.on') || {}).dataset.sec;
+  let rendu = 0; a.w.ccRegisterSection('essai-tardif', 'Rubrique tardive', box => { rendu++; box.textContent = 'contenu tardif'; }); await tick();
+  ok(nav().length === n0 + 1 && nav().filter(x => x.dataset.sec === 'essai-tardif').length === 1, 'la rubrique tardive est ajoutée une fois à la liste ouverte (' + n0 + ' → ' + nav().length + ')');
+  ok(actif() === 'omni' && rendu === 0, 'la rubrique affichée ne change pas et rien n’est rendu inutilement');
+  nav().find(x => x.dataset.sec === 'essai-tardif').click(); await tick(60); ok(rendu === 1 && /contenu tardif/.test(a.doc.querySelector('.cc-body, .cc-main, .cc-win, .cc-modal') ? a.doc.body.textContent : a.doc.body.textContent), 'elle s’ouvre au clic');
+  a.doc.querySelector('.cc-close').click(); await tick();
+
   console.log('\n[CC2] Mini-diagnostic au clic');
   hb().click(); await tick(80);
   const pop = a.doc.querySelector('.cc-pop');
