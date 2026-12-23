@@ -7,6 +7,7 @@
 // Ajouter un module = un appel à define() : aucune autre modification n'est nécessaire (liste des zones, Paramètres › Général, espaces).
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
   const app = document.querySelector('.app'); if (!app) return;
   const API = () => window.api || {};
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -41,7 +42,8 @@
   try {
     const orig = window.notify;
     if (typeof orig === 'function' && !orig.__ia) {
-      const wrapped = function (msg) { const r = orig.apply(this, arguments); try { const t = String(msg), lv = levelOfText(t); const toast = document.getElementById('toast'); if (toast) toast.dataset.level = lv; activity.add({ level: lv, kind: 'notification', text: t }); } catch {} return r; };
+      const wrapped = function (msg) { const r = orig.apply(this, arguments); try { const t = String(msg), lv = levelOfText(trad.source(t)); // décidé sur le texte français d’origine
+        const toast = document.getElementById('toast'); if (toast) toast.dataset.level = lv; activity.add({ level: lv, kind: 'notification', text: t }); } catch {} return r; };
       wrapped.__ia = true; window.notify = wrapped;
     }
   } catch {}
@@ -61,11 +63,12 @@
   const defs = [], shown = new Set();
   function define(d) {
     if (!d || !/^[a-z][a-z0-9-]{0,31}$/.test(d.id) || defs.some(x => x.id === d.id) || document.querySelector('[data-mod="' + d.id + '"]')) return null;
+    d = { ...d, title: trad(d.title), ...(d.desc ? { desc: trad(d.desc) } : {}) };
     const sec = mk('section', 'mod mod-lib mod-' + d.id); sec.dataset.mod = d.id;
     const bar = mk('div', 'zmod-bar'); bar.appendChild(mk('span', 'zlib-title', d.desc || d.title));
     const btns = mk('span', 'zbar-btns');
     (d.actions || []).forEach(a => btns.appendChild(btn(a.label, () => a.run(def), 'zlib-act', a.tip)));
-    btns.appendChild(btn('↻', () => refresh(def, true), 'zlib-refresh', 'Actualiser'));
+    btns.appendChild(btn('↻', () => refresh(def, true), 'zlib-refresh', trad('Actualiser')));
     bar.appendChild(btns);
     const body = mk('div', 'zlib-body'); body.setAttribute('aria-live', 'polite');
     sec.append(bar, body); app.appendChild(sec);
@@ -291,7 +294,7 @@
 
   // ================================================================ Médias par type (images / vidéos / audio) : fichiers RÉELLEMENT générés
   function mediaModule(id, title, icon, re, settingsSec, emptyHint) {
-    define({ id, title, icon, group: 'media', desc: title + ' générés par l’application',
+    define({ id, title, icon, group: 'media', desc: trad('{0} générés par l’application', trad(title)),
       actions: [{ label: '⚙', tip: 'Moteurs ' + title.toLowerCase(), run: () => openSettings(settingsSec) }],
       async render(box, st) {
         let list = []; try { list = API().mediaList ? await API().mediaList() : []; } catch (e) { box.replaceChildren(); empty(box, 'Liste indisponible : ' + errText(e)); return; }

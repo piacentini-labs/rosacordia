@@ -24,7 +24,7 @@ function build({ withRouter = true, def = { text: 'Réponse correcte.' }, cats =
   S.keys = S.providers.map(p => ({ id: 'k' + p.id, providerId: p.id, enabled: true, status: 'ok' }));
   S.states = S.providers.map(p => ({ id: p.id, enabled: true, held: false, autostart: true, local: true, service: { state: 'ok', at: RealDate.now(), models: CAT.length } }));
   const els = { base: { get value() { return S.base; }, set value(v) { S.base = v; } }, key: { value: '' }, omniInstance: { options: [], set innerHTML(v) { this.options = []; }, appendChild(o) { this.options.push(o); }, value: '' } };
-  const sb = {
+  const sb = { trad: require(require('path').resolve(SRC, 'i18n.js')).trad,
     console, Date: FD, localStorage: ls, setTimeout, clearTimeout, S,
     window: withRouter ? { resourceCatalog: rcx, modelRouterLib: RL } : { resourceCatalog: rcx },
     api: { keysList: async () => ({ providers: S.providers.map(p => ({ ...p })), keys: S.keys.map(k => ({ ...k })) }), omniInstances: async () => S.states.map(s => JSON.parse(JSON.stringify(s))),

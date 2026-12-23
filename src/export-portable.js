@@ -43,7 +43,7 @@ function rattacherCle(it, dataDir, dst, replis) {
   let t = ''; try { t = fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(l => l && !l.trim().startsWith(CLE)).map(l => l + '\n').join(''); } catch {}
   fs.writeFileSync(f, t + CLE + '=' + cle + '\n', { mode: 0o600 });
 }
-function exporter({ racine, userData, instances = [], replisCle = null, dechiffrer, reglagesInterface = {}, dossierProjets = '', date = new Date() } = {}) {
+function exporter({ racine, userData, instances = [], replisCle = null, dechiffrer, reglagesInterface = {}, dossierProjets = '', langue = '', date = new Date() } = {}) {
   const cible = E.arborescence(path.resolve(String(racine || '')));
   if (!fs.existsSync(path.join(cible.racine, E.MARQUEUR))) throw Error('Ce dossier n’est pas une version portable de Rosacorde (fichier « ' + E.MARQUEUR + ' » absent).');
   if (path.resolve(cible.userData) === path.resolve(userData)) throw Error('Ce dossier portable est celui qui est ouvert : choisissez-en un autre.');
@@ -89,9 +89,9 @@ function exporter({ racine, userData, instances = [], replisCle = null, dechiffr
     writeFileAtomic(path.join(cible.userData, 'engine-pool.json'), JSON.stringify(j, null, 2));
   }
   E.relocaliserFichiers(cible.userData, userData, cible.userData);
-  if (dossierProjets) { // conservé pour cet ordinateur ; ignoré sans erreur là où il n'existe pas
+  if (dossierProjets || langue) { // conservé pour cet ordinateur ; ignoré sans erreur là où il n'existe pas
     const f = path.join(cible.userData, 'app-settings.json'); let s = {}; try { s = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {}
-    writeFileAtomic(f, JSON.stringify({ ...s, dossierProjets }, null, 2));
+    writeFileAtomic(f, JSON.stringify({ ...s, ...(dossierProjets ? { dossierProjets } : {}), ...(langue ? { langue } : {}) }, null, 2));
   }
   const reg = reglagesSeuls(reglagesInterface); r.reglages = Object.keys(reg).length;
   writeFileAtomic(path.join(cible.userData, E.IMPORT), JSON.stringify({ format: 'rosacorde/reglages-interface', version: 1, reglages: reg }));

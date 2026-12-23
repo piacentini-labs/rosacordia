@@ -6,20 +6,21 @@
 // Plein écran : la zone est affichée par-dessus les autres (classes CSS) SANS modifier la disposition → restauration exacte.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
   const KEY = 'layout.v1', OLD_KEY = 'panelSizes.v1';
   const MODS = {
-    project: { title: 'Projet', icon: '📁' },
-    chats: { title: 'Discussions', icon: '💬' },
-    conversation: { title: 'Conversation', icon: '🗨️' },
-    input: { title: 'Saisie', icon: '✏️' },
-    tasks: { title: 'Tâches / activité', icon: '⚙️' },
-    media: { title: 'Fichiers / médias', icon: '🖼️' },
-    accounts: { title: 'Comptes / quotas', icon: '📊' }   // module facultatif (non placé par défaut) : état réel des instances, détail dans Paramètres › Comptes et quotas
+    project: { title: trad('Projet'), icon: '📁' },
+    chats: { title: trad('Discussions'), icon: '💬' },
+    conversation: { title: trad('Conversation'), icon: '🗨️' },
+    input: { title: trad('Saisie'), icon: '✏️' },
+    tasks: { title: trad('Tâches / activité'), icon: '⚙️' },
+    media: { title: trad('Fichiers / médias'), icon: '🖼️' },
+    accounts: { title: trad('Comptes / quotas'), icon: '📊' }   // module facultatif (non placé par défaut) : état réel des instances, détail dans Paramètres › Comptes et quotas
   };
   // Bibliothèque de modules (module-library.js, chargée AVANT ce fichier) : modules supplémentaires (Instances, Modèles, Activité, Apprentissage…),
   // chacun avec SON nœud DOM [data-mod] déjà créé. Plus de modules que de zones : chaque zone choisit le sien dans la liste.
   // Sans bibliothèque (anciens tests, version réduite), seuls les modules ci-dessus existent : comportement inchangé.
-  const GROUPS = [['work', 'Travail'], ['ai', 'IA et ressources'], ['media', 'Médias'], ['learn', 'Apprendre'], ['system', 'Système']];
+  const GROUPS = [['work', trad('Travail')], ['ai', trad('IA et ressources')], ['media', trad('Médias')], ['learn', trad('Apprendre')], ['system', trad('Système')]];
   const CORE_GROUP = { project: 'work', chats: 'work', conversation: 'work', input: 'work', tasks: 'work', media: 'media', accounts: 'ai' };
   Object.keys(MODS).forEach(id => { MODS[id].group = CORE_GROUP[id] || 'work'; });
   const LIB = window.moduleLibrary || null;
@@ -56,23 +57,23 @@
   [...app.children].forEach(ch => park.appendChild(ch)); // tout autre nœud éventuel est conservé, pas supprimé
   app.classList.add('zl');
   const cols = [], slots = [], csplits = [], rsplits = [];
-  function splitter(cls, orient, label) { const s = mk('div', cls); s.tabIndex = 0; s.setAttribute('role', 'separator'); s.setAttribute('aria-orientation', orient); s.setAttribute('aria-label', label); s.title = label + ' — double-clic : taille par défaut'; return s; }
+  function splitter(cls, orient, label) { const s = mk('div', cls); s.tabIndex = 0; s.setAttribute('role', 'separator'); s.setAttribute('aria-orientation', orient); s.setAttribute('aria-label', label); s.title = trad('{0} — double-clic : taille par défaut', label); return s; }
   for (let c = 0; c < 3; c++) {
     const col = mk('div', 'zcol'); col.dataset.col = c;
     for (let r = 0; r < 2; r++) {
       const i = c * 2 + r;
       const el = mk('section', 'zslot'); el.dataset.slot = i;
-      const head = mk('div', 'zhead'); head.draggable = true; head.title = 'Glissez cet en-tête sur une autre zone pour échanger les deux zones';
-      const sel = mk('select', 'zsel'); sel.setAttribute('aria-label', 'Module affiché dans la zone ' + (i + 1));
-      const o0 = mk('option', null, '— Zone libre —'); o0.value = ''; sel.appendChild(o0);
+      const head = mk('div', 'zhead'); head.draggable = true; head.title = trad('Glissez cet en-tête sur une autre zone pour échanger les deux zones');
+      const sel = mk('select', 'zsel'); sel.setAttribute('aria-label', trad('Module affiché dans la zone {0}', i + 1));
+      const o0 = mk('option', null, trad('— Zone libre —')); o0.value = ''; sel.appendChild(o0);
       if (!LIB) IDS.forEach(id => { const o = mk('option', null, MODS[id].icon + ' ' + MODS[id].title); o.value = id; sel.appendChild(o); });
       else GROUPS.forEach(([g, label]) => { const ids = IDS.filter(id => MODS[id].group === g); if (!ids.length) return; const og = mk('optgroup'); og.label = label; ids.forEach(id => { const o = mk('option', null, MODS[id].icon + ' ' + MODS[id].title); o.value = id; og.appendChild(o); }); sel.appendChild(og); });
       const btns = mk('div', 'zbtns');
       const b = (t, tip, cls) => { const x = mk('button', cls, t); x.type = 'button'; x.title = tip; x.setAttribute('aria-label', tip); x.draggable = false; return x; };
-      const bCombo = b('⧉', 'Plein écran Conversation + Saisie (Échap pour sortir)', 'zb-combo');
-      const bMin = b('▁', 'Réduire la zone au minimum', 'zb-min'), bFull = b('⛶', 'Plein écran de cette zone (Échap pour sortir)', 'zb-full'), bClr = b('✕', 'Vider la zone (le module reste disponible)', 'zb-clr');
+      const bCombo = b('⧉', trad('Plein écran Conversation + Saisie (Échap pour sortir)'), 'zb-combo');
+      const bMin = b('▁', trad('Réduire la zone au minimum'), 'zb-min'), bFull = b('⛶', trad('Plein écran de cette zone (Échap pour sortir)'), 'zb-full'), bClr = b('✕', trad('Vider la zone (le module reste disponible)'), 'zb-clr');
       btns.append(bCombo, bMin, bFull, bClr); head.append(sel, btns);
-      const body = mk('div', 'zbody'), empty = mk('div', 'zempty', 'Zone libre — choisissez un module dans la liste ci-dessus, ou glissez une autre zone ici.');
+      const body = mk('div', 'zbody'), empty = mk('div', 'zempty', trad('Zone libre — choisissez un module dans la liste ci-dessus, ou glissez une autre zone ici.'));
       el.append(head, body); col.appendChild(el);
       slots[i] = { el, head, sel, body, empty, bMin, bFull, bClr, bCombo };
       sel.addEventListener('change', () => setModule(i, sel.value));
@@ -92,14 +93,14 @@
         dragFrom = null; app.classList.remove('zdragging');
         if (from != null && from !== i && from >= 0 && from < NSLOT) swap(from, i);
       });
-      if (r === 0) { const rs = splitter('zsplit-r', 'horizontal', 'Redimensionner la hauteur des zones de la colonne ' + (c + 1)); col.appendChild(rs); rsplits[c] = rs; }
+      if (r === 0) { const rs = splitter('zsplit-r', 'horizontal', trad('Redimensionner la hauteur des zones de la colonne {0}', c + 1)); col.appendChild(rs); rsplits[c] = rs; }
     }
     app.appendChild(col); cols[c] = col;
-    if (c < 2) { const cs = splitter('zsplit-c', 'vertical', 'Redimensionner les colonnes ' + (c + 1) + ' et ' + (c + 2)); app.appendChild(cs); csplits[c] = cs; }
+    if (c < 2) { const cs = splitter('zsplit-c', 'vertical', trad('Redimensionner les colonnes {0} et {1}', c + 1, c + 2)); app.appendChild(cs); csplits[c] = cs; }
   }
 
   // ---- Bouton Paramètres de secours (la barre d'outils ⚙ est dans la zone Conversation)
-  const fab = mk('button', 'zfab', '⚙'); fab.type = 'button'; fab.title = 'Paramètres (la zone Conversation, qui porte la barre d’outils, n’est pas affichée)'; fab.hidden = true;
+  const fab = mk('button', 'zfab', '⚙'); fab.type = 'button'; fab.title = trad('Paramètres (la zone Conversation, qui porte la barre d’outils, n’est pas affichée)'); fab.hidden = true;
   fab.addEventListener('click', () => { if (window.ccOpenSettings) window.ccOpenSettings('general'); });
   document.body.appendChild(fab);
 
@@ -118,10 +119,10 @@
       if (want) { if (want.parentElement !== S.body) S.body.appendChild(want); } else if (!S.empty.parentElement) S.body.appendChild(S.empty);
       S.el.dataset.mod = m || ''; S.sel.value = m || '';
       S.el.classList.toggle('zcollapsed', !!L.collapsed[i]); S.el.classList.toggle('zvide', !m);
-      S.bMin.textContent = L.collapsed[i] ? '▣' : '▁'; S.bMin.title = L.collapsed[i] ? 'Restaurer la zone' : 'Réduire la zone au minimum'; S.bMin.setAttribute('aria-label', S.bMin.title);
+      S.bMin.textContent = L.collapsed[i] ? '▣' : '▁'; S.bMin.title = L.collapsed[i] ? trad('Restaurer la zone') : trad('Réduire la zone au minimum'); S.bMin.setAttribute('aria-label', S.bMin.title);
       S.bClr.disabled = !m; S.bCombo.hidden = !(m === 'conversation' || m === 'input');
       const inFs = !!(FS && FS.slots.includes(i));
-      S.bFull.textContent = inFs ? '🗗' : '⛶'; S.bFull.title = inFs ? 'Quitter le plein écran (Échap)' : 'Plein écran de cette zone (Échap pour sortir)';
+      S.bFull.textContent = inFs ? '🗗' : '⛶'; S.bFull.title = inFs ? trad('Quitter le plein écran (Échap)') : trad('Plein écran de cette zone (Échap pour sortir)');
     }
     cols.forEach((col, c) => {
       col.style.flex = L.colW[c] + ' 1 0px';
@@ -238,36 +239,36 @@
   window.addEventListener('resize', () => apply());
 
   // ---- Module « Tâches / activité agent »
-  const STATUS = { running: ['en cours', 0], done: ['terminée', 0], completed: ['terminée', 0], interrupted: ['interrompue', 1], paused: ['en pause', 1], stopped: ['arrêtée', 1], waiting_human: ['attend votre réponse', 1], abandoned: ['abandonnée', 2], failed: ['échec', 3], error: ['erreur', 3] };
+  const STATUS = { running: [trad('en cours'), 0], done: [trad('terminée'), 0], completed: [trad('terminée'), 0], interrupted: ['interrompue', 1], paused: [trad('en pause'), 1], stopped: [trad('arrêtée'), 1], waiting_human: [trad('attend votre réponse'), 1], abandoned: [trad('abandonnée'), 2], failed: [trad('échec'), 3], error: ['erreur', 3] };
   const tasksEl = modEl.tasks, tasksList = tasksEl && tasksEl.querySelector('.ztasks-list');
   let tasksBusy = false;
   // Sélection MULTIPLE : cases à cocher, « Tout / Aucune », compteur, « Supprimer la sélection » avec UNE confirmation globale
   // (window.deleteTasksForever, renderer.js). La suppression individuelle ✕ reste disponible hors du mode sélection.
   let taskSelMode = false; const taskSel = new Set();
   async function refreshTasks() {
-    if (!tasksList || tasksBusy) return; const api = API(); if (!api.taskList) { tasksList.textContent = 'Liste des tâches indisponible.'; return; }
+    if (!tasksList || tasksBusy) return; const api = API(); if (!api.taskList) { tasksList.textContent = trad('Liste des tâches indisponible.'); return; }
     tasksBusy = true; let list = [];
-    try { list = await api.taskList(); } catch (e) { tasksList.textContent = 'Erreur : ' + (e && e.message || e); tasksBusy = false; return; }
+    try { list = await api.taskList(); } catch (e) { tasksList.textContent = trad('Erreur : {0}', e && e.message || e); tasksBusy = false; return; }
     tasksBusy = false;
     // Tâches des discussions ÉPHÉMÈRES : en mémoire seulement (jamais sur le disque), affichées pendant la session avec ⏳.
     try { if (typeof window.ephemeralTaskList === 'function') list = [...window.ephemeralTaskList().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))), ...(list || [])]; } catch {}
     let running = false; try { running = typeof agentRun !== 'undefined' && !!agentRun; } catch {}
     let resumable = null; try { resumable = typeof TASK_RESUMABLE !== 'undefined' ? TASK_RESUMABLE : null; } catch {}
     tasksList.innerHTML = '';
-    if (!list || !list.length) { taskSel.clear(); taskSelMode = false; tasksList.appendChild(mk('div', 'zempty', 'Aucune tâche d’agent pour l’instant.')); return; }
+    if (!list || !list.length) { taskSel.clear(); taskSelMode = false; tasksList.appendChild(mk('div', 'zempty', trad('Aucune tâche d’agent pour l’instant.'))); return; }
     const shownList = list.slice(0, 30);
     for (const id of [...taskSel]) if (!shownList.some(t => t.id === id)) taskSel.delete(id);
     const tools = mk('div', 'chat-tools ztask-tools');
-    const bSel = mk('button', 'chat-tool' + (taskSelMode ? ' on' : ''), taskSelMode ? '✓ Terminer' : '☑ Sélection'); bSel.type = 'button';
-    bSel.title = taskSelMode ? 'Quitter la sélection multiple' : 'Sélectionner plusieurs tâches (suppression groupée)';
+    const bSel = mk('button', 'chat-tool' + (taskSelMode ? ' on' : ''), taskSelMode ? trad('✓ Terminer') : trad('☑ Sélection')); bSel.type = 'button';
+    bSel.title = taskSelMode ? trad('Quitter la sélection multiple') : trad('Sélectionner plusieurs tâches (suppression groupée)');
     bSel.onclick = () => { taskSelMode = !taskSelMode; if (!taskSelMode) taskSel.clear(); refreshTasks(); };
     tools.appendChild(bSel); tasksList.appendChild(tools);
     if (taskSelMode) {
       const bar = mk('div', 'chat-selbar ztask-selbar'), n = taskSel.size;
-      bar.appendChild(mk('span', 'chat-selcount', n + ' tâche' + (n > 1 ? 's' : '') + ' sélectionnée' + (n > 1 ? 's' : '')));
+      bar.appendChild(mk('span', 'chat-selcount', trad('{0} tâche{1} sélectionnée{2}', n, n > 1 ? 's' : '', n > 1 ? 's' : '')));
       const all = shownList.every(t => taskSel.has(t.id));
-      const bAll = mk('button', null, all ? 'Aucune' : 'Tout'); bAll.type = 'button'; bAll.onclick = () => { if (all) taskSel.clear(); else shownList.forEach(t => taskSel.add(t.id)); refreshTasks(); };
-      const bDel = mk('button', 'danger', 'Supprimer la sélection'); bDel.type = 'button'; bDel.disabled = !n;
+      const bAll = mk('button', null, all ? trad('Aucune') : trad('Tout')); bAll.type = 'button'; bAll.onclick = () => { if (all) taskSel.clear(); else shownList.forEach(t => taskSel.add(t.id)); refreshTasks(); };
+      const bDel = mk('button', 'danger', trad('Supprimer la sélection')); bDel.type = 'button'; bDel.disabled = !n;
       bDel.onclick = async () => {
         if (typeof window.deleteTasksForever !== 'function') return;
         const r = await window.deleteTasksForever(shownList.filter(t => taskSel.has(t.id)));
@@ -282,28 +283,28 @@
       const row = mk('div', 'ztask' + (taskSelMode && taskSel.has(t.id) ? ' picked' : '')); row.dataset.status = st || ''; row.dataset.id = t.id || '';
       const top = mk('div', 'ztask-top'); const bd = mk('span', 'cc-badge', lab[0]); bd.dataset.level = String(lab[1]);
       if (taskSelMode) {
-        const cb = mk('input', 'chat-check ztask-check'); cb.type = 'checkbox'; cb.checked = taskSel.has(t.id); cb.setAttribute('aria-label', 'Sélectionner la tâche « ' + String(t.goal || t.id).slice(0, 60) + ' »');
+        const cb = mk('input', 'chat-check ztask-check'); cb.type = 'checkbox'; cb.checked = taskSel.has(t.id); cb.setAttribute('aria-label', trad('Sélectionner la tâche « {0} »', String(t.goal || t.id).slice(0, 60)));
         cb.onclick = ev => { ev.stopPropagation(); if (taskSel.has(t.id)) taskSel.delete(t.id); else taskSel.add(t.id); refreshTasks(); };
         top.appendChild(cb);
       }
       top.append(bd, mk('span', 'ztask-goal', ' ' + (t.ephemeral ? '⏳ ' : '') + String(t.goal || '(sans objectif)').slice(0, 140))); row.appendChild(top);
-      if (t.ephemeral) row.title = 'Tâche d’une discussion éphémère : en mémoire seulement, effacée à la fermeture de l’application.';
+      if (t.ephemeral) row.title = trad('Tâche d’une discussion éphémère : en mémoire seulement, effacée à la fermeture de l’application.');
       const res = (t.currentProviderLabel || t.currentRealModel) ? [t.currentProviderLabel, t.currentRealModel, t.currentAccount].filter(Boolean).join(' / ') : (t.currentResource ? [t.currentResource.provider, t.currentResource.model, t.currentResource.account].filter(Boolean).join(' / ') : '');
-      const meta = (t.actions || 0) + ' actions · checkpoint #' + (t.checkpoints || 0) + (res ? ' · ressource : ' + res : '') + ((t.keySwitches || t.providerSwitches) ? ' · bascules : ' + (t.keySwitches || 0) + ' compte(s), ' + (t.providerSwitches || 0) + ' fournisseur(s)' : '') + (t.updatedAt ? ' · ' + String(t.updatedAt).replace('T', ' ').slice(0, 16) : '');
+      const meta = trad('{0} actions · checkpoint #{1}{2}{3}{4}', t.actions || 0, t.checkpoints || 0, res ? trad(' · ressource : {0}', res) : '', (t.keySwitches || t.providerSwitches) ? trad(' · bascules : {0} compte(s), {1} fournisseur(s)', t.keySwitches || 0, t.providerSwitches || 0) : '', t.updatedAt ? ' · ' + String(t.updatedAt).replace('T', ' ').slice(0, 16) : '');
       row.appendChild(mk('div', 'ztask-meta', meta));
-      const del = mk('button', 'ztask-del', '✕'); del.type = 'button'; del.title = 'Supprimer définitivement cette tâche (différent de « Abandonner »)'; del.setAttribute('aria-label', del.title);
+      const del = mk('button', 'ztask-del', '✕'); del.type = 'button'; del.title = trad('Supprimer définitivement cette tâche (différent de « Abandonner »)'); del.setAttribute('aria-label', del.title);
       del.onclick = async ev => { ev.stopPropagation(); if (typeof window.deleteTaskForever === 'function' && await window.deleteTaskForever(t.id)) refreshTasks(); };
       if (!taskSelMode) top.appendChild(del);
       if (t.chatId) {
-        const cl = mk('div', 'ztask-chat'); cl.append(mk('span', null, 'Conversation :'), mk('code', 'ztask-chatid', String(t.chatId)));
-        const cp = mk('button', 'ztask-copy', '⧉'); cp.type = 'button'; cp.title = 'Copier l’ID de conversation'; cp.setAttribute('aria-label', cp.title);
+        const cl = mk('div', 'ztask-chat'); cl.append(mk('span', null, trad('Conversation :')), mk('code', 'ztask-chatid', String(t.chatId)));
+        const cp = mk('button', 'ztask-copy', '⧉'); cp.type = 'button'; cp.title = trad('Copier l’ID de conversation'); cp.setAttribute('aria-label', cp.title);
         cp.onclick = ev => { ev.stopPropagation(); copyText(String(t.chatId)).then(ok => { cp.textContent = ok ? '✓' : '✗'; setTimeout(() => { cp.textContent = '⧉'; }, 1200); }); };
         cl.appendChild(cp); row.appendChild(cl);
       }
       const acts = mk('div', 'ztask-acts');
-      const o = mk('button', 'ztask-open', 'Ouvrir'); o.type = 'button'; o.title = 'Sélectionner cette tâche et ouvrir sa conversation';
+      const o = mk('button', 'ztask-open', trad('Ouvrir')); o.type = 'button'; o.title = trad('Sélectionner cette tâche et ouvrir sa conversation');
       o.onclick = ev => { ev.stopPropagation(); openTask(t); }; acts.appendChild(o);
-      if (!running && resumable && resumable.has(st) && typeof window.resumeTask === 'function') { const g = mk('button', 'task-go ztask-resume', '▶ Reprendre'); g.type = 'button'; g.title = 'Reprendre au dernier checkpoint'; g.onclick = ev => { ev.stopPropagation(); selectTask(t.id); window.resumeTask(t.id); setTimeout(refreshTasks, 400); }; acts.appendChild(g); }
+      if (!running && resumable && resumable.has(st) && typeof window.resumeTask === 'function') { const g = mk('button', 'task-go ztask-resume', trad('▶ Reprendre')); g.type = 'button'; g.title = trad('Reprendre au dernier checkpoint'); g.onclick = ev => { ev.stopPropagation(); selectTask(t.id); window.resumeTask(t.id); setTimeout(refreshTasks, 400); }; acts.appendChild(g); }
       if (!taskSelMode) row.appendChild(acts);
       row.addEventListener('click', () => { if (taskSelMode) { if (taskSel.has(t.id)) taskSel.delete(t.id); else taskSel.add(t.id); refreshTasks(); } else selectTask(t.id); });
       if (selectedTask() === t.id) row.classList.add('selected');
@@ -318,7 +319,7 @@
     selectTask(t.id);
     let known = false; try { known = !!t.chatId && typeof chats !== 'undefined' && Array.isArray(chats) && chats.some(c => c.id === t.chatId); } catch {}
     if (known && typeof window.openChat === 'function') window.openChat(t.chatId);
-    else if (typeof window.notify === 'function') window.notify(t.chatId ? 'Tâche sélectionnée — sa conversation (' + t.chatId + ') n’existe plus dans cette application.' : 'Tâche sélectionnée (aucune conversation associée).');
+    else if (typeof window.notify === 'function') window.notify(t.chatId ? trad('Tâche sélectionnée — sa conversation ({0}) n’existe plus dans cette application.', t.chatId) : trad('Tâche sélectionnée (aucune conversation associée).'));
     if (typeof window.ccRefresh === 'function') window.ccRefresh();
   }
   async function copyText(txt) {
@@ -337,19 +338,19 @@
   function drawAttached() {
     if (!attachedEl) return; attachedEl.innerHTML = '';
     if (!attached.length) return;
-    attachedEl.appendChild(mk('div', 'zmod-sub', 'Fichiers joints (cette session)'));
-    attached.forEach(f => attachedEl.appendChild(mk('div', 'zfile', '📎 ' + f.name + (f.size != null ? ' · ' + Math.round(f.size / 102.4) / 10 + ' Ko' : ''))));
+    attachedEl.appendChild(mk('div', 'zmod-sub', trad('Fichiers joints (cette session)')));
+    attached.forEach(f => attachedEl.appendChild(mk('div', 'zfile', '📎 ' + f.name + (f.size != null ? trad(' · {0} Ko', Math.round(f.size / 102.4) / 10) : ''))));
   }
   window.addEventListener('ia-file-attached', e => { const d = e.detail || {}; attached.unshift({ name: String(d.name || '?'), size: d.size }); attached.splice(20); drawAttached(); });
   const ICON = n => /\.(png|jpe?g|webp|gif)$/i.test(n) ? '🖼️' : /\.(mp3|wav|ogg)$/i.test(n) ? '🔊' : /\.(mp4|webm)$/i.test(n) ? '🎞️' : '📄';
   let mediaBusy = false;
   async function refreshMedia() {
-    if (!mediaList || mediaBusy) return; const api = API(); if (!api.mediaList) { mediaList.textContent = 'Liste des médias indisponible.'; return; }
+    if (!mediaList || mediaBusy) return; const api = API(); if (!api.mediaList) { mediaList.textContent = trad('Liste des médias indisponible.'); return; }
     mediaBusy = true; let list = [];
-    try { list = await api.mediaList(); } catch (e) { mediaList.textContent = 'Erreur : ' + (e && e.message || e); mediaBusy = false; return; }
+    try { list = await api.mediaList(); } catch (e) { mediaList.textContent = trad('Erreur : {0}', e && e.message || e); mediaBusy = false; return; }
     mediaBusy = false; mediaList.innerHTML = '';
-    mediaList.appendChild(mk('div', 'zmod-sub', 'Médias générés (' + (list ? list.length : 0) + ')'));
-    if (!list || !list.length) { mediaList.appendChild(mk('div', 'zempty', 'Aucun média généré pour l’instant.')); return; }
+    mediaList.appendChild(mk('div', 'zmod-sub', trad('Médias générés ({0})', list ? list.length : 0)));
+    if (!list || !list.length) { mediaList.appendChild(mk('div', 'zempty', trad('Aucun média généré pour l’instant.'))); return; }
     for (const m of list.slice(0, 60)) {
       const row = mk('button', 'zfile'); row.type = 'button';
       row.textContent = ICON(m.name) + ' ' + m.name; row.title = m.category + ' · ' + m.project + ' · ' + m.day;
@@ -359,14 +360,14 @@
   async function preview(m) {
     if (!mediaPrev) return; const api = API(); mediaPrev.innerHTML = '';
     mediaPrev.appendChild(mk('div', 'zmod-sub', m.name + ' — ' + m.category + ' · ' + m.day));
-    if (api.storageOpen) { const o = mk('button', null, 'Ouvrir le dossier'); o.type = 'button'; o.onclick = () => Promise.resolve(api.storageOpen(m.file)).catch(() => {}); mediaPrev.appendChild(o); }
+    if (api.storageOpen) { const o = mk('button', null, trad('Ouvrir le dossier')); o.type = 'button'; o.onclick = () => Promise.resolve(api.storageOpen(m.file)).catch(() => {}); mediaPrev.appendChild(o); }
     if (!api.mediaRead) return;
     try {
       const url = await api.mediaRead(m.file);
       const tag = /^data:image\//.test(url) ? 'img' : /^data:audio\//.test(url) ? 'audio' : /^data:video\//.test(url) ? 'video' : null;
-      if (!tag) { mediaPrev.appendChild(mk('div', 'zempty', 'Aperçu non disponible pour ce type de fichier.')); return; }
+      if (!tag) { mediaPrev.appendChild(mk('div', 'zempty', trad('Aperçu non disponible pour ce type de fichier.'))); return; }
       const x = document.createElement(tag); x.src = url; if (tag !== 'img') x.controls = true; x.className = 'zmedia-view'; mediaPrev.appendChild(x);
-    } catch (e) { mediaPrev.appendChild(mk('div', 'zempty', 'Aperçu impossible : ' + (e && e.message || e))); }
+    } catch (e) { mediaPrev.appendChild(mk('div', 'zempty', trad('Aperçu impossible : {0}', e && e.message || e))); }
   }
   if (mediaEl) { const r = mediaEl.querySelector('.zmedia-refresh'); if (r) r.addEventListener('click', refreshMedia); }
 

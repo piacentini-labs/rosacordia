@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
+// Langue choisie et son dictionnaire (i18n.js), relus à chaque chargement de la page : changer de langue recharge l'interface.
+const LANGUE = (() => { try { return ipcRenderer.sendSync('langue') || null; } catch { return null; } })();
 // Système et mode (installé / portable), transmis par le processus principal au lancement.
 const ENV = (() => { try { const a = process.argv.find(x => x.startsWith('--rosacorde-env=')); return JSON.parse(decodeURIComponent(a.slice(a.indexOf('=') + 1))); } catch { return {}; } })();
 // Version portable déplacée, ou réglages importés : le stockage de l'interface est mis à jour ici, avant les scripts de la page.
@@ -12,6 +14,7 @@ if (ENV.interfaceAFaire) {
 
 contextBridge.exposeInMainWorld('api', {
   env: { plateforme: ENV.plateforme || '', mode: ENV.mode || '', chiffrement: ENV.chiffrement || '' },
+  langue: LANGUE, langueChoisir: c => ipcRenderer.invoke('langue-choisir', String(c || '')),
   portableExporter: r => ipcRenderer.invoke('portable-exporter', r), dossierProjetsChoisir: d => ipcRenderer.invoke('dossier-projets-choisir', !!d),
   categories: () => ipcRenderer.invoke('categories'),
   setCategory: n => ipcRenderer.invoke('set-category', n),
