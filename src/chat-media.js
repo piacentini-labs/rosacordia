@@ -13,6 +13,7 @@
 // Rien n'est inventé : chaque élément affiche son état réel (prêt, en cours, erreur et cause). Les contenus joints restent en MÉMOIRE (session) :
 // seules leurs métadonnées (nom, type, taille) sont enregistrées avec la discussion ; une discussion éphémère n'enregistre rien.
 (function () {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
   const W = typeof window !== 'undefined' ? window : globalThis;
   const api = W.api || {};
   const doc = typeof document !== 'undefined' ? document : null;
@@ -160,39 +161,39 @@
 
   // ------------------------------------------------------------------ interface : barre 📎 🌐 et liste des pièces jointes
   const fmt = doc.querySelector('.fmtbar'), input = $$('input');
-  const list = mk('div', 'att-list'); list.id = 'attachList'; list.hidden = true; list.setAttribute('aria-label', 'Pièces jointes du message');
-  const bAtt = mk('button', 'att-btn', '📎'); bAtt.type = 'button'; bAtt.id = 'attachBtn'; bAtt.title = 'Joindre des fichiers : images (analysées par le modèle), PDF et documents (texte lu), audio (transcrit), vidéo (images clés + transcription). Aussi : glisser-déposer, ou Ctrl+V d’une capture d’écran.'; bAtt.setAttribute('aria-label', 'Joindre des fichiers');
-  const bRec = mk('button', 'att-btn', '⏺'); bRec.type = 'button'; bRec.id = 'recordBtn'; bRec.title = 'Enregistrer un message audio au micro : il est transcrit (dictée Windows hors ligne ou moteur de transcription) et joint au message.'; bRec.setAttribute('aria-label', 'Enregistrer un audio');
+  const list = mk('div', 'att-list'); list.id = 'attachList'; list.hidden = true; list.setAttribute('aria-label', trad('Pièces jointes du message'));
+  const bAtt = mk('button', 'att-btn', '📎'); bAtt.type = 'button'; bAtt.id = 'attachBtn'; bAtt.title = trad('Joindre des fichiers : images (analysées par le modèle), PDF et documents (texte lu), audio (transcrit), vidéo (images clés + transcription). Aussi : glisser-déposer, ou Ctrl+V d’une capture d’écran.'); bAtt.setAttribute('aria-label', trad('Joindre des fichiers'));
+  const bRec = mk('button', 'att-btn', '⏺'); bRec.type = 'button'; bRec.id = 'recordBtn'; bRec.title = trad('Enregistrer un message audio au micro : il est transcrit (dictée Windows hors ligne ou moteur de transcription) et joint au message.'); bRec.setAttribute('aria-label', trad('Enregistrer un audio'));
   const bWeb = mk('button', 'att-btn web-btn'); bWeb.type = 'button'; bWeb.id = 'webBtn';
   function paintWeb() {
     const m = webMode();
-    bWeb.textContent = { auto: '🌐 Auto', on: '🌐 Toujours', off: '🌐 Jamais' }[m];
+    bWeb.textContent = { auto: trad('🌐 Auto'), on: trad('🌐 Toujours'), off: trad('🌐 Jamais') }[m];
     bWeb.dataset.state = m;
-    bWeb.title = { auto: 'Recherche Internet AUTOMATIQUE : pour les questions d’actualité, les demandes explicites (« cherche sur Internet… ») et dans les Modes IA de recherche. Cliquez pour changer.', on: 'Recherche Internet pour CHAQUE message (les pages lues sont données au modèle, sources affichées). Cliquez pour changer.', off: 'Aucune recherche Internet : le modèle répond avec ses connaissances. Cliquez pour changer.' }[m];
+    bWeb.title = { auto: trad('Recherche Internet AUTOMATIQUE : pour les questions d’actualité, les demandes explicites (« cherche sur Internet… ») et dans les Modes IA de recherche. Cliquez pour changer.'), on: trad('Recherche Internet pour CHAQUE message (les pages lues sont données au modèle, sources affichées). Cliquez pour changer.'), off: trad('Aucune recherche Internet : le modèle répond avec ses connaissances. Cliquez pour changer.') }[m];
     bWeb.setAttribute('aria-label', bWeb.title);
   }
-  bWeb.onclick = () => { const n = { auto: 'on', on: 'off', off: 'auto' }[webMode()]; LS.set('webSearch.mode', n); paintWeb(); say('Recherche Internet : ' + { auto: 'automatique', on: 'à chaque message', off: 'désactivée' }[n] + '.'); };
+  bWeb.onclick = () => { const n = { auto: 'on', on: 'off', off: 'auto' }[webMode()]; LS.set('webSearch.mode', n); paintWeb(); say(trad('Recherche Internet : {0}.', { auto: trad('automatique'), on: trad('à chaque message'), off: trad('désactivée') }[n])); };
   paintWeb();
   if (fmt) fmt.append(bAtt, bRec, bWeb);
   if (input && input.parentElement) input.parentElement.insertBefore(list, input);
 
-  const fmtSize = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' Mo' : n > 1e3 ? Math.round(n / 1e3) + ' ko' : (n || 0) + ' o';
+  const fmtSize = n => n > 1e6 ? trad('{0} Mo', (n / 1e6).toFixed(1)) : n > 1e3 ? trad('{0} ko', Math.round(n / 1e3)) : trad('{0} o', n || 0);
   const ICON = { image: '🖼️', doc: '📄', audio: '🎧', video: '🎬' };
   function paintList() {
     list.innerHTML = ''; list.hidden = !pending.length;
     for (const it of pending) {
       const chip = mk('span', 'att-chip att-' + it.status); chip.dataset.id = it.id;
       if (it.thumb) { const im = mk('img', 'att-thumb'); im.src = it.thumb; im.alt = ''; chip.appendChild(im); } else chip.appendChild(mk('span', 'att-ico', ICON[it.kind] || '📎'));
-      const info = it.status === 'busy' ? (it.step || 'préparation…') : it.status === 'error' ? 'erreur : ' + it.error : it.summary || 'prêt';
+      const info = it.status === 'busy' ? (it.step || trad('préparation…')) : it.status === 'error' ? trad('erreur : {0}', it.error) : it.summary || trad('prêt');
       chip.appendChild(mk('span', 'att-name', it.name));
       chip.appendChild(mk('span', 'att-info', info));
       chip.title = it.name + ' — ' + info + ((it.warnings || []).length ? '\n⚠ ' + it.warnings.join('\n⚠ ') : '');
       // Document bureautique avec images incluses : « 🖼️ + N » les joint aussi, pour une VRAIE analyse visuelle par le modèle.
       if (it.kind === 'doc' && it.status === 'ready' && it.embedded > 0 && !it.imagesAdded && api.docImages && it.path) {
-        const bi = mk('button', 'att-more', '🖼️ + ' + Math.min(it.embedded, 6)); bi.type = 'button'; bi.title = 'Joindre aussi les images incluses dans ce document (' + it.embedded + ' au total, 6 au plus, les plus grandes) : elles seront montrées au modèle'; bi.setAttribute('aria-label', bi.title);
+        const bi = mk('button', 'att-more', '🖼️ + ' + Math.min(it.embedded, 6)); bi.type = 'button'; bi.title = trad('Joindre aussi les images incluses dans ce document ({0} au total, 6 au plus, les plus grandes) : elles seront montrées au modèle', it.embedded); bi.setAttribute('aria-label', bi.title);
         bi.onclick = () => addEmbeddedImages(it); chip.appendChild(bi);
       }
-      const x = mk('button', 'att-x', '×'); x.type = 'button'; x.title = 'Retirer cette pièce jointe'; x.setAttribute('aria-label', 'Retirer ' + it.name);
+      const x = mk('button', 'att-x', '×'); x.type = 'button'; x.title = trad('Retirer cette pièce jointe'); x.setAttribute('aria-label', trad('Retirer {0}', it.name));
       x.onclick = () => { const i = pending.indexOf(it); if (i >= 0) pending.splice(i, 1); it.cancelled = true; paintList(); };
       chip.appendChild(x); list.appendChild(chip);
     }

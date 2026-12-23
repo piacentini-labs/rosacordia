@@ -9,6 +9,7 @@
 // Vérification (étape finale) : renvois [n] existants, sources réellement citées, illustration et audio réellement produits → « vérifié »,
 // « vérifié avec réserves » ou « non vérifié ». Discussion éphémère : rien n'est écrit sur le disque.
 (function () {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r });
   const W = typeof window !== 'undefined' ? window : globalThis;
 
   // ------------------------------------------------------------------ fonctions pures (testées en Node)
@@ -279,7 +280,7 @@
   try {
     const fmt = document.querySelector('.fmtbar'), input = document.getElementById('input'), web = document.getElementById('webBtn');
     if (fmt && input) {
-      const b = mk('button', 'att-btn', '🧩'); b.type = 'button'; b.id = 'atelierBtn'; b.title = 'Atelier : tâche en plusieurs étapes réelles (documents joints, recherche, synthèse sourcée, illustration, version audio, vérification). Écrivez votre demande après « /atelier ».'; b.setAttribute('aria-label', 'Atelier multimodal');
+      const b = mk('button', 'att-btn', '🧩'); b.type = 'button'; b.id = 'atelierBtn'; b.title = trad('Atelier : tâche en plusieurs étapes réelles (documents joints, recherche, synthèse sourcée, illustration, version audio, vérification). Écrivez votre demande après « /atelier ».'); b.setAttribute('aria-label', trad('Atelier multimodal'));
       b.onclick = () => { if (!isCommand(input.value)) input.value = '/atelier ' + input.value.replace(/^\s+/, ''); input.focus(); try { input.setSelectionRange(input.value.length, input.value.length); } catch {} };
       if (web && web.after) web.after(b); else fmt.appendChild(b);
     }

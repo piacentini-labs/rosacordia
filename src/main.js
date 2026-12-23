@@ -1,3 +1,4 @@
+const i18n = require('./i18n'), { trad } = i18n;
 const { app, BrowserWindow, ipcMain, shell, Menu, dialog, nativeImage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -380,19 +381,19 @@ function contextMenuTemplate(params) {
   const f = params.editFlags || {};
   if (params.isEditable) {
     return [
-      { label: 'Annuler', role: 'undo', enabled: !!f.canUndo },
-      { label: 'Rétablir', role: 'redo', enabled: !!f.canRedo },
+      { label: trad('Annuler##frappe'), role: 'undo', enabled: !!f.canUndo },
+      { label: trad('Rétablir'), role: 'redo', enabled: !!f.canRedo },
       { type: 'separator' },
-      { label: 'Couper', role: 'cut', enabled: !!f.canCut },
-      { label: 'Copier', role: 'copy', enabled: !!f.canCopy },
-      { label: 'Coller', role: 'paste', enabled: !!f.canPaste },
+      { label: trad('Couper'), role: 'cut', enabled: !!f.canCut },
+      { label: trad('Copier'), role: 'copy', enabled: !!f.canCopy },
+      { label: trad('Coller'), role: 'paste', enabled: !!f.canPaste },
       { type: 'separator' },
-      { label: 'Sélectionner tout', role: 'selectAll', enabled: !!f.canSelectAll }
+      { label: trad('Sélectionner tout'), role: 'selectAll', enabled: !!f.canSelectAll }
     ];
   }
   const items = [];
-  if (params.selectionText) items.push({ label: 'Copier', role: 'copy' });
-  items.push({ label: 'Sélectionner tout', role: 'selectAll' });
+  if (params.selectionText) items.push({ label: trad('Copier'), role: 'copy' });
+  items.push({ label: trad('Sélectionner tout'), role: 'selectAll' });
   return items;
 }
 
@@ -541,16 +542,16 @@ app.whenReady().then(() => {
     if (!workspaceRoot) return null;
     return { name: path.basename(workspaceRoot), active: workspaceRoot, rel: tokenOf(workspaceRoot), category: categoryRoot };
   }
-  const PC_SHORTCUTS = [['documents', 'Documents'], ['pictures', 'Images'], ['desktop', 'Bureau'], ['downloads', 'Téléchargements'], ['videos', 'Vidéos'], ['music', 'Musique']];
+  const PC_SHORTCUTS = () => [['documents', trad('Documents')], ['pictures', trad('Images')], ['desktop', trad('Bureau')], ['downloads', trad('Téléchargements')], ['videos', trad('Vidéos')], ['music', trad('Musique')]];
   function pcShortcuts() {
     const out = [];
-    for (const [k, label] of PC_SHORTCUTS) { try { const p = app.getPath(k); if (p && fs.statSync(p).isDirectory()) out.push({ name: label + ' (ordinateur)', type: 'dir', rel: path.resolve(p), extra: true }); } catch {} }
+    for (const [k, label] of PC_SHORTCUTS()) { try { const p = app.getPath(k); if (p && fs.statSync(p).isDirectory()) out.push({ name: trad('{0} (ordinateur)', label), type: 'dir', rel: path.resolve(p), extra: true }); } catch {} }
     return out;
   }
   ipcMain.handle('nav-list', (_, rel) => {
     if (String(rel) === PC) {
-      const drives = process.platform === 'linux' ? require('./platform/linux').disques().map(d => ({ ...d, type: 'dir', extra: true })) : []; if (process.platform === 'win32') for (let c = 65; c <= 90; c++) { const d = String.fromCharCode(c) + ':\\'; try { if (fs.existsSync(d)) drives.push({ name: 'Disque ' + d, type: 'dir', rel: d, extra: true }); } catch {} }
-      return { rel: PC, name: 'Ce PC', abs: '', top: false, pc: true, parent: '.', entries: [...pcShortcuts(), ...drives], more: 0 };
+      const drives = process.platform === 'linux' ? require('./platform/linux').disques().map(d => ({ ...d, type: 'dir', extra: true })) : []; if (process.platform === 'win32') for (let c = 65; c <= 90; c++) { const d = String.fromCharCode(c) + ':\\'; try { if (fs.existsSync(d)) drives.push({ name: trad('Disque {0}', d), type: 'dir', rel: d, extra: true }); } catch {} }
+      return { rel: PC, name: trad('Ce PC'), abs: '', top: false, pc: true, parent: '.', entries: [...pcShortcuts(), ...drives], more: 0 };
     }
     const dir = navResolve(rel);
     if (!fs.statSync(dir).isDirectory()) throw Error('Dossier invalide.');
@@ -563,9 +564,9 @@ app.whenReady().then(() => {
       .map(e => ({ name: e.name, type: e.isDirectory() ? 'dir' : 'file', rel: tokenOf(path.join(dir, e.name)) }))
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, 'fr', { numeric: true }));
     // Vue d'accueil (Projets) : on ajoute l'accès au reste de l'ordinateur.
-    if (top) entries.push({ name: '💻 Ce PC — tous les disques et dossiers', type: 'dir', rel: PC, extra: true }, ...pcShortcuts());
+    if (top) entries.push({ name: trad('💻 Ce PC — tous les disques et dossiers'), type: 'dir', rel: PC, extra: true }, ...pcShortcuts());
     const parent = top ? null : (norm(dir) === norm(path.parse(dir).root) ? PC : tokenOf(path.dirname(dir)));
-    return { rel: tokenOf(dir), name: top ? 'Projets' : (path.basename(dir) || dir), abs: dir, top, pc: false, parent, entries: entries.slice(0, 1000), more: Math.max(0, entries.length - 1000) };
+    return { rel: tokenOf(dir), name: top ? trad('Projets') : (path.basename(dir) || dir), abs: dir, top, pc: false, parent, entries: entries.slice(0, 1000), more: Math.max(0, entries.length - 1000) };
   });
   // Sélecteur de dossier natif de Windows : renvoie le chemin choisi (à ouvrir dans la navigation) — ne change jamais la racine active.
   ipcMain.handle('nav-browse', async () => {
@@ -1893,6 +1894,19 @@ ipcMain.handle('report-open', async (_, file) => {
     ipcMain.on('interface-corriger', (ev, entrees) => { try { ev.returnValue = emplacements.interfaceAFaire(LIEU) ? emplacements.interfaceCorrigee(LIEU, entrees) : {}; } catch { ev.returnValue = null; } });
     ipcMain.on('interface-faite', ev => { try { if (LIEU.portable) emplacements.interfaceFaite(LIEU); } catch {} ev.returnValue = true; });
   }
+  // Langue de l'interface : réglage « langue » de app-settings.json (suit la version portable). Sans réglage : français.
+  const chargerLangue = c => {
+    let d = null; if (c !== 'fr' && i18n.connue(c)) { try { d = JSON.parse(fs.readFileSync(path.join(__dirname, 'langues', c + '.json'), 'utf8')); } catch (e) { console.error('[langue] ' + c + ' illisible : ' + e.message); } }
+    return { code: i18n.definir(d ? c : 'fr', d), dico: d };
+  };
+  let langue = chargerLangue(readSettings().langue);
+  if (typeof ipcMain.on === 'function') ipcMain.on('langue', ev => { ev.returnValue = langue; });
+  ipcMain.handle('langue-choisir', (_, c) => {
+    if (!i18n.connue(c)) throw Error('Langue inconnue.');
+    const l = chargerLangue(c); if (l.code !== c) throw Error('Fichier de langue illisible.');
+    const st = readSettings(); if (c === 'fr') delete st.langue; else st.langue = c; writeSettings(st);
+    langue = l; return { code: l.code };
+  });
   ipcMain.handle('dossier-projets-choisir', async (_, defaut) => {
     let d = '';
     if (!defaut) {
@@ -1905,7 +1919,7 @@ ipcMain.handle('report-open', async (_, file) => {
   });
   const exporterVers = (racine, reglages) => require('./export-portable').exporter({
     racine, userData: userDataDir(), instances: instanceMgr ? instanceMgr.list() : [], reglagesInterface: reglages, dechiffrer: s => systemCrypt().decrypt(s),
-    dossierProjets: norm(BASE) === norm(LIEU.projets) ? '' : BASE
+    dossierProjets: norm(BASE) === norm(LIEU.projets) ? '' : BASE, langue: readSettings().langue || ''
   });
   ipcMain.handle('portable-exporter', async (_, reglages) => {
     const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Choisir le dossier de la version portable de Rosacorde', properties: ['openDirectory'] });

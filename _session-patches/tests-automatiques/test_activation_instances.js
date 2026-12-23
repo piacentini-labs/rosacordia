@@ -10,7 +10,7 @@ const crypt = { available: () => true, encrypt: s => Buffer.from(s).toString('ba
 // instanceStatus est une fonction du renderer : extraite telle quelle du source réel (aucune copie).
 const src = fs.readFileSync(path.join(SRC, 'renderer.js'), 'utf8');
 const a = src.indexOf('function instanceStatus('), b = src.indexOf('\n}\n', a) + 2;
-const instanceStatus = vm.runInNewContext('(' + src.slice(a, b) + ')');
+const instanceStatus = vm.runInNewContext('(' + src.slice(a, b) + ')', { trad: require(path.resolve(SRC, 'i18n.js')).trad });
 
 console.log('\n[AC1] États distincts : « désactivée » ne masque plus l’état du processus');
 const svc = state => ({ state, models: 473 });
