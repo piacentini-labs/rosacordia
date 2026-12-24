@@ -11,7 +11,8 @@
   'use strict';
   // « essai » : traduction pas encore relue par une personne, signalée comme telle dans les Paramètres.
   const LANGUES = [{ code: 'fr', nom: 'Français', regle: 'fr-BE', ia: 'français' }, { code: 'en', nom: 'English', regle: 'en-GB', ia: 'anglais', essai: true },
-    { code: 'nl', nom: 'Nederlands', regle: 'nl-BE', ia: 'néerlandais', essai: true }];
+    { code: 'nl', nom: 'Nederlands', regle: 'nl-BE', ia: 'néerlandais', essai: true },
+    { code: 'de', nom: 'Deutsch', regle: 'de-DE', ia: 'allemand', guillemets: '„“', essai: true }];
   const connue = c => LANGUES.some(l => l.code === c);
   let code = 'fr', dico = {}, messages = {};
   const sources = new Map(); // texte affiché → texte français : pour ce qui se décide sur les mots (couleur d'une notification)
@@ -107,7 +108,7 @@
     if (code === 'fr' || typeof texte !== 'string' || !texte || sources.has(texte)) return texte;
     if (cache.has(texte)) return cache.get(texte);
     if (!exacts) indexer();
-    const r = chercher(texte, 0), s = r == null ? texte : r.replace(/« ?([^«»]*?) ?»/g, '“$1”');   // guillemets restés autour d'un nom
+    const g = LANGUES.find(l => l.code === code).guillemets || '“”', r = chercher(texte, 0), s = r == null ? texte : r.replace(/« ?([^«»]*?) ?»/g, (_, x) => g[0] + x + g[1]);   // guillemets restés autour d'un nom
     if (cache.size > 4000) cache.clear(); if (texte.length < 3000) cache.set(texte, s);
     if (s !== texte) retenir(s, texte);
     return s;
