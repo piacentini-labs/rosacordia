@@ -108,8 +108,10 @@ ok(forme(dFr) === forme(dEn) && JSON.stringify(dFr) !== JSON.stringify(dEn), 'di
 const parle = JSON.stringify(dEn.map(c => c.map(x => [x.label, x.detail, (x.action || {}).label]))); ok(!/[éèêàç]/.test(parle), 'diagnostic : aucun mot français affiché en anglais ' + (/.{0,30}[éèêàç].{0,30}/.exec(parle) || ''));
 
 console.log('[4 bis] Autres langues : page, exports, diagnostic et guides');
-const FR = /[«»]|\b(les|des|est|une|avec|pour|dans|sur|cette|aucune?|fichiers?|réglages?|clés?|tâches?|sont|votre|vos)\b/i;   // mots français sans équivalent identique dans les langues proposées
+const FRANCAIS = /[«»]|\b(les|des|est|une|avec|pour|dans|sur|cette|aucune?|fichiers?|réglages?|clés?|tâches?|sont|votre|vos)\b/i;   // mots français sans équivalent identique dans les langues proposées
+const AUSSI = { de: ['des'] };   // sauf ceux-ci, courants dans la langue (« des » : article allemand)
 for (const l of I.LANGUES.filter(l => !['fr', 'en'].includes(l.code))) {
+  const FR = new RegExp(FRANCAIS.source.split('|').filter(m => !(AUSSI[l.code] || []).includes(m)).join('|'), 'i');
   const w = page(l.code), src = f => fs.readdirSync(path.join(SRC, '..', 'apprentissage', f), { withFileTypes: true }).filter(e => e.isDirectory() && !I.connue(e.name)).flatMap(e => fs.readdirSync(path.join(SRC, '..', 'apprentissage', f, e.name)).map(n => e.name + '/' + n)).sort();
   ok(w.document.documentElement.lang === l.code && ids(w) === ids(ref), l.nom + ' : page traduite, identifiants et valeurs inchangés');
   const mots = [...w.document.querySelectorAll('button,option,[title],[placeholder],[aria-label]')].flatMap(e => [e.children.length ? '' : e.textContent, e.title, e.getAttribute('placeholder'), e.getAttribute('aria-label')]).filter(t => t && FR.test(t)); ok(!mots.length, l.nom + ' : aucun français dans la page de départ ' + JSON.stringify(mots.slice(0, 3)));
@@ -121,6 +123,10 @@ for (const l of I.LANGUES.filter(l => !['fr', 'en'].includes(l.code))) {
   const D = Object.assign({}, dico(l.code), dico(l.code + '-messages')), E = Object.assign({}, dico('en'), dico('en-messages')), manque = Object.keys(E).filter(k => !D[k]); ok(!manque.length, l.nom + ' : mêmes textes que l’anglais ' + JSON.stringify(manque.slice(0, 3)));
   const oubli = Object.keys(D).filter(k => FR.test(D[k])); ok(!oubli.length, l.nom + ' : aucun mot français oublié ' + JSON.stringify(oubli.slice(0, 5).map(k => D[k])));
 }
+
+I.definir('de', dico('de'), dico('de-messages')); const cit = trad.msg('🎨 Image générée — « un chat »'); I.definir('nl', dico('nl'), dico('nl-messages')); const cit2 = trad.msg('🎨 Image générée — « un chat »'); I.definir('fr');
+ok(/„un chat“$/.test(cit) && /“un chat”$/.test(cit2), 'guillemets de la langue autour d’un nom : ' + cit + ' / ' + cit2);
+for (const l of I.LANGUES.filter(l => !['fr', 'en'].includes(l.code))) { I.definir(l.code, dico(l.code), dico(l.code + '-messages')); const x = trad.msg('3 actions · 2 fichier(s) créé(s)/modifié(s)'); I.definir('fr'); ok(!/actions|fichier/.test(x), l.nom + ' : résumé de l’agent traduit « ' + x + ' »'); }
 
 console.log('[5] Mémorisation');
 const M = lire('main.js');

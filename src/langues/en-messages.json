@@ -3049,5 +3049,7 @@
  "sans compte": "no account",
  "outil": "tool",
  "commande": "command",
- "outil : {0}": "tool: {0}"
+ "outil : {0}": "tool: {0}",
+ "{0} action": "{0} action",
+ "{0} actions": "{0} actions"
 }

@@ -4,6 +4,7 @@
 - Interface en anglais, à choisir dans Paramètres › Général. Traduction pas encore relue par une personne.
 - En anglais, les demandes écrites en anglais sont comprises : images, vidéos, recherche sur Internet, mémoire, Atelier (`/workshop`).
 - Interface, guides intégrés et demandes en néerlandais (Atelier : `/werkplaats`). Traduction pas encore relue par une personne.
+- Interface, guides intégrés et demandes en allemand (Atelier : `/werkstatt`). Traduction pas encore relue par une personne.
 - Corrigé : au premier lancement sans clé, 14 des 34 rubriques manquaient dans les Paramètres. La fenêtre s'ouvrait avant le chargement des derniers modules et sa liste n'était construite qu'une fois ; elle se complète maintenant toute seule.
 
 ## 0.2.0 (22/12/2026)
