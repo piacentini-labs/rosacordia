@@ -12,10 +12,10 @@ for (const l of fs.readFileSync(path.join(root, 'NOTICE-BRAND.md'), 'utf8').repl
   else if (l.trim()) html += '<p>' + inline(l) + '</p>';
 }
 const logo = fs.readFileSync(path.join(root, 'src', 'brand', 'logo-clair.svg'), 'utf8').replace('<svg ', '<svg width="330" ');
-app.setPath('userData', path.join(app.getPath('temp'), 'notice-rosacorde'));
+app.setPath('userData', path.join(app.getPath('temp'), 'notice-rosacordia'));
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ show: false, webPreferences: { javascript: false } });
-  const page = '<!doctype html><meta charset="utf-8"><style>body{font:11pt/1.5 Segoe UI,Arial,sans-serif;color:#1d1b2e}h1{color:#2a2168;font-size:19pt}h2{color:#4b3bc4;font-size:13pt;margin:16pt 0 4pt}blockquote{margin:8pt 0;border-left:3px solid #17a398;padding:2pt 12pt}blockquote p{margin:2pt 0}svg{display:block}</style>' + logo + html;
+  const page = '<!doctype html><meta charset="utf-8"><title>Rosacordia — notice de marque</title><style>body{font:11pt/1.5 Segoe UI,Arial,sans-serif;color:#1d1b2e}h1{color:#2a2168;font-size:19pt}h2{color:#4b3bc4;font-size:13pt;margin:16pt 0 4pt}blockquote{margin:8pt 0;border-left:3px solid #17a398;padding:2pt 12pt}blockquote p{margin:2pt 0}svg{display:block}</style>' + logo + html;
   await w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(page));
   fs.writeFileSync(path.join(root, 'NOTICE-BRAND.pdf'), await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.7, bottom: 0.7, left: 0.7, right: 0.7 } }));
   console.log('OK'); app.quit();

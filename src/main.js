@@ -128,7 +128,7 @@ function forbiddenGrant(dir) {
   if (!path.isAbsolute(String(dir || ''))) return 'chemin non absolu';
   if (norm(r) === norm(path.parse(r).root)) return 'racine d’un disque';
   if (norm(r) === norm(os.homedir())) return 'dossier utilisateur complet (trop large)';
-  if (LIEU.portable && isInside(r, LIEU.donnees)) return 'dossier contenant les données personnelles de Rosacorde (trop large)';
+  if (LIEU.portable && isInside(r, LIEU.donnees)) return 'dossier contenant les données personnelles de Rosacordia (trop large)';
   const hit = protectedZone(r);
   return hit ? 'zone protégée (' + hit + ')' : '';
 }
@@ -450,8 +450,8 @@ function makeWindow() {
     height: 950,
     minWidth: 860,
     minHeight: 560,
-    title: 'Rosacorde',
-    icon: process.platform === 'win32' ? path.join(__dirname, 'brand', 'rosacorde.ico') : path.join(__dirname, 'brand', 'rosacorde-256.png'),
+    title: 'Rosacordia',
+    icon: process.platform === 'win32' ? path.join(__dirname, 'brand', 'rosacordia.ico') : path.join(__dirname, 'brand', 'rosacordia-256.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -492,12 +492,12 @@ app.on('second-instance', () => {
   if (winRef.isMinimized()) winRef.restore();
   winRef.show();
   winRef.focus();
-  winRef.webContents.executeJavaScript("typeof notify === 'function' && notify('Rosacorde est déjà ouvert : cette fenêtre a été remise au premier plan.')").catch(() => {});
+  winRef.webContents.executeJavaScript("typeof notify === 'function' && notify('Rosacordia est déjà ouvert : cette fenêtre a été remise au premier plan.')").catch(() => {});
 });
 
 app.whenReady().then(() => {
   if (LIEU_ERREUR) {
-    if (dialog.showErrorBox) dialog.showErrorBox('Rosacorde (version portable)', 'Impossible d’écrire dans le dossier de Rosacorde :\n' + LIEU.racine + '\n\nPlacez-le dans un dossier où vous pouvez écrire (pas dans Program Files ni /opt, ni sur un disque protégé), puis relancez.\n\n' + LIEU_ERREUR);
+    if (dialog.showErrorBox) dialog.showErrorBox('Rosacordia (version portable)', 'Impossible d’écrire dans le dossier de Rosacordia :\n' + LIEU.racine + '\n\nPlacez-le dans un dossier où vous pouvez écrire (pas dans Program Files ni /opt, ni sur un disque protégé), puis relancez.\n\n' + LIEU_ERREUR);
     return app.quit();
   }
   if (!process.env.PROJETS_BASE_TEST) { try { fs.mkdirSync(BASE, { recursive: true }); } catch {} }
@@ -1922,11 +1922,11 @@ ipcMain.handle('report-open', async (_, file) => {
     dossierProjets: norm(BASE) === norm(LIEU.projets) ? '' : BASE, langue: readSettings().langue || ''
   });
   ipcMain.handle('portable-exporter', async (_, reglages) => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Choisir le dossier de la version portable de Rosacorde'), properties: ['openDirectory'] });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Choisir le dossier de la version portable de Rosacordia'), properties: ['openDirectory'] });
     if (!r || r.canceled || !r.filePaths || !r.filePaths[0]) return null;
     return exporterVers(r.filePaths[0], reglages);
   });
-  // Même opération sans fenêtre : Rosacorde --exporter-environnement=<dossier portable> (application fermée). Affiche un bilan, jamais une clé.
+  // Même opération sans fenêtre : Rosacordia --exporter-environnement=<dossier portable> (application fermée). Affiche un bilan, jamais une clé.
   const argExport = process.argv.find(a => a.startsWith('--exporter-environnement='));
   if (argExport) return exporterSansFenetre(argExport.slice(argExport.indexOf('=') + 1), exporterVers);
 

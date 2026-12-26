@@ -1,12 +1,12 @@
 # Documentation technique pour les développeurs
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
 
-Ce document s'adresse aux personnes qui veulent comprendre, tester, compiler ou améliorer Rosacorde. Il décrit l'état réel du code de la version 0.2.0.
+Ce document s'adresse aux personnes qui veulent comprendre, tester, compiler ou améliorer Rosacordia. Il décrit l'état réel du code de la version 0.3.0.
 
 ## 1. Vue d'ensemble
 
-Rosacorde est une application **Electron** (Windows et Linux) en JavaScript, sans framework d'interface ni étape de compilation du code : les fichiers de `src/` sont chargés tels quels.
+Rosacordia est une application **Electron** (Windows et Linux) en JavaScript, sans framework d'interface ni étape de compilation du code : les fichiers de `src/` sont chargés tels quels.
 
 | Élément | Valeur |
 |---|---|
@@ -65,7 +65,7 @@ Beaucoup de fichiers sont des **modules purs** : sans accès direct à Electron,
 
 ### 3.2 Version installée ou portable
 
-Une seule règle : si `portable.json` est à côté de l'exécutable, Rosacorde est **portable** (`emplacements.js`). La racine est recalculée à chaque lancement ; aucun chemin absolu, aucune variable d'environnement ni aucun raccourci n'est nécessaire.
+Une seule règle : si `portable.json` est à côté de l'exécutable, Rosacordia est **portable** (`emplacements.js`). La racine est recalculée à chaque lancement ; aucun chemin absolu, aucune variable d'environnement ni aucun raccourci n'est nécessaire.
 
 | | Installée | Portable |
 |---|---|---|
@@ -122,7 +122,7 @@ node run_parallel.js
 | Élément | Précision |
 |---|---|
 | Lanceurs | `run_parallel.js` répartit les fichiers sur plusieurs processus ; `run_suite.js` exécute chaque fichier `test_*.js` séparément et compte les lignes ✔ et ✘ ; code de sortie 1 en cas d'échec ou de plantage |
-| Ampleur | 118 fichiers de test et 3 256 vérifications (version 0.2.0 : 0 échec sous Windows 11 et sous Ubuntu 24.04) |
+| Ampleur | 120 fichiers de test et 3 420 vérifications (version 0.3.0 en préparation : 0 échec sous Windows 11 et sous Ubuntu 24.04) |
 | Doubles | `fake_omniroute.js` simule OmniRoute ; `harness_renderer.js` sert aux tests de l'interface |
 | Cible | un fichier : `node run_suite.js test_projets_droits.js` |
 
@@ -167,7 +167,7 @@ Les fichiers et `SHA256SUMS.txt` sont créés dans `distributions/`. L'exécutab
 4. Les modifications de `.github/`, de `construire-installateur.ps1`, de `outils-construction/` et de `package*.json` sont relues avec une attention particulière.
 5. Vous acceptez que votre contribution soit distribuée sous GPL-3.0. Voir [CONTRIBUTING.md](../../../CONTRIBUTING.md), [GOVERNANCE.md](../../../GOVERNANCE.md) et [CODE_OF_CONDUCT.md](../../../CODE_OF_CONDUCT.md).
 
-## 10. Limites connues de la version 0.2.0
+## 10. Limites connues de la version 0.3.0
 
 | Limite | Détail |
 |---|---|

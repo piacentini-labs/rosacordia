@@ -2603,7 +2603,7 @@ async function init() {
     try {
       const inst = api.instanceInfo ? await api.instanceInfo() : { primary: true };
       if (inst && inst.primary === false) {
-        const w = el('div', 'instance-warn', trad('⚠️ Une autre fenêtre « Rosacorde » est déjà ouverte : dans cette fenêtre, la clé, les réglages et les conversations peuvent ne pas être lus ni sauvegardés. Fermez toutes les fenêtres puis relancez une seule fois.'));
+        const w = el('div', 'instance-warn', trad('⚠️ Une autre fenêtre « Rosacordia » est déjà ouverte : dans cette fenêtre, la clé, les réglages et les conversations peuvent ne pas être lus ni sauvegardés. Fermez toutes les fenêtres puis relancez une seule fois.'));
         $('messages').before(w);
       }
     } catch {}
@@ -2885,7 +2885,7 @@ const AGENT_KEEP_RESULT_CHARS = 40000; // résultats d'outils récents gardés e
 let agentRun = null; // { stop: bool, streamId }
 
 const AGENT_SYSTEM = root => `MODE AGENT — ENVIRONNEMENT D'EXÉCUTION RÉEL.
-Tu es un agent de développement autonome branché sur l'application « Rosacorde ». Tu as accès à de VRAIS outils locaux (lecture/recherche/modification de fichiers, exécution de tests). L'application exécute réellement chaque outil que tu demandes et te renvoie le résultat dans le message suivant. Ceci n'est PAS une simulation et tu n'es PAS dans une simple conversation : ne réponds JAMAIS que tu ne peux pas exécuter d'outils ou accéder aux fichiers — demande l'outil.
+Tu es un agent de développement autonome branché sur l'application « Rosacordia ». Tu as accès à de VRAIS outils locaux (lecture/recherche/modification de fichiers, exécution de tests). L'application exécute réellement chaque outil que tu demandes et te renvoie le résultat dans le message suivant. Ceci n'est PAS une simulation et tu n'es PAS dans une simple conversation : ne réponds JAMAIS que tu ne peux pas exécuter d'outils ou accéder aux fichiers — demande l'outil.
 Périmètre : UNIQUEMENT le projet dont la racine est : ${root}
 Cycle : ANALYSE → ACTION → TEST → RÉSULTAT → CORRECTION → TEST.
 
@@ -2918,7 +2918,7 @@ TÂCHES LONGUES : tu peux enchaîner autant d'actions que nécessaire (dizaines 
 5. si une action échoue, explique la cause en une phrase et essaie une AUTRE approche (ne répète pas la même action à l'identique) ;
 6. après une action réussie, VÉRIFIE le résultat (relis le fichier, relance le test ou la commande) ; 7. continue jusqu'à ce que l'objectif soit réellement atteint et vérifié.
 « Outil exécuté » ne veut pas dire « tâche terminée ». Ne termine (réponse sans bloc outil) que lorsque tout est fait et vérifié, ou si c'est impossible (explique pourquoi). Ta réponse finale commence obligatoirement par « BILAN : » suivi du résumé (ce qui a été fait, fichiers, vérifications). Utilise need_human seulement si une information ou une décision humaine manque.
-Le moteur de l'application (fichiers src/main.js, src/preload.js, src/renderer.js, src/agent-tools.js de Rosacorde) ne doit jamais être modifié sauf demande explicite de l'utilisateur.
+Le moteur de l'application (fichiers src/main.js, src/preload.js, src/renderer.js, src/agent-tools.js de Rosacordia) ne doit jamais être modifié sauf demande explicite de l'utilisateur.
 
 RÈGLES : commence par agir (par ex. list_dir ou run_command "npm test") plutôt que de discuter ; lis avant de modifier ; modifications petites et ciblées ; relance les tests après chaque modification ; si un test échoue, lis l'erreur, corrige, relance. Ne prétends jamais avoir fait une action sans l'avoir réalisée via un outil. Réponds dans la langue de l'utilisateur.
 
@@ -4604,7 +4604,7 @@ $('navBack').onclick = navParent;
 $('navBrowse').onclick = navBrowse;
 $('restartApp').onclick = async () => {
   if (pendingRequests > 0 && !(await askConfirm('Une tâche est en cours : redémarrer l’interrompra.\nContinuer ?', 'Redémarrer'))) return;
-  if (!(await askConfirm('Redémarrer complètement Rosacorde ?\nLes conversations sont enregistrées ; la racine de travail sera restaurée si elle est toujours valide.', 'Redémarrer'))) return;
+  if (!(await askConfirm('Redémarrer complètement Rosacordia ?\nLes conversations sont enregistrées ; la racine de travail sera restaurée si elle est toujours valide.', 'Redémarrer'))) return;
   persistChats();
   try { await api.relaunch(); } catch (e) { notify('Redémarrage impossible : ' + cleanErr(e)); }
 };

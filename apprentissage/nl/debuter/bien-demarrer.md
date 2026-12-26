@@ -1,4 +1,4 @@
-# Aan de slag met Rosacorde
+# Aan de slag met Rosacordia
 
 Deze gids stelt het hoofdscherm in vijf minuten voor.
 

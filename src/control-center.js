@@ -194,8 +194,8 @@
     const portable = info.mode === 'portable';
     h3(box, portable ? trad('Version portable') : trad('Version installée'));
     note(box, portable ? trad('Tout est rangé dans {0} : vous pouvez déplacer ou copier ce dossier (application fermée). Vos clés sont dans « Donnees-personnelles » : ne partagez jamais ce dossier.', info.racine)
-      : trad('Le programme et vos données sont séparés : désinstaller ou mettre à jour Rosacorde ne touche pas à vos données.'));
-    const l = el('div', 'cc-note', trad('Dossier de départ des projets : {0}', info.projets)), dit = r => { if (r) { l.textContent = trad('Dossier de départ des projets : {0} (au prochain démarrage de Rosacorde)', r.dir); } };
+      : trad('Le programme et vos données sont séparés : désinstaller ou mettre à jour Rosacordia ne touche pas à vos données.'));
+    const l = el('div', 'cc-note', trad('Dossier de départ des projets : {0}', info.projets)), dit = r => { if (r) { l.textContent = trad('Dossier de départ des projets : {0} (au prochain démarrage de Rosacordia)', r.dir); } };
     box.append(l, btnEl(trad('Changer ce dossier…'), () => api.dossierProjetsChoisir(false).then(dit).catch(e => notify(cleanErr(e)))), btnEl(trad('Dossier par défaut'), () => api.dossierProjetsChoisir(true).then(dit).catch(e => notify(cleanErr(e)))));
     h3(box, trad('Copier mon environnement vers une version portable'));
     note(box, trad('Copie vos comptes et clés, vos instances OmniRoute avec leurs connexions, le routage, l’apparence et les réglages. Les discussions, projets et médias ne sont pas copiés. Fermez d’abord la version portable de destination.'));

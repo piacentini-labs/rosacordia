@@ -93,7 +93,7 @@ ok(CE.phaseLine({ search: 1, read: 2, edit: 1, verify: 3 }) === '🔎 1 recherch
 
 console.log('\n[E4] Markdown et TXT');
 const md = CE.toMarkdown(chat, { now: T0, version: '0.3.0' });
-ok(md.startsWith('# Mon test / étrange : "titre"?\n') && md.includes('*Exporté le 07/10/2026 14:02 — Rosacorde 0.3.0*') && md.includes('## Moi') && md.includes('## IA'), 'Markdown : titre, date, version, rôles');
+ok(md.startsWith('# Mon test / étrange : "titre"?\n') && md.includes('*Exporté le 07/10/2026 14:02 — Rosacordia 0.3.0*') && md.includes('## Moi') && md.includes('## IA'), 'Markdown : titre, date, version, rôles');
 ok(md.includes('```js\nconst a = "<b>&</b>";') && !/\n{3,}/.test(md) && !md.includes('14:02:11'), 'Markdown : code conservé, pas de lignes vides en excès, pas d’heure en mode propre');
 const mdt = CE.toMarkdown(chat, { now: T0, technical: true });
 ok(mdt.includes('## Moi — 14:02:11') && mdt.includes('> stratégie auto/best-coding') && mdt.includes('Racine de travail : C:\\Projets\\X') && mdt.includes('14:03:21 · 📖 Lit src/a.js'), 'Markdown technique : heures, stratégie, racine, journal de l’agent');

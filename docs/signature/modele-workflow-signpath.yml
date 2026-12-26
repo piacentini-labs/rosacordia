@@ -28,7 +28,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installateur-non-signe
-          path: installateur/Rosacorde-Installation-*.exe
+          path: installateur/Rosacordia-Installation-*.exe
           if-no-files-found: error
 
   signer:
@@ -59,7 +59,7 @@ jobs:
 #     <parameter name="version" required="true" />
 #   </parameters>
 #   <zip-file>
-#     <pe-file path="Rosacorde-Installation-${version}.exe" product-name="Rosacorde" product-version="${version}">
+#     <pe-file path="Rosacordia-Installation-${version}.exe" product-name="Rosacordia" product-version="${version}">
 #       <authenticode-sign />
 #     </pe-file>
 #   </zip-file>
@@ -67,4 +67,4 @@ jobs:
 #
 # Politique de signature : approbation manuelle obligatoire, origine vérifiée par le connecteur GitHub de SignPath.
 # À contrôler lors du premier essai : les propriétés « nom du produit » et « version du produit » de l'installateur
-# doivent correspondre exactement à « Rosacorde » et à la version du paquet.
+# doivent correspondre exactement à « Rosacordia » et à la version du paquet.

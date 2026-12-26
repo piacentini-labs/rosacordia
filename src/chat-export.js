@@ -128,7 +128,7 @@
   function header(chat, opts) {
     const o = opts || {};
     return { title: clean((chat && chat.title !== 'Nouvelle discussion' && chat.title) || trad.msg((chat && chat.title) || 'Discussion')), lines: [
-      'Exporté le ' + dateFr(o.now || Date.now()) + (o.version ? ' — Rosacorde ' + o.version : ''),
+      'Exporté le ' + dateFr(o.now || Date.now()) + (o.version ? ' — Rosacordia ' + o.version : ''),
       ...(chat && chat.id ? ['Discussion : ' + chat.id] : []),
       ...(o.technical && chat && chat.root ? ['Racine de travail : ' + chat.root] : [])
     ].map(trad.msg) };

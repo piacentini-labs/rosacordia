@@ -1,4 +1,4 @@
-# Erste Schritte mit Rosacorde
+# Erste Schritte mit Rosacordia
 
 Diese Anleitung stellt den Hauptbildschirm in fünf Minuten vor.
 

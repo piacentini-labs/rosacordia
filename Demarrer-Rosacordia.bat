@@ -1,5 +1,5 @@
 @echo off
-rem Demarre Rosacorde sans console. Si Electron manque (premiere utilisation), lance d'abord l'installation guidee.
+rem Demarre Rosacordia sans console. Si Electron manque (premiere utilisation), lance d'abord l'installation guidee.
 cd /d "%~dp0"
 if exist "%~dp0node_modules\electron\dist\electron.exe" (
   start "" "%~dp0node_modules\electron\dist\electron.exe" "%~dp0."

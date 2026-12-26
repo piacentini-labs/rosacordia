@@ -1,6 +1,6 @@
-# Installer Rosacorde
+# Installer Rosacordia
 
-**[Télécharger la version 0.2.0](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0)** · [quel fichier choisir ?](Documentation/Distributions/README.md) · [guide complet en PDF](Documentation/Manuels/pdf/Rosacorde-0.2.0-09-Installation-et-versions-portables.pdf)
+**[Télécharger la version 0.2.0](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0)** · [quel fichier choisir ?](Documentation/Distributions/README.md) · [guide complet en PDF](Documentation/Manuels/pdf/Rosacordia-0.3.0-09-Installation-et-versions-portables.pdf)
 
 | Système | Installer | Portable |
 |---|---|---|
@@ -13,7 +13,7 @@
 
 1. Récupérez le dossier du programme.
 2. Première fois : double-cliquez `Installer-ou-verifier.bat`. Il vérifie Node.js et OmniRoute et installe les composants du projet.
-3. Ensuite : double-cliquez `Demarrer-Rosacorde.bat`.
+3. Ensuite : double-cliquez `Demarrer-Rosacordia.bat`.
 
 ## Depuis les sources, sous Linux (développeurs)
 

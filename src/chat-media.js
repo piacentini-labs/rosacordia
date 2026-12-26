@@ -741,7 +741,7 @@
       const fld = (label, ...els) => { const l = mk('label', 'ws-field'); l.append(mk('span', 'ws-flabel', label), ...els); return l; };
       g2.append(fld('Voix', vs), fld('Débit (-5 à +5)', rr, rv), fld('Volume', vol, vv)); box.appendChild(g2);
       if (!c.voices.length) ui.note(box, 'Aucune voix du système installée : la lecture utilisera un autre moteur de voix s’il est configuré (Paramètres › Audio et voix).');
-      const t = mk('input'); t.type = 'text'; t.value = trad.msg('Bonjour, ceci est la voix de lecture de Rosacorde.'); t.style.minWidth = '320px';
+      const t = mk('input'); t.type = 'text'; t.value = trad.msg('Bonjour, ceci est la voix de lecture de Rosacordia.'); t.style.minWidth = '320px';
       const r = mk('div', 'cc-row ws-row'); r.append(t, ui.btnEl('🔊 Essayer la voix', async e => {
         e.target.disabled = true;
         try { const Q = ttsPrefs(); const g = await api.mediaGenerate({ category: 'voice', prompt: t.value, ephemeral: true, id: 'essai-voix', ...(Q.voice ? { voice: Q.voice } : {}), ...(Q.rate ? { rate: Q.rate } : {}) }); if (!g.ok) throw Error((g.trace && g.trace.reason) || 'aucun moteur de voix'); const au = new Audio(g.dataUrl); try { au.volume = Q.volume; } catch {} await au.play(); ui.notify('Voix : ' + (g.trace.modelReturned || g.trace.used)); }

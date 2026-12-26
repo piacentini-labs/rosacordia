@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 
 const CATEGORIES = [
-  { id: 'debuter', name: 'Débuter', icon: '🚀' }, { id: 'projet', name: 'Rosacorde', icon: '✦' }, { id: 'omniroute', name: 'OmniRoute', icon: '🔀' },
+  { id: 'debuter', name: 'Débuter', icon: '🚀' }, { id: 'projet', name: 'Rosacordia', icon: '✦' }, { id: 'omniroute', name: 'OmniRoute', icon: '🔀' },
   { id: 'modeles', name: 'Modèles', icon: '🧠' }, { id: 'agents', name: 'Agents', icon: '🤖' }, { id: 'images', name: 'Images', icon: '🖼️' },
   { id: 'video', name: 'Vidéo', icon: '🎬' }, { id: 'audio', name: 'Audio', icon: '🎙️' }, { id: 'configuration', name: 'Configuration', icon: '⚙️' },
   { id: 'depannage', name: 'Dépannage', icon: '🛠️' }

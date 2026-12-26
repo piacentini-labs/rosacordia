@@ -1,6 +1,8 @@
 # Journal des versions
 
-## En préparation (non publié)
+## 0.3.0 (en préparation, non publiée)
+- **Rosacorde devient Rosacordia** : nom, logo, programmes, installateurs et guides. Vos données restent au même endroit et sont retrouvées sans rien faire : les dossiers `rosacorde` et `Documents/Rosacorde`, les fichiers exportés et le chiffrement des clés ne changent pas.
+- L'installation de Rosacordia remplace celle de Rosacorde (Windows et paquet `.deb`).
 - Interface en anglais, à choisir dans Paramètres › Général. Traduction pas encore relue par une personne.
 - En anglais, les demandes écrites en anglais sont comprises : images, vidéos, recherche sur Internet, mémoire, Atelier (`/workshop`).
 - Interface, guides intégrés et demandes en néerlandais (Atelier : `/werkplaats`). Traduction pas encore relue par une personne.
