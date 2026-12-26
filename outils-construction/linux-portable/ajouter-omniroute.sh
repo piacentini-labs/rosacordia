@@ -17,4 +17,4 @@ fi
 echo "Installation d'OmniRoute $omni_v dans ce dossier (quelques minutes)…"
 PATH="$d/bin:$PATH" "$d/bin/node" "$d/lib/node_modules/npm/bin/npm-cli.js" install --global --prefix "$d" "omniroute@$omni_v" --no-audit --no-fund
 [ -f "$d/lib/node_modules/omniroute/bin/omniroute.mjs" ] || { echo "L'installation d'OmniRoute a échoué." >&2; exit 1; }
-echo "Terminé : Rosacorde utilisera cet OmniRoute au prochain démarrage."
+echo "Terminé : Rosacordia utilisera cet OmniRoute au prochain démarrage."

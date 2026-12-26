@@ -1,6 +1,6 @@
 # Guide de dépannage
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
 
 Commencez toujours par **⚙ Paramètres › Démarrage et dépannage › Refaire le diagnostic** : chaque problème y est expliqué avec l'action à faire, et rien n'est modifié tant que vous ne cliquez pas sur une action.
 
@@ -35,7 +35,7 @@ Commencez toujours par **⚙ Paramètres › Démarrage et dépannage › Refair
 | Symptôme | Solution |
 |---|---|
 | Mes réglages ont disparu après une mise à jour | déplacez `Donnees-personnelles`, `Projets` et `moteur` dans le dossier de la nouvelle version |
-| Rosacorde s'ouvre sans mes données | `portable.json` a été supprimé : remettez celui de l'archive d'origine |
+| Rosacordia s'ouvre sans mes données | `portable.json` a été supprimé : remettez celui de l'archive d'origine |
 | « Les données de la version portable sont utilisées » | fermez la version portable et ses instances OmniRoute, puis recommencez |
 | Le dossier refuse d'être déplacé | des instances tournent encore : attendez quelques secondes (Windows) ou arrêtez-les dans **Paramètres › OmniRoute** (Linux) |
 | Une instance copiée demande de reconnecter ses comptes | sa clé de chiffrement n'a pas été retrouvée : reconnectez les fournisseurs de cette instance |
@@ -67,7 +67,7 @@ L'**auto-test de résilience** (**Paramètres › OmniRoute**) arrête réelleme
 
 ![Comptes et quotas](images/module-comptes.png)
 
-> ℹ️ **À savoir.** Quand un modèle ou un compte est indisponible, Rosacorde l'écarte quelque temps (« quarantaine ») et passe au suivant en indiquant la cause dans l'activité.
+> ℹ️ **À savoir.** Quand un modèle ou un compte est indisponible, Rosacordia l'écarte quelque temps (« quarantaine ») et passe au suivant en indiquant la cause dans l'activité.
 
 ## 3. Conversations
 
@@ -95,8 +95,8 @@ L'**auto-test de résilience** (**Paramètres › OmniRoute**) arrête réelleme
 |---|---|
 | Image en carré alors que je voulais une bannière | les images d'OVHcloud sont carrées (1024 × 1024) : choisissez un autre moteur dans **Paramètres › Image** |
 | Un moteur d'image est « non configuré (clé requise) » | ajoutez la clé du service dans **Comptes et clés API** |
-| Pas de vidéo générée par IA | **non disponible dans la version 0.2.0** : seul le montage d'images avec narration existe |
-| Pas d'avatar parlant | **non disponible dans la version 0.2.0** |
+| Pas de vidéo générée par IA | **non disponible dans la version 0.3.0** : seul le montage d'images avec narration existe |
+| Pas d'avatar parlant | **non disponible dans la version 0.3.0** |
 | Linux : pas de lecture à voix haute hors ligne | `sudo apt install espeak-ng` |
 | Linux : le texte des images n'est pas lu | `sudo apt install tesseract-ocr tesseract-ocr-fra` |
 
@@ -114,7 +114,7 @@ L'**auto-test de résilience** (**Paramètres › OmniRoute**) arrête réelleme
 
 ## 8. Obtenir de l'aide
 
-1. Notez la version, le mode (installée ou portable) et le système (**Paramètres › À propos de Rosacorde**), ainsi que le message exact.
+1. Notez la version, le mode (installée ou portable) et le système (**Paramètres › À propos de Rosacordia**), ainsi que le message exact.
 2. Ne joignez **jamais** le dossier `Donnees-personnelles`.
 3. Ouvrez un ticket sur la page GitHub du projet (modèle « Anomalie »), **sans clé, sans discussion privée, sans chemin personnel**.
 4. Pour une faille de sécurité : voir [SECURITY.md](../../../SECURITY.md).

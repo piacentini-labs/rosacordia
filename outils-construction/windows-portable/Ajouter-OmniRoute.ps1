@@ -20,4 +20,4 @@ Write-Host "Installation d'OmniRoute $VersionOmniRoute dans ce dossier (quelques
 $env:Path = "$d;$env:Path"
 & (Join-Path $d 'npm.cmd') install --global --prefix $d "omniroute@$VersionOmniRoute" --no-audit --no-fund
 if ($LASTEXITCODE -or -not (Test-Path (Join-Path $d 'node_modules\omniroute\bin\omniroute.mjs'))) { throw "L'installation d'OmniRoute a échoué (code $LASTEXITCODE)." }
-Write-Host 'Terminé : Rosacorde utilisera cet OmniRoute au prochain démarrage.' -ForegroundColor Green
+Write-Host 'Terminé : Rosacordia utilisera cet OmniRoute au prochain démarrage.' -ForegroundColor Green

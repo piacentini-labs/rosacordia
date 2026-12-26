@@ -1,6 +1,6 @@
 # Organisation du projet et rôles
 
-Rosacorde est un projet de **Piacentini Labs** (organisation GitHub `piacentini-labs`), maintenu par Jessy Piacentini. Ce document décrit qui peut faire quoi. Il est la référence des rôles pour la politique de signature (voir `docs/signature/CODE-SIGNING-POLICY.md`).
+Rosacordia est un projet de **Piacentini Labs** (organisation GitHub `piacentini-labs`), maintenu par Jessy Piacentini. Ce document décrit qui peut faire quoi. Il est la référence des rôles pour la politique de signature (voir `docs/signature/CODE-SIGNING-POLICY.md`).
 
 | Rôle | Responsabilité | Personne(s) |
 |---|---|---|

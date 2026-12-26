@@ -1,4 +1,4 @@
-# Getting started with Rosacorde
+# Getting started with Rosacordia
 
 This guide presents the main screen in five minutes.
 

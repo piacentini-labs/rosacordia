@@ -1,4 +1,4 @@
-// ===== « À PROPOS DE ROSACORDE » (Paramètres) : identité, origine du nom, vérifications, signalement =====
+// ===== « À PROPOS DE ROSACORDIA » (Paramètres) : identité, origine du nom, vérifications, signalement =====
 // Le texte affiché est celui de NOTICE-BRAND.md, à la racine du programme : une seule source, lisible sans connexion.
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
     }
   }
 
-  W.ccRegisterSection('about', trad('À propos de Rosacorde'), async (box, ui) => {
+  W.ccRegisterSection('about', trad('À propos de Rosacordia'), async (box, ui) => {
     const head = mk('div', 'about-head'), logo = D.querySelector('.brand svg');
     if (logo) head.appendChild(logo.cloneNode(true));
     head.append(mk('p', 'about-slogan', trad('Toutes vos intelligences, un seul atelier.')), mk('p', 'cc-note', trad('Many minds. One workspace. · Édité par Piacentini Labs')));

@@ -73,7 +73,7 @@ const ADAPTERS = {
       let r, type = '', lastErr = '';
       for (let k = 0; k < 3; k++) {
         if (k) await sleep(k === 1 ? 4000 : 10000, signal);
-        r = await fetchFn(url, { signal, headers: { 'User-Agent': 'Rosacorde/0.1' } });
+        r = await fetchFn(url, { signal, headers: { 'User-Agent': 'Rosacordia/0.1' } });
         type = (r.headers.get('content-type') || '').split(';')[0];
         if (r.ok && /^image\//.test(type)) break;
         const t = await r.text().catch(() => ''); lastErr = 'Pollinations HTTP ' + r.status + ' : ' + t.replace(/\s+/g, ' ').slice(0, 200);
@@ -94,7 +94,7 @@ const ADAPTERS = {
   'ai-horde': {
     async run({ base, key, input, fetchFn, signal, onProgress = () => {} }) {
       const apikey = key || '0000000000';
-      const H = { 'Content-Type': 'application/json', apikey, 'Client-Agent': 'Rosacorde:0.1:local' };
+      const H = { 'Content-Type': 'application/json', apikey, 'Client-Agent': 'Rosacordia:0.1:local' };
       const [w0, h0] = sizeOf(input); const scale = Math.min(1, 576 / Math.max(w0, h0)); const w = Math.max(64, Math.round(w0 * scale / 64) * 64), h = Math.max(64, Math.round(h0 * scale / 64) * 64);
       const body = { prompt: String(input.prompt).slice(0, 1000), params: { width: w, height: h, steps: 25, n: 1, sampler_name: 'k_euler_a', cfg_scale: 7 }, nsfw: false, censor_nsfw: true, r2: false, shared: false, trusted_workers: false };
       if (input.image && input.image.b64) { body.source_image = input.image.b64; body.source_processing = 'img2img'; body.params.denoising_strength = Math.max(0.2, Math.min(0.9, +input.strength || 0.55)); }

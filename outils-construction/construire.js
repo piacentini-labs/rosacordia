@@ -1,4 +1,4 @@
-// ===== Construction des distributions de Rosacorde (une seule commande par système) =====
+// ===== Construction des distributions de Rosacordia (une seule commande par système) =====
 //   node outils-construction/construire.js               → toutes les distributions du système courant
 //   node outils-construction/construire.js portable …    → seulement celles nommées
 // Windows : portable, sans-exe (.zip), nsis (.exe)      Linux : portable, deb, appimage, nsis (avec Wine)
@@ -6,11 +6,11 @@
 // nsis : l'outil doit exécuter l'installateur qu'il vient de créer (non signé). Le contrôle intelligent des applications de Windows 11 le refuse :
 // sur un tel PC, construire cette cible sous Linux ou WSL avec Wine. Ne désactivez pas cette protection.
 // Résultat dans « distributions/ » + SHA256SUMS.txt. L'exécutable Electron officiel n'est jamais modifié (empreinte vérifiée).
-// L'outil electron-builder est installé dans un dossier de travail hors du dépôt (ROSACORDE_TRAVAIL, sinon dossier temporaire).
+// L'outil electron-builder est installé dans un dossier de travail hors du dépôt (ROSACORDIA_TRAVAIL, sinon dossier temporaire).
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const racine = path.resolve(__dirname, '..'), ici = __dirname, win = process.platform === 'win32';
 const pkg = JSON.parse(fs.readFileSync(path.join(racine, 'package.json'), 'utf8')), V = pkg.version, EB = '26.15.3';
-const travail = path.resolve(process.env.ROSACORDE_TRAVAIL || path.join(os.tmpdir(), 'rosacorde-construction')), sortie = path.resolve(process.env.ROSACORDE_SORTIE || path.join(racine, 'distributions'));
+const travail = path.resolve(process.env.ROSACORDIA_TRAVAIL || path.join(os.tmpdir(), 'rosacordia-construction')), sortie = path.resolve(process.env.ROSACORDIA_SORTIE || path.join(racine, 'distributions'));
 const dist = path.join(racine, 'node_modules', 'electron', 'dist'), exeE = path.join(dist, win ? 'electron.exe' : 'electron'), versionE = JSON.parse(fs.readFileSync(path.join(racine, 'package-lock.json'), 'utf8')).packages['node_modules/electron'].version;
 const possibles = win ? ['portable', 'nsis', 'sans-exe'] : ['portable', 'deb', 'appimage', 'nsis'], voulus = process.argv.slice(2)[0] === 'sommes' ? [] : process.argv.slice(2).length ? process.argv.slice(2) : possibles.filter(x => win || x !== 'nsis');
 for (const v of voulus) if (!possibles.includes(v)) throw Error('Distribution « ' + v + ' » inconnue sur ce système. Possibles : ' + possibles.join(', '));
@@ -29,10 +29,10 @@ function application(dst) {
 // Dossier prêt à lancer : Electron officiel + application.
 function dossierPret(nom) {
   const d = path.join(travail, nom); fs.rmSync(d, { recursive: true, force: true }); fs.cpSync(dist, d, { recursive: true, verbatimSymlinks: true });
-  fs.renameSync(path.join(d, path.basename(exeE)), path.join(d, win ? 'Rosacorde.exe' : 'rosacorde'));
+  fs.renameSync(path.join(d, path.basename(exeE)), path.join(d, win ? 'Rosacordia.exe' : 'rosacordia'));
   fs.rmSync(path.join(d, 'resources', 'default_app.asar'), { force: true }); fs.rmSync(path.join(d, 'LICENSE')); fs.copyFileSync(path.join(dist, 'LICENSE'), path.join(d, 'LICENSE.electron.txt'));
   application(path.join(d, 'resources', 'app')); fs.copyFileSync(path.join(racine, 'LICENSE'), path.join(d, 'LICENSE.txt'));
-  controle(d, path.join(d, win ? 'Rosacorde.exe' : 'rosacorde')); return d;
+  controle(d, path.join(d, win ? 'Rosacordia.exe' : 'rosacordia')); return d;
 }
 // Garde-fous : exécutable intact, aucune donnée personnelle, aucune clé, aucun chemin d'un ordinateur particulier.
 function controle(d, exe, ref = exeE) {
@@ -52,13 +52,13 @@ function archiver(d, nom) {
 const copier = (sous, d) => { for (const f of fs.readdirSync(path.join(ici, sous))) { fs.copyFileSync(path.join(ici, sous, f), path.join(d, f)); if (!win && f.endsWith('.sh')) fs.chmodSync(path.join(d, f), 0o755); } };
 
 function portable() {
-  const n = 'Rosacorde-' + V + '-' + (win ? 'Windows' : 'Linux') + '-portable', d = dossierPret(n);
+  const n = 'Rosacordia-' + V + '-' + (win ? 'Windows' : 'Linux') + '-portable', d = dossierPret(n);
   fs.copyFileSync(path.join(ici, 'portable.json'), path.join(d, 'portable.json')); copier(win ? 'windows-portable' : 'linux-portable', d);
   fs.copyFileSync(path.join(racine, 'Documentation', 'Distributions', win ? 'windows-portable.md' : 'linux-portable.md'), path.join(d, 'LISEZ-MOI.txt'));
   archiver(d, n + (win ? '.zip' : '.tar.gz'));
 }
 function sansExe() {
-  const n = 'Rosacorde-' + V + '-Windows-Installation-sans-exe', d = dossierPret(n); copier('windows-sans-exe', d); archiver(d, n + '.zip');
+  const n = 'Rosacordia-' + V + '-Windows-Installation-sans-exe', d = dossierPret(n); copier('windows-sans-exe', d); archiver(d, n + '.zip');
 }
 // Electron Windows officiel, téléchargé depuis un autre système (empreintes publiées par Electron, vérifiées par @electron/get).
 async function electronWindows() {
@@ -75,26 +75,28 @@ async function electronBuilder(cible, cherche, nom) {
   }
   application(app);
   const icones = vider(path.join(b, 'icones')); for (const t of [16, 24, 32, 48, 64, 128, 256, 512]) fs.copyFileSync(path.join(racine, 'docs', 'identite-visuelle', 'icones', 'icone-' + t + '.png'), path.join(icones, t + 'x' + t + '.png'));
+  // « rosacorde » reste l'identifiant technique (appId, StartupWMClass, nom du paquet npm) : il désigne le dossier des données et permet à une
+  // installation de Rosacorde 0.1.0 ou 0.2.0 d'être remplacée, pas doublée.
   const conf = {
-    appId: 'local.rosacorde', productName: 'Rosacorde', asar: false, npmRebuild: false, electronVersion: versionE, electronDist: distC,
+    appId: 'local.rosacorde', productName: 'Rosacordia', asar: false, npmRebuild: false, electronVersion: versionE, electronDist: distC,
     directories: { output: out }, files: ['src/**/*', 'apprentissage/**/*', 'package.json', ...NOTICES], publish: null,
-    win: { target: [{ target: 'nsis', arch: ['x64'] }], icon: path.join(racine, 'src', 'brand', 'rosacorde.ico'), signAndEditExecutable: false },
-    nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: 'Rosacorde', installerLanguages: ['fr_FR'], language: '1036', deleteAppDataOnUninstall: false, include: path.join(ici, 'nsis-extra.nsh') },
-    deb: { recommends: ['fonts-noto-color-emoji', 'fonts-noto-core', 'libsecret-1-0', 'tesseract-ocr', 'espeak-ng'] },   // icônes de l'interface, trousseau, lecture d'images, voix
-    linux: { target: [cible === 'deb' ? 'deb' : 'AppImage'], executableName: 'rosacorde', icon: icones, category: 'Office', maintainer: 'Piacentini Labs <piacentini-labs@users.noreply.github.com>', vendor: 'Piacentini Labs', synopsis: 'Toutes vos intelligences, un seul atelier',
-      description: 'Discussions avec plusieurs IA, projets, fichiers et agent, avec OmniRoute.', desktop: { entry: { Name: 'Rosacorde', Comment: 'Toutes vos intelligences, un seul atelier', StartupWMClass: 'rosacorde', Keywords: 'IA;AI;chat;OmniRoute;' } } }
+    win: { target: [{ target: 'nsis', arch: ['x64'] }], icon: path.join(racine, 'src', 'brand', 'rosacordia.ico'), signAndEditExecutable: false },
+    nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, createStartMenuShortcut: true, shortcutName: 'Rosacordia', installerLanguages: ['fr_FR'], language: '1036', deleteAppDataOnUninstall: false, include: path.join(ici, 'nsis-extra.nsh') },
+    deb: { packageName: 'rosacordia', fpm: ['--conflicts=rosacorde', '--replaces=rosacorde'], recommends: ['fonts-noto-color-emoji', 'fonts-noto-core', 'libsecret-1-0', 'tesseract-ocr', 'espeak-ng'] },   // icônes de l'interface, trousseau, lecture d'images, voix
+    linux: { target: [cible === 'deb' ? 'deb' : 'AppImage'], executableName: 'rosacordia', icon: icones, category: 'Office', maintainer: 'Piacentini Labs <piacentini-labs@users.noreply.github.com>', vendor: 'Piacentini Labs', synopsis: 'Toutes vos intelligences, un seul atelier',
+      description: 'Discussions avec plusieurs IA, projets, fichiers et agent, avec OmniRoute.', desktop: { entry: { Name: 'Rosacordia', Comment: 'Toutes vos intelligences, un seul atelier', StartupWMClass: 'rosacorde', Keywords: 'IA;AI;chat;OmniRoute;' } } }
   };
   const cf = path.join(b, 'conf-' + cible + '.json'); fs.writeFileSync(cf, JSON.stringify(conf, null, 2));
   lancer(process.execPath, [path.join(b, 'node_modules', 'electron-builder', 'cli.js'), pourWin ? '--win' : '--linux', '--x64', '--publish', 'never', '--projectDir', app, '--config', cf], { cwd: b });
-  controle(path.join(out, pourWin ? 'win-unpacked' : 'linux-unpacked'), path.join(out, pourWin ? 'win-unpacked/Rosacorde.exe' : 'linux-unpacked/rosacorde'), path.join(distC, pourWin ? 'electron.exe' : 'electron'));
+  controle(path.join(out, pourWin ? 'win-unpacked' : 'linux-unpacked'), path.join(out, pourWin ? 'win-unpacked/Rosacordia.exe' : 'linux-unpacked/rosacordia'), path.join(distC, pourWin ? 'electron.exe' : 'electron'));
   const f = fs.readdirSync(out).find(x => cherche.test(x)); if (!f) throw Error('Aucun fichier produit pour ' + cible); fs.copyFileSync(path.join(out, f), path.join(sortie, nom)); if (!pourWin) fs.chmodSync(path.join(sortie, nom), 0o755); livrer(path.join(sortie, nom));
 }
 function npm() { const c = [path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'), path.join(path.dirname(process.execPath), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')].find(fs.existsSync); if (!c) throw Error('npm introuvable à côté de Node.js'); return c; }
 
 fs.mkdirSync(travail, { recursive: true }); fs.mkdirSync(sortie, { recursive: true });
-console.log('Rosacorde ' + V + ' — ' + voulus.join(', ') + ' — travail : ' + travail);
+console.log('Rosacordia ' + V + ' — ' + voulus.join(', ') + ' — travail : ' + travail);
 (async () => {
-  for (const v of voulus) await ({ portable, 'sans-exe': sansExe, nsis: () => electronBuilder('nsis', /\.exe$/, 'Rosacorde-' + V + '-Windows-Installation.exe'), deb: () => electronBuilder('deb', /\.deb$/, 'Rosacorde-' + V + '-Linux-installation.deb'), appimage: () => electronBuilder('appimage', /\.AppImage$/, 'Rosacorde-' + V + '-Linux-x86_64.AppImage') })[v]();
-  const l = fs.readdirSync(sortie).filter(f => f.startsWith('Rosacorde-' + V) && fs.statSync(path.join(sortie, f)).isFile()).sort().map(f => sha(path.join(sortie, f)) + ' *' + f);
+  for (const v of voulus) await ({ portable, 'sans-exe': sansExe, nsis: () => electronBuilder('nsis', /\.exe$/, 'Rosacordia-' + V + '-Windows-Installation.exe'), deb: () => electronBuilder('deb', /\.deb$/, 'Rosacordia-' + V + '-Linux-installation.deb'), appimage: () => electronBuilder('appimage', /\.AppImage$/, 'Rosacordia-' + V + '-Linux-x86_64.AppImage') })[v]();
+  const l = fs.readdirSync(sortie).filter(f => f.startsWith('Rosacordia-' + V) && fs.statSync(path.join(sortie, f)).isFile()).sort().map(f => sha(path.join(sortie, f)) + ' *' + f);
   fs.writeFileSync(path.join(sortie, 'SHA256SUMS.txt'), l.join('\n') + '\n'); console.log(l.join('\n'));
 })().catch(e => { console.error('✘ ' + e.message); process.exit(1); });

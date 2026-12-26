@@ -1,6 +1,6 @@
-![Rosacorde](docs/identite-visuelle/github/banniere-fr.png)
+![Rosacordia](docs/identite-visuelle/github/banniere-fr.png)
 
-# Rosacorde
+# Rosacordia
 
 **Toutes vos intelligences, un seul atelier.** · *Many minds. One workspace.*
 
@@ -19,9 +19,9 @@ Application gratuite pour Windows et Linux qui réunit plusieurs intelligences a
 
 > **Les fichiers ne sont pas signés numériquement.** Windows peut afficher un avertissement ou bloquer l'installateur. Ne désactivez pas cette protection : utilisez l'archive « sans exe » ou la version portable, et [comparez l'empreinte](BUILD.md#5-vérifier-un-téléchargement).
 
-**Première utilisation :** lancez Rosacorde, installez [Node.js](https://nodejs.org) et OmniRoute (`npm install -g omniroute`) pour les modèles distants, puis suivez le [guide de démarrage rapide](Documentation/Manuels/pdf/Rosacorde-0.2.0-01-Demarrage-rapide.pdf).
+**Première utilisation :** lancez Rosacordia, installez [Node.js](https://nodejs.org) et OmniRoute (`npm install -g omniroute`) pour les modèles distants, puis suivez le [guide de démarrage rapide](Documentation/Manuels/pdf/Rosacordia-0.3.0-01-Demarrage-rapide.pdf).
 
-![L'écran principal de Rosacorde](Documentation/Manuels/sources/images/conversation-exemple.png)
+![L'écran principal de Rosacordia](Documentation/Manuels/sources/images/conversation-exemple.png)
 
 Page du logiciel : https://jessy-piacentini.com/rosacorde · Contact : jessypiacentini1984@gmail.com
 
@@ -33,12 +33,14 @@ Page du logiciel : https://jessy-piacentini.com/rosacorde · Contact : jessypiac
 
 Détail : [CHANGELOG.md](CHANGELOG.md).
 
-## L'origine de Rosacorde
-Rosacorde est né d'une réflexion commencée il y a plusieurs années, avec l'émergence de l'intelligence artificielle.
+## L'origine de Rosacordia
+*Le logiciel s'appelait Rosacorde jusqu'à la version 0.2.0.*
+
+Rosacordia est né d'une réflexion commencée il y a plusieurs années, avec l'émergence de l'intelligence artificielle.
 
 Chaque service a sa propre interface, ses propres modèles et ses propres limites. Je cherchais une solution plus simple, plus souple et plus adaptable pour utiliser différents modèles et différents fournisseurs, sans passer sans cesse d'un outil à l'autre ni dépendre d'un seul.
 
-Depuis environ deux ans, je travaille sur plusieurs projets logiciels en parallèle. J'avance par étapes : concevoir, développer, expérimenter, tester. Rosacorde est issu de cette réflexion et de ce travail progressif.
+Depuis environ deux ans, je travaille sur plusieurs projets logiciels en parallèle. J'avance par étapes : concevoir, développer, expérimenter, tester. Rosacordia est issu de cette réflexion et de ce travail progressif.
 
 Aujourd'hui, il réunit plusieurs fournisseurs et modèles dans un même atelier, que chacun adapte à ses besoins. Il est gratuit et libre.
 
@@ -66,8 +68,8 @@ Détail : [rapport de tests](docs/publication/RAPPORT-TESTS-0.2.0.md).
 ## Documentation
 | Vous voulez | Lisez |
 |---|---|
-| installer, déplacer, mettre à jour | [guide d'installation et des versions portables (PDF)](Documentation/Manuels/pdf/Rosacorde-0.2.0-09-Installation-et-versions-portables.pdf) |
-| débuter | [démarrage rapide (PDF)](Documentation/Manuels/pdf/Rosacorde-0.2.0-01-Demarrage-rapide.pdf) |
+| installer, déplacer, mettre à jour | [guide d'installation et des versions portables (PDF)](Documentation/Manuels/pdf/Rosacordia-0.3.0-09-Installation-et-versions-portables.pdf) |
+| débuter | [démarrage rapide (PDF)](Documentation/Manuels/pdf/Rosacordia-0.3.0-01-Demarrage-rapide.pdf) |
 | tout le reste | [les dix manuels](Documentation/Manuels/README.md), en PDF et en HTML hors ligne |
 
 ## Sécurité et confidentialité
@@ -79,7 +81,7 @@ Détail : [rapport de tests](docs/publication/RAPPORT-TESTS-0.2.0.md).
 **Aucune télémétrie, aucun envoi à l'éditeur.** Détail dans la [politique de confidentialité](PRIVACY.md).
 
 ## Licence
-Rosacorde est un logiciel libre distribué sous la **GNU General Public License, version 3 uniquement** (`GPL-3.0-only`, voir [LICENSE](LICENSE)).
+Rosacordia est un logiciel libre distribué sous la **GNU General Public License, version 3 uniquement** (`GPL-3.0-only`, voir [LICENSE](LICENSE)).
 Copyright © 2026 Jessy Piacentini (Piacentini Labs).
 
 Vous pouvez l'utiliser, l'étudier, le modifier et le redistribuer. Si vous distribuez une version modifiée,
@@ -87,7 +89,7 @@ vous devez le faire sous la même licence et fournir son code source. Aucune gar
 Piacentini Labs le distribue gratuitement ; la licence n'interdit pas à des tiers de vendre leurs propres
 distributions, à condition de la respecter.
 
-Le nom « Rosacorde » et son logo ne sont pas concédés comme marques : voir [NOTICE](NOTICE) et la [notice de marque](NOTICE-BRAND.md).
+Le nom « Rosacordia » et son logo ne sont pas concédés comme marques : voir [NOTICE](NOTICE) et la [notice de marque](NOTICE-BRAND.md).
 Contenus de tiers : [NOTICE](NOTICE).
 
 ## Nom et identité
@@ -117,4 +119,4 @@ Voir la [notice de marque](NOTICE-BRAND.md) ([PDF](NOTICE-BRAND.pdf)).
 
 ![Piacentini Labs](docs/identite-visuelle/piacentini-labs/piacentini-labs-horizontal-clair.png)
 
-Rosacorde est le premier logiciel publié par **Piacentini Labs**, éditeur fondé par Jessy Piacentini : [organisation GitHub](https://github.com/piacentini-labs) · [page officielle de Rosacorde](https://jessy-piacentini.com/rosacorde) · [tous les logiciels](https://jessy-piacentini.com/logiciels-gratuits) · [site de Jessy Piacentini](https://jessy-piacentini.com/)
+Rosacordia est le premier logiciel publié par **Piacentini Labs**, éditeur fondé par Jessy Piacentini : [organisation GitHub](https://github.com/piacentini-labs) · [page officielle de Rosacordia](https://jessy-piacentini.com/rosacorde) · [tous les logiciels](https://jessy-piacentini.com/logiciels-gratuits) · [site de Jessy Piacentini](https://jessy-piacentini.com/)

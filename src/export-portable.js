@@ -45,7 +45,7 @@ function rattacherCle(it, dataDir, dst, replis) {
 }
 function exporter({ racine, userData, instances = [], replisCle = null, dechiffrer, reglagesInterface = {}, dossierProjets = '', langue = '', date = new Date() } = {}) {
   const cible = E.arborescence(path.resolve(String(racine || '')));
-  if (!fs.existsSync(path.join(cible.racine, E.MARQUEUR))) throw Error('Ce dossier n’est pas une version portable de Rosacorde (fichier « ' + E.MARQUEUR + ' » absent).');
+  if (!fs.existsSync(path.join(cible.racine, E.MARQUEUR))) throw Error('Ce dossier n’est pas une version portable de Rosacordia (fichier « ' + E.MARQUEUR + ' » absent).');
   if (path.resolve(cible.userData) === path.resolve(userData)) throw Error('Ce dossier portable est celui qui est ouvert : choisissez-en un autre.');
   for (let d = cible.racine; ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, '.git'))) throw Error('Ce dossier est dans un dépôt Git (' + d + ') : vos clés pourraient être publiées. Déplacez d’abord la version portable ailleurs.'); if (path.dirname(d) === d) break; }
   const r = { racine: cible.racine, cles: 0, clesIllisibles: 0, instances: [], reglages: 0, misDeCote: '' };

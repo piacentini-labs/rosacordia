@@ -2,7 +2,7 @@
 // ===== Attribution DYNAMIQUE des ports d'instances =====
 // Module Node pur (sans Electron), testable seul.
 //
-// La plage 20000–20999 est une plage de RECHERCHE PRÉFÉRENTIELLE de Rosacorde : ce n'est PAS une réservation
+// La plage 20000–20999 est une plage de RECHERCHE PRÉFÉRENTIELLE de Rosacordia : ce n'est PAS une réservation
 // (aucun système d'exploitation ne la garantit). Un port n'est considéré disponible que s'il réussit réellement un bind
 // sur 127.0.0.1 (canBind) ; un simple échec de connexion TCP ne prouve jamais qu'il est libre.
 //
