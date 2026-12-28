@@ -6,7 +6,7 @@ const D = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'port-')));
 const E = require(S + '/emplacements.js'), C = require(S + '/chiffrement.js'), P = require(S + '/platform/index.js'), L = require(S + '/platform/linux.js'), X = require(S + '/export-portable.js');
 (async () => {
   console.log('\n[P1] Détection du mode');
-  const A = path.join(D, 'Clé USB é', 'Rosacorde'); fs.mkdirSync(A, { recursive: true }); const exe = path.join(A, 'Rosacorde.exe'); fs.writeFileSync(exe, '');
+  const A = path.join(D, 'Clé USB é', 'Rosacordia'); fs.mkdirSync(A, { recursive: true }); const exe = path.join(A, 'Rosacordia.exe'); fs.writeFileSync(exe, '');
   let e = E.detecter({ execPath: exe, home: D }); ok(!e.portable && e.omniHome === D && e.projets === path.join(D, 'Documents', 'Rosacorde'), 'sans marqueur : mode installé, dossiers habituels');
   fs.writeFileSync(path.join(A, E.MARQUEUR), '{}');
   e = E.detecter({ execPath: exe }); ok(e.portable && e.racine === A && [e.userData, e.omniHome, e.projets, e.moteur].every(p => p.startsWith(A + path.sep)), 'avec marqueur : tout est sous le dossier portable (accents et espaces compris)');
@@ -33,7 +33,7 @@ const E = require(S + '/emplacements.js'), C = require(S + '/chiffrement.js'), P
   const PMm = require(S + '/project-memory.js'), mem = u => PMm.createProjectMemory({ dir: () => u }); mem(e.userData).add(path.join(e.projets, 'Démo'), { kind: 'note', text: 'souvenir' });
   E.apresDeplacement(e); E.interfaceFaite(e); ok(!E.interfaceAFaire(e), 'premier lancement enregistré');
   const B = path.join(D, 'autre disque', 'R2'); fs.mkdirSync(path.dirname(B)); fs.renameSync(A, B);
-  const f = E.detecter({ execPath: path.join(B, 'Rosacorde.exe') }), r = E.apresDeplacement(f);
+  const f = E.detecter({ execPath: path.join(B, 'Rosacordia.exe') }), r = E.apresDeplacement(f);
   const pool = JSON.parse(fs.readFileSync(path.join(f.userData, 'engine-pool.json'), 'utf8')), prj = JSON.parse(fs.readFileSync(path.join(f.userData, 'projets', 'p-1', 'project.json'), 'utf8'));
   ok(r.de === A && r.fichiers.length === 3, 'déplacement détecté, 3 fichiers corrigés'); ok(pool.providers[0].dataDir === path.join(f.omniHome, '.omniroute-20129'), 'dossier d’instance corrigé'); ok(prj.folder === path.join(f.projets, 'Démo') && prj.dehors === path.join(D, 'ailleurs'), 'projet interne corrigé, dossier extérieur intact');
   ok(mem(f.userData).read(path.join(f.projets, 'Démo')).entries.length === 1, 'mémoire du projet retrouvée à son nouvel emplacement');

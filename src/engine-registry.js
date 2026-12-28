@@ -3,6 +3,7 @@
 // Un moteur = une description (catalogue vérifié + réglages utilisateur) + un ADAPTATEUR (protocole officiel documenté).
 // Les clés/comptes ne sont PAS gérés ici : chaque moteur s'appuie sur un fournisseur du pool chiffré (engine-pool.js), ce qui
 // réutilise multi-comptes, rotation, quarantaines et traçabilité. Rien n'est déclaré « disponible » sans clé + adaptateur réel.
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 const LINUX = process.platform === 'linux';
 const fs = require('fs');
 const path = require('path');
@@ -41,14 +42,14 @@ const CATALOG = [
 function detectCategory(text) {
   const t = String(text || '').toLowerCase();
   const verb = '(g[ée]n[èe]re|g[ée]n[ée]rer|cr[ée]e|cr[ée]er|dessine|dessiner|fais|faire|fabrique|produis|r[ée]alise|imagine|generate|create|draw|make)';
-  if (new RegExp(verb + '[^.?!\\n]{0,40}\\b(vid[ée]o|clip|animation|film)\\b').test(t) || /\b(text[- ]to[- ]video|image[- ]to[- ]video)\b/.test(t)) return 'video';
-  if (new RegExp(verb + '[^.?!\\n]{0,40}\\b(image|images|illustration|photo|dessin|logo|affiche|visuel|portrait|picture|peinture|wallpaper)\\b').test(t) || /^\s*(image|dessin|illustration)\s*:/.test(t)) {
-    if (/\b(code|script|fonction|svg|css|html|composant)\b/.test(t)) return 'text';
+  if (new RegExp(verb + '[^.?!\\n]{0,40}\\b(vid[ée]o|clip|animation|film)\\b').test(t) || /\b(text[- ]to[- ]video|image[- ]to[- ]video)\b/.test(t) || trad.demande('video', t)) return 'video';
+  if (new RegExp(verb + '[^.?!\\n]{0,40}\\b(image|images|illustration|photo|dessin|logo|affiche|visuel|portrait|picture|peinture|wallpaper)\\b').test(t) || /^\s*(image|dessin|illustration)\s*:/.test(t) || trad.demande('image', t)) {
+    if (/\b(code|script|fonction|svg|css|html|composant)\b/.test(t) || trad.demande('nonImage', t)) return 'text';
     return 'image';
   }
-  if (/\b(lis|lire|dis|prononce)\b[^.?!\n]{0,30}(à voix haute|en audio|vocalement)|synth[èe]se vocale|text[- ]to[- ]speech|\btts\b/.test(t)) return 'voice';
-  if (/\b(transcri[st]|retranscri)/.test(t)) return 'audio';
-  if (/avatar (parlant|anim)|lip[- ]?sync|synchronisation labiale/.test(t)) return 'avatar';
+  if (/\b(lis|lire|dis|prononce)\b[^.?!\n]{0,30}(à voix haute|en audio|vocalement)|synth[èe]se vocale|text[- ]to[- ]speech|\btts\b/.test(t) || trad.demande('voix', t)) return 'voice';
+  if (/\b(transcri[st]|retranscri)/.test(t) || trad.demande('audio', t)) return 'audio';
+  if (/avatar (parlant|anim)|lip[- ]?sync|synchronisation labiale/.test(t) || trad.demande('avatar', t)) return 'avatar';
   return 'text';
 }
 
@@ -72,7 +73,7 @@ const ADAPTERS = {
       let r, type = '', lastErr = '';
       for (let k = 0; k < 3; k++) {
         if (k) await sleep(k === 1 ? 4000 : 10000, signal);
-        r = await fetchFn(url, { signal, headers: { 'User-Agent': 'Rosacorde/0.1' } });
+        r = await fetchFn(url, { signal, headers: { 'User-Agent': 'Rosacordia/0.1' } });
         type = (r.headers.get('content-type') || '').split(';')[0];
         if (r.ok && /^image\//.test(type)) break;
         const t = await r.text().catch(() => ''); lastErr = 'Pollinations HTTP ' + r.status + ' : ' + t.replace(/\s+/g, ' ').slice(0, 200);
@@ -93,7 +94,7 @@ const ADAPTERS = {
   'ai-horde': {
     async run({ base, key, input, fetchFn, signal, onProgress = () => {} }) {
       const apikey = key || '0000000000';
-      const H = { 'Content-Type': 'application/json', apikey, 'Client-Agent': 'Rosacorde:0.1:local' };
+      const H = { 'Content-Type': 'application/json', apikey, 'Client-Agent': 'Rosacordia:0.1:local' };
       const [w0, h0] = sizeOf(input); const scale = Math.min(1, 576 / Math.max(w0, h0)); const w = Math.max(64, Math.round(w0 * scale / 64) * 64), h = Math.max(64, Math.round(h0 * scale / 64) * 64);
       const body = { prompt: String(input.prompt).slice(0, 1000), params: { width: w, height: h, steps: 25, n: 1, sampler_name: 'k_euler_a', cfg_scale: 7 }, nsfw: false, censor_nsfw: true, r2: false, shared: false, trusted_workers: false };
       if (input.image && input.image.b64) { body.source_image = input.image.b64; body.source_processing = 'img2img'; body.params.denoising_strength = Math.max(0.2, Math.min(0.9, +input.strength || 0.55)); }
@@ -145,7 +146,7 @@ const ADAPTERS = {
       if (!/wav/.test(input.audio.mime || '')) throw Error('la dictée Windows exige un fichier WAV (conversion faite par l’interface)');
       const tmp = path.join(require('os').tmpdir(), 'yalocal-stt-' + Date.now().toString(36) + '.wav');
       fs.writeFileSync(tmp, Buffer.from(input.audio.b64, 'base64'));
-      try { const r = await local.winMedia.transcribe(tmp, { culture: input.language || model || 'fr-FR' }); if (!r.text) throw Error('aucune parole reconnue'); return { text: r.text, modelReturned: 'Windows ' + r.culture, textOnly: true }; }
+      try { const r = await local.winMedia.transcribe(tmp, { culture: input.language || model || (trad.code && trad.code() !== 'fr' ? trad.regle('fr-FR') : 'fr-FR') }); if (!r.text) throw Error('aucune parole reconnue'); return { text: r.text, modelReturned: 'Windows ' + r.culture, textOnly: true }; }
       finally { try { fs.rmSync(tmp, { force: true }); } catch {} }
     },
     async check({ model, local }) {
@@ -193,7 +194,7 @@ const ADAPTERS = {
       const fd = new FormData();
       fd.append('file', new Blob([Buffer.from(input.audio.b64, 'base64')], { type: input.audio.mime || 'audio/wav' }), input.audio.name || 'audio.wav');
       fd.append('model', model || 'whisper-large-v3-turbo');
-      fd.append('language', String(input.language || 'fr').slice(0, 2));
+      fd.append('language', String(input.language || (trad.code ? trad.code() : 'fr')).slice(0, 2));
       const r = await fetchFn(trimBase(base) + '/audio/transcriptions', { method: 'POST', body: fd, signal });
       if (!r.ok) throw await httpError(r, 'OVHcloud');
       const j = await r.json(); const text = String(j.text || '').trim();

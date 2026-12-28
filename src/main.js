@@ -1,3 +1,4 @@
+const i18n = require('./i18n'), { trad } = i18n; require('./demandes');
 const { app, BrowserWindow, ipcMain, shell, Menu, dialog, nativeImage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -127,7 +128,7 @@ function forbiddenGrant(dir) {
   if (!path.isAbsolute(String(dir || ''))) return 'chemin non absolu';
   if (norm(r) === norm(path.parse(r).root)) return 'racine d’un disque';
   if (norm(r) === norm(os.homedir())) return 'dossier utilisateur complet (trop large)';
-  if (LIEU.portable && isInside(r, LIEU.donnees)) return 'dossier contenant les données personnelles de Rosacorde (trop large)';
+  if (LIEU.portable && isInside(r, LIEU.donnees)) return 'dossier contenant les données personnelles de Rosacordia (trop large)';
   const hit = protectedZone(r);
   return hit ? 'zone protégée (' + hit + ')' : '';
 }
@@ -380,19 +381,19 @@ function contextMenuTemplate(params) {
   const f = params.editFlags || {};
   if (params.isEditable) {
     return [
-      { label: 'Annuler', role: 'undo', enabled: !!f.canUndo },
-      { label: 'Rétablir', role: 'redo', enabled: !!f.canRedo },
+      { label: trad('Annuler##frappe'), role: 'undo', enabled: !!f.canUndo },
+      { label: trad('Rétablir'), role: 'redo', enabled: !!f.canRedo },
       { type: 'separator' },
-      { label: 'Couper', role: 'cut', enabled: !!f.canCut },
-      { label: 'Copier', role: 'copy', enabled: !!f.canCopy },
-      { label: 'Coller', role: 'paste', enabled: !!f.canPaste },
+      { label: trad('Couper'), role: 'cut', enabled: !!f.canCut },
+      { label: trad('Copier'), role: 'copy', enabled: !!f.canCopy },
+      { label: trad('Coller'), role: 'paste', enabled: !!f.canPaste },
       { type: 'separator' },
-      { label: 'Sélectionner tout', role: 'selectAll', enabled: !!f.canSelectAll }
+      { label: trad('Sélectionner tout'), role: 'selectAll', enabled: !!f.canSelectAll }
     ];
   }
   const items = [];
-  if (params.selectionText) items.push({ label: 'Copier', role: 'copy' });
-  items.push({ label: 'Sélectionner tout', role: 'selectAll' });
+  if (params.selectionText) items.push({ label: trad('Copier'), role: 'copy' });
+  items.push({ label: trad('Sélectionner tout'), role: 'selectAll' });
   return items;
 }
 
@@ -449,8 +450,8 @@ function makeWindow() {
     height: 950,
     minWidth: 860,
     minHeight: 560,
-    title: 'Rosacorde',
-    icon: process.platform === 'win32' ? path.join(__dirname, 'brand', 'rosacorde.ico') : path.join(__dirname, 'brand', 'rosacorde-256.png'),
+    title: 'Rosacordia',
+    icon: process.platform === 'win32' ? path.join(__dirname, 'brand', 'rosacordia.ico') : path.join(__dirname, 'brand', 'rosacordia-256.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -491,12 +492,12 @@ app.on('second-instance', () => {
   if (winRef.isMinimized()) winRef.restore();
   winRef.show();
   winRef.focus();
-  winRef.webContents.executeJavaScript("typeof notify === 'function' && notify('Rosacorde est déjà ouvert : cette fenêtre a été remise au premier plan.')").catch(() => {});
+  winRef.webContents.executeJavaScript("typeof notify === 'function' && notify('Rosacordia est déjà ouvert : cette fenêtre a été remise au premier plan.')").catch(() => {});
 });
 
 app.whenReady().then(() => {
   if (LIEU_ERREUR) {
-    if (dialog.showErrorBox) dialog.showErrorBox('Rosacorde (version portable)', 'Impossible d’écrire dans le dossier de Rosacorde :\n' + LIEU.racine + '\n\nPlacez-le dans un dossier où vous pouvez écrire (pas dans Program Files ni /opt, ni sur un disque protégé), puis relancez.\n\n' + LIEU_ERREUR);
+    if (dialog.showErrorBox) dialog.showErrorBox('Rosacordia (version portable)', 'Impossible d’écrire dans le dossier de Rosacordia :\n' + LIEU.racine + '\n\nPlacez-le dans un dossier où vous pouvez écrire (pas dans Program Files ni /opt, ni sur un disque protégé), puis relancez.\n\n' + LIEU_ERREUR);
     return app.quit();
   }
   if (!process.env.PROJETS_BASE_TEST) { try { fs.mkdirSync(BASE, { recursive: true }); } catch {} }
@@ -541,16 +542,16 @@ app.whenReady().then(() => {
     if (!workspaceRoot) return null;
     return { name: path.basename(workspaceRoot), active: workspaceRoot, rel: tokenOf(workspaceRoot), category: categoryRoot };
   }
-  const PC_SHORTCUTS = [['documents', 'Documents'], ['pictures', 'Images'], ['desktop', 'Bureau'], ['downloads', 'Téléchargements'], ['videos', 'Vidéos'], ['music', 'Musique']];
+  const PC_SHORTCUTS = () => [['documents', trad('Documents')], ['pictures', trad('Images')], ['desktop', trad('Bureau')], ['downloads', trad('Téléchargements')], ['videos', trad('Vidéos')], ['music', trad('Musique')]];
   function pcShortcuts() {
     const out = [];
-    for (const [k, label] of PC_SHORTCUTS) { try { const p = app.getPath(k); if (p && fs.statSync(p).isDirectory()) out.push({ name: label + ' (ordinateur)', type: 'dir', rel: path.resolve(p), extra: true }); } catch {} }
+    for (const [k, label] of PC_SHORTCUTS()) { try { const p = app.getPath(k); if (p && fs.statSync(p).isDirectory()) out.push({ name: trad('{0} (ordinateur)', label), type: 'dir', rel: path.resolve(p), extra: true }); } catch {} }
     return out;
   }
   ipcMain.handle('nav-list', (_, rel) => {
     if (String(rel) === PC) {
-      const drives = process.platform === 'linux' ? require('./platform/linux').disques().map(d => ({ ...d, type: 'dir', extra: true })) : []; if (process.platform === 'win32') for (let c = 65; c <= 90; c++) { const d = String.fromCharCode(c) + ':\\'; try { if (fs.existsSync(d)) drives.push({ name: 'Disque ' + d, type: 'dir', rel: d, extra: true }); } catch {} }
-      return { rel: PC, name: 'Ce PC', abs: '', top: false, pc: true, parent: '.', entries: [...pcShortcuts(), ...drives], more: 0 };
+      const drives = process.platform === 'linux' ? require('./platform/linux').disques().map(d => ({ ...d, type: 'dir', extra: true })) : []; if (process.platform === 'win32') for (let c = 65; c <= 90; c++) { const d = String.fromCharCode(c) + ':\\'; try { if (fs.existsSync(d)) drives.push({ name: trad('Disque {0}', d), type: 'dir', rel: d, extra: true }); } catch {} }
+      return { rel: PC, name: trad('Ce PC'), abs: '', top: false, pc: true, parent: '.', entries: [...pcShortcuts(), ...drives], more: 0 };
     }
     const dir = navResolve(rel);
     if (!fs.statSync(dir).isDirectory()) throw Error('Dossier invalide.');
@@ -563,13 +564,13 @@ app.whenReady().then(() => {
       .map(e => ({ name: e.name, type: e.isDirectory() ? 'dir' : 'file', rel: tokenOf(path.join(dir, e.name)) }))
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, 'fr', { numeric: true }));
     // Vue d'accueil (Projets) : on ajoute l'accès au reste de l'ordinateur.
-    if (top) entries.push({ name: '💻 Ce PC — tous les disques et dossiers', type: 'dir', rel: PC, extra: true }, ...pcShortcuts());
+    if (top) entries.push({ name: trad('💻 Ce PC — tous les disques et dossiers'), type: 'dir', rel: PC, extra: true }, ...pcShortcuts());
     const parent = top ? null : (norm(dir) === norm(path.parse(dir).root) ? PC : tokenOf(path.dirname(dir)));
-    return { rel: tokenOf(dir), name: top ? 'Projets' : (path.basename(dir) || dir), abs: dir, top, pc: false, parent, entries: entries.slice(0, 1000), more: Math.max(0, entries.length - 1000) };
+    return { rel: tokenOf(dir), name: top ? trad('Projets') : (path.basename(dir) || dir), abs: dir, top, pc: false, parent, entries: entries.slice(0, 1000), more: Math.max(0, entries.length - 1000) };
   });
   // Sélecteur de dossier natif de Windows : renvoie le chemin choisi (à ouvrir dans la navigation) — ne change jamais la racine active.
   ipcMain.handle('nav-browse', async () => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Choisir un dossier à parcourir', properties: ['openDirectory'], defaultPath: workspaceRoot || BASE });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Choisir un dossier à parcourir'), properties: ['openDirectory'], defaultPath: workspaceRoot || BASE });
     if (!r || r.canceled || !r.filePaths || !r.filePaths[0]) return { ok: false, canceled: true };
     return { ok: true, abs: path.resolve(r.filePaths[0]) };
   });
@@ -1170,10 +1171,10 @@ ipcMain.handle('report-view', (_, file) => {
   return fs.readFileSync(f, 'utf8');
 });
 
-ipcMain.handle('report-copy', (_, file) => {
+ipcMain.handle('report-copy', async (_, file) => {
   const f = resolveReportFile(file);
   const content = fs.readFileSync(f, 'utf8');
-  clipboard.writeText(content);
+  await clipboard.writeText(content);
   return true;
 });
 
@@ -1207,7 +1208,7 @@ ipcMain.handle('report-open', async (_, file) => {
     const base = safeName(String(d.name || 'discussion').replace(/\.[A-Za-z0-9]{1,5}$/, '')).replace(/\.{2,}/g, '.').replace(/^[.\s_]+|[.\s]+$/g, '') || 'discussion';
     let dir = ''; try { dir = app.getPath('documents'); } catch {}
     const win = (ev && ev.sender && BrowserWindow.fromWebContents) ? BrowserWindow.fromWebContents(ev.sender) : null;
-    const r = await dialog.showSaveDialog(win || undefined, { title: 'Exporter la conversation', defaultPath: path.join(dir, base + '.' + fmt), filters: [{ name: EXPORT_FORMATS[fmt], extensions: [fmt] }] });
+    const r = await dialog.showSaveDialog(win || undefined, { title: trad.msg('Exporter la conversation'), defaultPath: path.join(dir, base + '.' + fmt), filters: [{ name: EXPORT_FORMATS[fmt], extensions: [fmt] }] });
     if (!r || r.canceled || !r.filePath) return { ok: false, canceled: true };
     let file = String(r.filePath); if (!file.toLowerCase().endsWith('.' + fmt)) file += '.' + fmt;
     if (fmt === 'pdf') data = await htmlToPdf(String(d.html));
@@ -1262,7 +1263,7 @@ ipcMain.handle('report-open', async (_, file) => {
     const win = (ev && ev.sender && BrowserWindow.fromWebContents) ? BrowserWindow.fromWebContents(ev.sender) : null;
     let files = null;
     if (process.env.APPEARANCE_PICK_TEST) files = [process.env.APPEARANCE_PICK_TEST];   // tests automatiques uniquement (pas de boîte de dialogue)
-    else { const r = await dialog.showOpenDialog(win || undefined, { title: 'Choisir des images favorites', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] }); if (!r || r.canceled || !r.filePaths || !r.filePaths.length) return { ok: false, canceled: true }; files = r.filePaths; }
+    else { const r = await dialog.showOpenDialog(win || undefined, { title: trad.msg('Choisir des images favorites'), properties: ['openFile', 'multiSelections'], filters: [{ name: trad.msg('Images'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] }); if (!r || r.canceled || !r.filePaths || !r.filePaths.length) return { ok: false, canceled: true }; files = r.filePaths; }
     // Plusieurs images d'un coup : « max » = places libres (6 favorites au plus) ; image = la première (compatibilité).
     const max = Math.max(1, Math.min(6, Number(maxArg) || 1));
     const images = [], errors = [];
@@ -1297,7 +1298,7 @@ ipcMain.handle('report-open', async (_, file) => {
     const win = (ev && ev.sender && BrowserWindow.fromWebContents) ? BrowserWindow.fromWebContents(ev.sender) : null;
     let file;
     if (process.env.APPEARANCE_VIDEO_PICK_TEST) file = process.env.APPEARANCE_VIDEO_PICK_TEST;   // tests automatiques uniquement
-    else { const r = await dialog.showOpenDialog(win || undefined, { title: 'Choisir une vidéo d’arrière-plan (MP4 ou WebM, 60 Mo au plus)', properties: ['openFile'], filters: [{ name: 'Vidéos', extensions: ['mp4', 'webm'] }] }); if (!r || r.canceled || !r.filePaths || !r.filePaths.length) return { ok: false, canceled: true }; file = r.filePaths[0]; }
+    else { const r = await dialog.showOpenDialog(win || undefined, { title: trad.msg('Choisir une vidéo d’arrière-plan (MP4 ou WebM, 60 Mo au plus)'), properties: ['openFile'], filters: [{ name: trad.msg('Vidéos'), extensions: ['mp4', 'webm'] }] }); if (!r || r.canceled || !r.filePaths || !r.filePaths.length) return { ok: false, canceled: true }; file = r.filePaths[0]; }
     try {
       const src = path.resolve(file), ext = path.extname(src).slice(1).toLowerCase();
       if (!VID_MIME[ext]) throw Error('Format non pris en charge (MP4 ou WebM).');
@@ -1311,7 +1312,7 @@ ipcMain.handle('report-open', async (_, file) => {
   ipcMain.handle('appearance-video-remove', (_, id) => { const { p } = vidFile(id); const dir = path.join(path.dirname(VID_DIR()), 'retirees'); fs.mkdirSync(dir, { recursive: true }); fs.renameSync(p, path.join(dir, path.basename(p))); return { ok: true }; });
   // ===== Apprentissage / tutoriels (voir learning.js) : guides fournis (dossier « apprentissage » de l'application) + documents ajoutés (userData) =====
   let learningLib = null;
-  const LRN = () => learningLib || (learningLib = require('./learning').createLearningLibrary({ appDir: process.env.LEARNING_APP_DIR_TEST || path.join(__dirname, '..', 'apprentissage'), userDir: process.env.LEARNING_USER_DIR_TEST || path.join(userDataDir(), 'apprentissage') }));
+  const LRN = () => learningLib || (learningLib = require('./learning').createLearningLibrary({ langue: i18n.code, appDir: process.env.LEARNING_APP_DIR_TEST || path.join(__dirname, '..', 'apprentissage'), userDir: process.env.LEARNING_USER_DIR_TEST || path.join(userDataDir(), 'apprentissage') }));
   ipcMain.handle('learning-list', () => LRN().list());
   ipcMain.handle('learning-read', (_, id) => LRN().read(String(id)));
   ipcMain.handle('learning-search', (_, q) => LRN().search(String(q || '').slice(0, 200)));
@@ -1323,7 +1324,7 @@ ipcMain.handle('report-open', async (_, file) => {
     const win = (ev && ev.sender && BrowserWindow.fromWebContents) ? BrowserWindow.fromWebContents(ev.sender) : null;
     let files;
     if (process.env.LEARNING_PICK_TEST) files = process.env.LEARNING_PICK_TEST.split('|');   // tests automatiques uniquement
-    else { const r = await dialog.showOpenDialog(win || undefined, { title: 'Ajouter des documents d’apprentissage', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Documents', extensions: [...require('./learning').ALLOWED] }] }); if (!r || r.canceled) return { ok: false, canceled: true, added: [], errors: [] }; files = r.filePaths || []; }
+    else { const r = await dialog.showOpenDialog(win || undefined, { title: trad.msg('Ajouter des documents d’apprentissage'), properties: ['openFile', 'multiSelections'], filters: [{ name: trad.msg('Documents'), extensions: [...require('./learning').ALLOWED] }] }); if (!r || r.canceled) return { ok: false, canceled: true, added: [], errors: [] }; files = r.filePaths || []; }
     const added = [], errors = [];
     for (const f of files.slice(0, 50)) { try { added.push(LRN().add(cat, f)); } catch (e) { errors.push({ name: path.basename(String(f)), error: String(e.message || e) }); } }
     return { ok: true, added, errors };
@@ -1345,11 +1346,11 @@ ipcMain.handle('report-open', async (_, file) => {
   ipcMain.handle('project-storage', () => PS().storage());
   ipcMain.handle('project-storage-reset', () => PS().setStorage(''));
   ipcMain.handle('project-storage-choose', async () => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Emplacement des projets autonomes', properties: ['openDirectory', 'createDirectory'], defaultPath: PS().storage().root });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Emplacement des projets autonomes'), properties: ['openDirectory', 'createDirectory'], defaultPath: PS().storage().root });
     if (!r || r.canceled || !r.filePaths || !r.filePaths[0]) return null;
     const d = path.resolve(r.filePaths[0]);
     if (/^d:/i.test(d)) { // disque D: protégé par défaut : accord explicite
-      const ok = await dialog.showMessageBox(winRef || undefined, { type: 'warning', buttons: ['Annuler', 'Utiliser ce dossier du disque D:'], defaultId: 0, cancelId: 0, message: 'Enregistrer les futurs projets autonomes dans ' + d + ' ?' });
+      const ok = await dialog.showMessageBox(winRef || undefined, { type: 'warning', buttons: [trad.msg('Annuler'), trad.msg('Utiliser ce dossier du disque D:')], defaultId: 0, cancelId: 0, message: trad.msg('Enregistrer les futurs projets autonomes dans ' + d + ' ?') });
       if (ok.response !== 1) return null;
     }
     return PS().setStorage(d);
@@ -1373,14 +1374,14 @@ ipcMain.handle('report-open', async (_, file) => {
   ipcMain.handle('deliverable-reveal', (_, id, name) => { shell.showItemInFolder(DL.pathOf(String(id), String(name))); return true; }); // montré, jamais exécuté
   ipcMain.handle('deliverable-delete', async (_, id, name) => { const f = DL.pathOf(String(id), String(name)); await DL.snapshot(f); await shell.trashItem(f); return true; });
   ipcMain.handle('deliverable-import', async (_, id) => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Ajouter des fichiers aux livrables (copie)', properties: ['openFile', 'multiSelections'] });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Ajouter des fichiers aux livrables (copie)'), properties: ['openFile', 'multiSelections'] });
     if (!r || r.canceled) return [];
     const added = await DL.importFiles(String(id), r.filePaths || []);
     library.addReferences(added.map(n => DL.pathOf(String(id), n))); // fichiers apportés par l'utilisateur : bibliothèque entrante
     return added;
   });
   ipcMain.handle('deliverables-export', async (_, id) => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Exporter les livrables vers…', properties: ['openDirectory', 'createDirectory'] });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Exporter les livrables vers…'), properties: ['openDirectory', 'createDirectory'] });
     return !r || r.canceled || !r.filePaths || !r.filePaths[0] ? null : DL.exportTo(String(id), r.filePaths[0]);
   });
   ipcMain.handle('project-summary', (_, id) => DL.summary(String(id)));
@@ -1396,7 +1397,7 @@ ipcMain.handle('report-open', async (_, file) => {
   };
   ipcMain.handle('library-list', () => library.scan());
   ipcMain.handle('library-import', async () => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Importer dans la bibliothèque (les fichiers restent à leur place)', properties: ['openFile', 'multiSelections'] });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Importer dans la bibliothèque (les fichiers restent à leur place)'), properties: ['openFile', 'multiSelections'] });
     return !r || r.canceled ? null : library.addReferences(r.filePaths || []);
   });
   ipcMain.handle('library-thumb', (_, id) => thumbOf(libItem(id).path, 256));
@@ -1425,7 +1426,7 @@ ipcMain.handle('report-open', async (_, file) => {
   ipcMain.handle('library-remove', (_, ids) => library.hide(Array.isArray(ids) ? ids : []));
   ipcMain.handle('library-unhide', () => library.unhideAll());
   ipcMain.handle('library-export', async (_, ids) => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Exporter la sélection vers…', properties: ['openDirectory', 'createDirectory'] });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Exporter la sélection vers…'), properties: ['openDirectory', 'createDirectory'] });
     return !r || r.canceled || !r.filePaths || !r.filePaths[0] ? null : library.exportFiles(Array.isArray(ids) ? ids : [], r.filePaths[0]);
   });
   // Toujours la corbeille Windows, jamais d'effacement définitif ; la confirmation est demandée par l'interface.
@@ -1438,7 +1439,7 @@ ipcMain.handle('report-open', async (_, file) => {
   let winMedia = null, webSearch = null;
   const WM = () => winMedia || (winMedia = (global.__winMediaTest || (process.platform === 'linux' ? require('./linux-media').createLinuxMedia() : require('./win-media').createWinMedia())));
   const WEB_FILE = () => path.join(userDataDir(), 'web-search.json');
-  const webSettings = () => { let s = {}; try { s = JSON.parse(fs.readFileSync(WEB_FILE(), 'utf8')); } catch {} return { enabled: true, providers: ['duckduckgo', 'brave-web', 'wikipedia'], maxResults: 6, readPages: 3, pageChars: 6000, timeoutMs: 12000, lang: 'fr', searxngUrl: '', ...s }; };
+  const webSettings = () => { let s = {}; try { s = JSON.parse(fs.readFileSync(WEB_FILE(), 'utf8')); } catch {} return { enabled: true, providers: ['duckduckgo', 'brave-web', 'wikipedia'], maxResults: 6, readPages: 3, pageChars: 6000, timeoutMs: 12000, lang: i18n.code(), searxngUrl: '', ...s }; };
   function saveWebSettings(patch) {
     const cur = webSettings(); const next = { ...cur };
     if (typeof patch.enabled === 'boolean') next.enabled = patch.enabled;
@@ -1540,7 +1541,7 @@ ipcMain.handle('report-open', async (_, file) => {
   ipcMain.handle('attach-pick', async (_, kind = 'all') => {
     const F = { image: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'], doc: require('./doc-extract').SUPPORTED, audio: ['wav', 'mp3', 'ogg', 'm4a', 'webm', 'flac', 'aac', 'opus'], video: ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v'] };
     const filters = kind === 'all' ? [{ name: 'Images, documents, audio, vidéo', extensions: [...F.image, ...F.doc, ...F.audio, ...F.video] }, ...Object.entries(F).map(([k, v]) => ({ name: { image: 'Images', doc: 'Documents', audio: 'Audio', video: 'Vidéo' }[k], extensions: v }))] : [{ name: kind, extensions: F[kind] || [] }];
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Joindre des fichiers à la discussion', properties: ['openFile', 'multiSelections'], filters });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Joindre des fichiers à la discussion'), properties: ['openFile', 'multiSelections'], filters });
     if (!r || r.canceled) return [];
     return r.filePaths.slice(0, 20).map(p => { const st = fs.statSync(p); return { path: p, name: path.basename(p), size: st.size, ext: path.extname(p).slice(1).toLowerCase() }; });
   });
@@ -1606,7 +1607,7 @@ ipcMain.handle('report-open', async (_, file) => {
     const m = /^data:([\w/+.-]+);base64,(.+)$/.exec(String(src || ''));
     if (m) { buf = Buffer.from(m[2], 'base64'); if (!/\.\w+$/.test(name)) name += '.' + ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'audio/wav': 'wav', 'audio/mpeg': 'mp3' }[m[1]] || 'bin'); }
     else { const t = path.resolve(String(src || '')); if (!isInside(MEDIA_DIR(), t) || !fs.existsSync(t)) throw Error('Média introuvable.'); buf = fs.readFileSync(t); name = path.basename(t); }
-    const r = await dialog.showSaveDialog(winRef || undefined, { title: 'Enregistrer sous', defaultPath: path.join(app.getPath(/\.(webm|mp4)$/i.test(name) ? 'videos' : /\.(docx|pdf|odt|md)$/i.test(name) ? 'documents' : /\.(wav|mp3)$/i.test(name) ? 'music' : 'pictures'), name.replace(/[\\/:*?"<>|]+/g, '_')) });
+    const r = await dialog.showSaveDialog(winRef || undefined, { title: trad.msg('Enregistrer sous'), defaultPath: path.join(app.getPath(/\.(webm|mp4)$/i.test(name) ? 'videos' : /\.(docx|pdf|odt|md)$/i.test(name) ? 'documents' : /\.(wav|mp3)$/i.test(name) ? 'music' : 'pictures'), name.replace(/[\\/:*?"<>|]+/g, '_')) });
     if (!r || r.canceled || !r.filePath) return null;
     fs.writeFileSync(r.filePath, buf);
     return r.filePath;
@@ -1676,7 +1677,7 @@ ipcMain.handle('report-open', async (_, file) => {
   ipcMain.handle('memory-remember', (_, scope, text) => { const r = PML().parseRemember(String(text || '')); if (!r) return null; return PM().add(String(scope || 'general'), { ...r, source: 'commande « retiens »' }); });
   ipcMain.handle('memory-export', async (_, scope, format) => {
     const fmt = format === 'json' ? 'json' : 'md', m = PM().read(String(scope || 'general'));
-    const r = await dialog.showSaveDialog(winRef || undefined, { title: 'Exporter la mémoire', defaultPath: path.join(app.getPath('documents'), ('memoire-' + m.label).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) + '.' + fmt) });
+    const r = await dialog.showSaveDialog(winRef || undefined, { title: trad.msg('Exporter la mémoire'), defaultPath: path.join(app.getPath('documents'), ('memoire-' + m.label).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) + '.' + fmt) });
     if (!r || r.canceled || !r.filePath) return null;
     fs.writeFileSync(r.filePath, PM().exportText(m.scope, fmt), 'utf8'); return r.filePath;
   });
@@ -1893,10 +1894,23 @@ ipcMain.handle('report-open', async (_, file) => {
     ipcMain.on('interface-corriger', (ev, entrees) => { try { ev.returnValue = emplacements.interfaceAFaire(LIEU) ? emplacements.interfaceCorrigee(LIEU, entrees) : {}; } catch { ev.returnValue = null; } });
     ipcMain.on('interface-faite', ev => { try { if (LIEU.portable) emplacements.interfaceFaite(LIEU); } catch {} ev.returnValue = true; });
   }
+  // Langue de l'interface : réglage « langue » de app-settings.json (suit la version portable). Sans réglage : français.
+  const chargerLangue = c => {
+    let d = null, m = null; const lire = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'langues', f + '.json'), 'utf8')); if (c !== 'fr' && i18n.connue(c)) { try { d = lire(c); m = lire(c + '-messages'); } catch (e) { console.error('[langue] ' + c + ' illisible : ' + e.message); } }
+    return { code: i18n.definir(d && m ? c : 'fr', d, m), dico: d, messages: m };
+  };
+  let langue = chargerLangue(readSettings().langue);
+  if (typeof ipcMain.on === 'function') ipcMain.on('langue', ev => { ev.returnValue = langue; });
+  ipcMain.handle('langue-choisir', (_, c) => {
+    if (!i18n.connue(c)) throw Error('Langue inconnue.');
+    const l = chargerLangue(c); if (l.code !== c) throw Error('Fichier de langue illisible.');
+    const st = readSettings(); if (c === 'fr') delete st.langue; else st.langue = c; writeSettings(st);
+    langue = l; return { code: l.code };
+  });
   ipcMain.handle('dossier-projets-choisir', async (_, defaut) => {
     let d = '';
     if (!defaut) {
-      const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Dossier de départ des projets', properties: ['openDirectory', 'createDirectory'], defaultPath: BASE });
+      const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Dossier de départ des projets'), properties: ['openDirectory', 'createDirectory'], defaultPath: BASE });
       if (!r || r.canceled || !r.filePaths || !r.filePaths[0]) return null;
       d = path.resolve(r.filePaths[0]); const why = forbiddenGrant(d); if (why) throw Error('Dossier refusé : ' + why + '.');
     }
@@ -1905,14 +1919,14 @@ ipcMain.handle('report-open', async (_, file) => {
   });
   const exporterVers = (racine, reglages) => require('./export-portable').exporter({
     racine, userData: userDataDir(), instances: instanceMgr ? instanceMgr.list() : [], reglagesInterface: reglages, dechiffrer: s => systemCrypt().decrypt(s),
-    dossierProjets: norm(BASE) === norm(LIEU.projets) ? '' : BASE
+    dossierProjets: norm(BASE) === norm(LIEU.projets) ? '' : BASE, langue: readSettings().langue || ''
   });
   ipcMain.handle('portable-exporter', async (_, reglages) => {
-    const r = await dialog.showOpenDialog(winRef || undefined, { title: 'Choisir le dossier de la version portable de Rosacorde', properties: ['openDirectory'] });
+    const r = await dialog.showOpenDialog(winRef || undefined, { title: trad.msg('Choisir le dossier de la version portable de Rosacordia'), properties: ['openDirectory'] });
     if (!r || r.canceled || !r.filePaths || !r.filePaths[0]) return null;
     return exporterVers(r.filePaths[0], reglages);
   });
-  // Même opération sans fenêtre : Rosacorde --exporter-environnement=<dossier portable> (application fermée). Affiche un bilan, jamais une clé.
+  // Même opération sans fenêtre : Rosacordia --exporter-environnement=<dossier portable> (application fermée). Affiche un bilan, jamais une clé.
   const argExport = process.argv.find(a => a.startsWith('--exporter-environnement='));
   if (argExport) return exporterSansFenetre(argExport.slice(argExport.indexOf('=') + 1), exporterVers);
 

@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'sources'), HTML = path.join(ROOT, 'html'), PDF = path.join(ROOT, 'pdf');
 const pkg = JSON.parse(fs.readFileSync(path.resolve(ROOT, '..', '..', 'package.json'), 'utf8'));
-const VERSION = pkg.version, DATE = '22/12/2026';
+const VERSION = pkg.version, DATE = '28/12/2026';
 const DOCS = [
   ['00-glossaire', 'Glossaire', 'Glossaire'],
   ['01-demarrage-rapide', 'Guide de démarrage rapide', 'Demarrage-rapide'],
@@ -27,7 +27,7 @@ function inline(t) {
   // Fichiers situés à la racine du dépôt (../../../X.md) : pas de version HTML hors ligne, on renvoie vers leur page publique sur GitHub.
   t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, a, u) => {
     const racine = /^(?:\.\.\/){3}([^/#)]+\.md)(#.*)?$/.exec(u);
-    if (racine) return '<a href="https://github.com/piacentini-labs/rosacorde/blob/main/' + racine[1] + (racine[2] || '') + '">' + a + '</a>';
+    if (racine) return '<a href="https://github.com/piacentini-labs/rosacordia/blob/main/' + racine[1] + (racine[2] || '') + '">' + a + '</a>';
     return '<a href="' + u.replace(/\.md(#|$)/, '.html$1') + '">' + a + '</a>';
   });
   t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(>«])\*([^*\s][^*]*?)\*(?=[\s).,;:<»]|$)/g, '$1<em>$2</em>');
@@ -77,9 +77,9 @@ function page(d, idx, docs) {
   const top = '<nav class="topnav"><a href="index.html">Tous les manuels</a>' + docs.map(x => '<a href="' + x[0] + '.html">' + esc(x[1]) + '</a>').join('') + '</nav>';
   const toc = d.heads.filter(h => h.n <= 3);
   const sommaire = '<nav class="sommaire"><h2>Sommaire</h2><ul>' + toc.map(h => '<li style="margin-left:' + (h.n - 2) * 16 + 'px"><a href="#' + h.id + '">' + esc(h.text) + '</a></li>').join('') + '</ul></nav>';
-  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(d.title) + ' — Rosacorde ' + VERSION + '</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body><div class="page">' + top +
-    '<header class="couv"><img src="images/logo-rosacorde.svg" alt="Rosacorde"><h1>' + esc(d.title) + '</h1><p><strong>Rosacorde ' + VERSION + '</strong> · mis à jour le ' + DATE + ' · Piacentini Labs · licence GPL-3.0</p></header>' + sommaire + d.body +
-    '<footer class="pied">Rosacorde ' + VERSION + ' · manuel mis à jour le ' + DATE + '. Les captures d’écran utilisent des données d’exemple inventées. Aucune fonction prévue n’est présentée comme disponible.</footer></div></body></html>';
+  return '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(d.title) + ' — Rosacordia ' + VERSION + '</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body><div class="page">' + top +
+    '<header class="couv"><img src="images/logo-rosacordia.svg" alt="Rosacordia"><h1>' + esc(d.title) + '</h1><p><strong>Rosacordia ' + VERSION + '</strong> · mis à jour le ' + DATE + ' · Piacentini Labs · licence GPL-3.0</p></header>' + sommaire + d.body +
+    '<footer class="pied">Rosacordia ' + VERSION + ' · manuel mis à jour le ' + DATE + '. Les captures d’écran utilisent des données d’exemple inventées. Aucune fonction prévue n’est présentée comme disponible.</footer></div></body></html>';
 }
 function withIndex(d) {
   const items = d.heads.filter(h => h.n >= 2 && h.text !== 'Index').map(h => ({ ...h, clef: h.text.replace(/^[\d.]+\s*/, '').trim() })).sort((a, b) => a.clef.localeCompare(b.clef, 'fr', { sensitivity: 'base' }));
@@ -96,16 +96,16 @@ async function main() {
   for (const [id, , ] of DOCS) { conv[id] = convert(fs.readFileSync(path.join(SRC, id + '.md'), 'utf8')); if (id === '02-manuel-utilisateur') withIndex(conv[id]); }
   const list = DOCS.map(([id, titre]) => [id, titre]);
   for (const [id] of DOCS) fs.writeFileSync(path.join(HTML, id + '.html'), page(conv[id], id, list));
-  const idx = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Manuels de Rosacorde ' + VERSION + '</title><link rel="stylesheet" href="style.css"></head><body><div class="page"><header class="couv"><img src="images/logo-rosacorde.svg" alt="Rosacorde"><h1>Manuels de Rosacorde</h1><p><strong>Version ' + VERSION + '</strong> · mis à jour le ' + DATE + '</p></header><p>Ces manuels sont consultables hors ligne : ouvrez simplement ce fichier dans votre navigateur. Les versions PDF sont dans le dossier « pdf ».</p><ol>' +
+  const idx = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Manuels de Rosacordia ' + VERSION + '</title><link rel="stylesheet" href="style.css"></head><body><div class="page"><header class="couv"><img src="images/logo-rosacordia.svg" alt="Rosacordia"><h1>Manuels de Rosacordia</h1><p><strong>Version ' + VERSION + '</strong> · mis à jour le ' + DATE + '</p></header><p>Ces manuels sont consultables hors ligne : ouvrez simplement ce fichier dans votre navigateur. Les versions PDF sont dans le dossier « pdf ».</p><ol>' +
     DOCS.filter(d => d[0] !== '00-glossaire').map(([id, t]) => '<li><a href="' + id + '.html">' + esc(t) + '</a></li>').join('') + '</ol><p><a href="00-glossaire.html">Glossaire</a></p></div></body></html>';
   fs.writeFileSync(path.join(HTML, 'index.html'), idx);
   const fmt = (n) => n; const res = [];
   for (const [id, titre, court] of DOCS) {
     const w = new BrowserWindow({ show: false, width: 1000, height: 1300, webPreferences: { offscreen: false } });
     await w.loadFile(path.join(HTML, id + '.html')); await new Promise(r => setTimeout(r, 600));
-    const footer = '<div style="font:8px Segoe UI,Arial;width:100%;text-align:center;color:#666">Rosacorde ' + VERSION + ' · ' + esc(titre) + ' · page <span class="pageNumber"></span> / <span class="totalPages"></span></div>';
+    const footer = '<div style="font:8px Segoe UI,Arial;width:100%;text-align:center;color:#666">Rosacordia ' + VERSION + ' · ' + esc(titre) + ' · page <span class="pageNumber"></span> / <span class="totalPages"></span></div>';
     const data = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: footer, margins: { top: 0.6, bottom: 0.7, left: 0.55, right: 0.55 }, generateTaggedPDF: true, generateDocumentOutline: true });
-    const name = 'Rosacorde-' + VERSION + '-' + id.slice(0, 2) + '-' + court + '.pdf'; fs.writeFileSync(path.join(PDF, name), data); res.push(name + ' ' + Math.round(data.length / 1024) + ' Ko'); w.destroy();
+    const name = 'Rosacordia-' + VERSION + '-' + id.slice(0, 2) + '-' + court + '.pdf'; fs.writeFileSync(path.join(PDF, name), data); res.push(name + ' ' + Math.round(data.length / 1024) + ' Ko'); w.destroy();
   }
   console.log(res.join('\n')); app.quit();
 }

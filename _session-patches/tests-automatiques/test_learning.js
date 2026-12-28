@@ -20,7 +20,7 @@ fs.writeFileSync(path.join(outside, 'notes.md'), '# Mes notes\nTrucs et astuces'
   const { createLearningLibrary, CATEGORIES } = require(SRC + '/learning.js');
   const L = createLearningLibrary({ appDir, userDir });
   let data = L.list();
-  ok(data.categories.length === 10 && CATEGORIES.map(c => c.name).join('|') === 'Débuter|Rosacorde|OmniRoute|Modèles|Agents|Images|Vidéo|Audio|Configuration|Dépannage', '10 catégories : Débuter, Rosacorde, OmniRoute, Modèles, Agents, Images, Vidéo, Audio, Configuration, Dépannage');
+  ok(data.categories.length === 10 && CATEGORIES.map(c => c.name).join('|') === 'Débuter|Rosacordia|OmniRoute|Modèles|Agents|Images|Vidéo|Audio|Configuration|Dépannage', '10 catégories : Débuter, Rosacordia, OmniRoute, Modèles, Agents, Images, Vidéo, Audio, Configuration, Dépannage');
   const deb = data.categories.find(c => c.id === 'debuter');
   ok(deb.docs.length === 1 && deb.docs[0].title === 'Bien démarrer' && deb.docs[0].readable && deb.docs[0].source === 'app', 'seul le contenu réel est listé (titre lu dans le Markdown, fichier .exe ignoré)');
   ok(data.categories.filter(c => c.docs.length).length === 2, 'les catégories vides restent vides (aucun titre inventé)');

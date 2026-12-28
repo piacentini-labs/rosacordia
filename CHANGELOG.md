@@ -1,5 +1,25 @@
 # Journal des versions
 
+## 0.3.0 (28/12/2026)
+**Nouveau nom**
+- **Rosacorde devient Rosacordia** : nom, logo, programmes, installateurs et guides. Vos données restent au même endroit et sont retrouvées sans rien faire : les dossiers `rosacorde` et `Documents/Rosacorde`, les fichiers exportés et le chiffrement des clés ne changent pas.
+- L'installation de Rosacordia remplace celle de Rosacorde (Windows et paquet `.deb`).
+
+**Langues**
+- Interface et guides intégrés en anglais, néerlandais et allemand, à choisir dans Paramètres › Général. État des traductions : [TRANSLATIONS.md](TRANSLATIONS.md).
+- Les demandes écrites dans ces langues sont comprises : images, vidéos, recherche sur Internet, mémoire, Atelier (`/workshop`, `/werkplaats`, `/werkstatt`).
+
+**Sécurité**
+- Electron passe de la version 38.8.6 à la 44.13.3, qui corrige les failles connues de l'ancienne. La mise à jour est conseillée à tous.
+
+**Corrections**
+- Au premier lancement sans clé, 14 des 34 rubriques manquaient dans les Paramètres. La liste se complète maintenant toute seule.
+
+**Limites connues**
+- Fichiers non signés numériquement.
+- Linux : pas de dictée hors ligne ; micro, caméra et son pas encore testés sur un vrai PC.
+- Manuels et installateurs en français seulement.
+
 ## 0.2.0 (22/12/2026)
 **Quatre distributions**
 - Windows : installation (`.exe`, ou archive « sans exe » pour les PC qui bloquent les programmes non signés) et version portable (ZIP).

@@ -1,4 +1,5 @@
 'use strict';
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 // ===== MOTEURS LOCAUX DE WINDOWS (hors ligne, gratuits, sans compte) =====
 // - Reconnaissance optique (OCR) : Windows.Media.Ocr (langues installées dans Windows) ;
 // - Synthèse vocale : System.Speech (voix installées : ex. « Microsoft Hortense » fr-FR) → fichier WAV ;
@@ -106,7 +107,7 @@ Add-Type -AssemblyName System.Speech
 $s = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $want = ${q(voice)}
 if ($want) { try { $s.SelectVoice($want) } catch { $want = '' } }
-if (-not $want) { $fr = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like 'fr*' } | Select-Object -First 1; if ($fr) { $s.SelectVoice($fr.VoiceInfo.Name) } }
+if (-not $want) { $fr = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like '${trad.code ? trad.code() : 'fr'}*' } | Select-Object -First 1; if ($fr) { $s.SelectVoice($fr.VoiceInfo.Name) } }
 $s.Rate = ${Math.max(-10, Math.min(10, Math.round(+rate || 0)))}
 $s.SetOutputToWaveFile(${q(out)})
 $s.Speak([IO.File]::ReadAllText(${q(inFile)}, [Text.Encoding]::UTF8))

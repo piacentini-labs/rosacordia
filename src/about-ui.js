@@ -1,7 +1,8 @@
-// ===== « À PROPOS DE ROSACORDE » (Paramètres) : identité, origine du nom, vérifications, signalement =====
+// ===== « À PROPOS DE ROSACORDIA » (Paramètres) : identité, origine du nom, vérifications, signalement =====
 // Le texte affiché est celui de NOTICE-BRAND.md, à la racine du programme : une seule source, lisible sans connexion.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = window, D = document; if (typeof W.ccRegisterSection !== 'function') return;
   const mk = (tag, cls, txt) => { const e = D.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -21,22 +22,22 @@
     }
   }
 
-  W.ccRegisterSection('about', 'À propos de Rosacorde', async (box, ui) => {
+  W.ccRegisterSection('about', trad('À propos de Rosacordia'), async (box, ui) => {
     const head = mk('div', 'about-head'), logo = D.querySelector('.brand svg');
     if (logo) head.appendChild(logo.cloneNode(true));
-    head.append(mk('p', 'about-slogan', 'Toutes vos intelligences, un seul atelier.'), mk('p', 'cc-note', 'Many minds. One workspace. · Édité par Piacentini Labs'));
+    head.append(mk('p', 'about-slogan', trad('Toutes vos intelligences, un seul atelier.')), mk('p', 'cc-note', trad('Many minds. One workspace. · Édité par Piacentini Labs')));
     box.appendChild(head);
     const api = W.api || {};
-    try { const i = api.appInfo ? await api.appInfo() : null; if (i) ui.note(box, 'Version ' + i.version + (i.electron ? ' · Electron ' + i.electron : '') + (i.mode ? ' · version ' + (i.mode === 'portable' ? 'portable' : 'installée') + (i.plateforme === 'linux' ? ' Linux' : i.plateforme === 'win32' ? ' Windows' : '') : '')); } catch {}
-    ui.h3(box, 'Licence');
-    ui.note(box, '© 2026 Jessy Piacentini (Piacentini Labs). Logiciel libre sous GNU GPL, version 3 : vous pouvez le redistribuer et le modifier selon ses termes. Fourni SANS AUCUNE GARANTIE. Texte complet : fichier LICENSE ; mentions de tiers : fichier NOTICE.');
-    ui.h3(box, 'Nom et identité');
+    try { const i = api.appInfo ? await api.appInfo() : null; if (i) ui.note(box, trad('Version {0}{1}{2}', i.version, i.electron ? trad(' · Electron {0}', i.electron) : '', i.mode ? (p => i.mode === 'portable' ? trad(' · version portable{0}', p) : trad(' · version installée{0}', p))(i.plateforme === 'linux' ? ' Linux' : i.plateforme === 'win32' ? ' Windows' : '') : '')); } catch {}
+    ui.h3(box, trad('Licence'));
+    ui.note(box, trad('© 2026 Jessy Piacentini (Piacentini Labs). Logiciel libre sous GNU GPL, version 3 : vous pouvez le redistribuer et le modifier selon ses termes. Fourni SANS AUCUNE GARANTIE. Texte complet : fichier LICENSE ; mentions de tiers : fichier NOTICE.'));
+    ui.h3(box, trad('Nom et identité'));
     const text = mk('div', 'about-notice'); text.hidden = true;
-    const b1 = mk('button', null, 'Consulter la notice de marque'), b2 = mk('button', null, 'Ouvrir le document PDF'); b1.type = b2.type = 'button';
-    ui.note(box, 'Origine du nom, signification du symbole, mention de transparence et procédure de signalement.');
+    const b1 = mk('button', null, trad('Consulter la notice de marque')), b2 = mk('button', null, trad('Ouvrir le document PDF')); b1.type = b2.type = 'button';
+    ui.note(box, trad('Origine du nom, signification du symbole, mention de transparence et procédure de signalement.'));
     b1.onclick = async () => {
       if (!text.hidden) { text.hidden = true; return; }
-      if (!text.childNodes.length) { try { render(await api.brandNotice(), text); } catch (e) { text.textContent = 'Notice indisponible : ' + ui.cleanErr(e); } }
+      if (!text.childNodes.length) { try { render(await api.brandNotice(), text); } catch (e) { text.textContent = trad('Notice indisponible : {0}', ui.cleanErr(e)); } }
       text.hidden = false;
     };
     b2.onclick = async () => { try { const r = await api.brandNoticeOpen(); if (r && r.message) ui.notify(r.message); } catch (e) { ui.notify(ui.cleanErr(e)); } };

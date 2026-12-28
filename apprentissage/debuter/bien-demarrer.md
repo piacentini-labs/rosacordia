@@ -1,4 +1,4 @@
-# Bien démarrer avec Rosacorde
+# Bien démarrer avec Rosacordia
 
 Ce guide présente l’écran principal en cinq minutes.
 

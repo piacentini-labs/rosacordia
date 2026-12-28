@@ -1,6 +1,6 @@
 # Guide des conversations et des projets
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce guide explique comment mener vos discussions, les retrouver, et comment organiser un travail suivi avec les **projets** et la **bibliothèque**.
 
@@ -32,7 +32,7 @@ Le bouton **📎** (ou le glisser-déposer) joint : une **image** (analysée par
 
 ### 2.2 La discussion éphémère
 
-**⏳ Éphémère** ouvre une discussion qui n'est jamais enregistrée par Rosacorde et disparaît à la fermeture de l'application. Rosacorde demande aussi à OmniRoute de ne rien journaliser (clés « sans journal »). La recherche Internet et la mémoire du projet ne sont pas utilisées.
+**⏳ Éphémère** ouvre une discussion qui n'est jamais enregistrée par Rosacordia et disparaît à la fermeture de l'application. Rosacordia demande aussi à OmniRoute de ne rien journaliser (clés « sans journal »). La recherche Internet et la mémoire du projet ne sont pas utilisées.
 
 > ⚠️ **Attention.** L'éphémère ne contrôle pas le fournisseur d'IA : n'y confiez rien que vous ne confieriez pas à ce fournisseur.
 
@@ -66,7 +66,7 @@ Ouvrez le module **Mes projets**. Il propose deux types de projets.
 
 | | Projet autonome | Projet lié à un dossier |
 |---|---|---|
-| Où sont les fichiers ? | dans un dossier créé par Rosacorde, à l'emplacement que vous choisissez | dans un dossier de votre ordinateur, qui reste à sa place |
+| Où sont les fichiers ? | dans un dossier créé par Rosacordia, à l'emplacement que vous choisissez | dans un dossier de votre ordinateur, qui reste à sa place |
 | Droits par défaut | lecture et écriture | lecture seule |
 | Pour qui ? | rédiger, produire des documents | travailler sur des fichiers que vous possédez déjà |
 
@@ -86,7 +86,7 @@ Ouvrez le module **Mes projets**. Il propose deux types de projets.
 | **lecture et écriture** | créer et modifier des fichiers ; **chaque suppression demande votre accord** |
 | **gestion complète** | créer, modifier et supprimer avec une copie de secours ; accord demandé pour un dossier ou après dix suppressions |
 
-> ℹ️ **À savoir.** Pour un projet lié, les droits sont **accordés à chaque session** : Rosacorde vous demande « Autoriser pour cette session : … ? » quand vous cliquez **▶ Travailler ici**. Changer le dossier ou les droits retire l'accord. L'IA ne peut pas élargir ses propres droits.
+> ℹ️ **À savoir.** Pour un projet lié, les droits sont **accordés à chaque session** : Rosacordia vous demande « Autoriser pour cette session : … ? » quand vous cliquez **▶ Travailler ici**. Changer le dossier ou les droits retire l'accord. L'IA ne peut pas élargir ses propres droits.
 
 ### 5.3 Utiliser un projet
 
@@ -111,11 +111,11 @@ Dépliez **Voir les documents du projet**. Les documents finaux (« livrables »
 
 ![Les documents d'un projet](images/projet-documents.png)
 
-> ⚠️ **Attention.** Où sont stockés les projets autonomes ? **Paramètres › Historique et stockage › Projets autonomes (emplacement des fichiers)** : vous pouvez choisir un autre disque. Rosacorde n'impose aucune limite de taille et ne déplace jamais les fichiers existants.
+> ⚠️ **Attention.** Où sont stockés les projets autonomes ? **Paramètres › Historique et stockage › Projets autonomes (emplacement des fichiers)** : vous pouvez choisir un autre disque. Rosacordia n'impose aucune limite de taille et ne déplace jamais les fichiers existants.
 
 ### 5.5 Les projets d'une version portable
 
-Dans une version portable, les projets sont créés dans le dossier `Projets`, à côté du programme. Quand vous déplacez le dossier entier, Rosacorde corrige au lancement suivant les chemins qu'il avait enregistrés, y compris entre Windows et Linux.
+Dans une version portable, les projets sont créés dans le dossier `Projets`, à côté du programme. Quand vous déplacez le dossier entier, Rosacordia corrige au lancement suivant les chemins qu'il avait enregistrés, y compris entre Windows et Linux.
 
 - Un projet **lié à un dossier extérieur** (par exemple `Documents`) n'est pas emporté : sur un autre ordinateur, choisissez de nouveau son dossier avec **✎ Modifier**.
 - La copie de l'environnement vers une version portable ne copie **ni les projets ni les discussions**. Copiez vous-même les fichiers dont vous avez besoin.

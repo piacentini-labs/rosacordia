@@ -2,6 +2,7 @@
 // S'ajoute aux Paramètres existants par window.ccRegisterSection (control-center.js) : aucune catégorie d'origine n'est modifiée.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   if (typeof window.ccRegisterSection !== 'function') return;
   const API = () => window.api || {};
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -338,7 +339,7 @@
       const ov = mk('div', 'modal-overlay ap-lightbox'); const bx = mk('div', 'modal-box'); bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-label', 'Aperçu de ' + f.name);
       const im = mk('img'); im.src = url; im.alt = f.name; im.style.cssText = 'max-width:80vw;max-height:70vh;display:block;border-radius:8px';
       const close = () => { ov.remove(); document.removeEventListener('keydown', esc, true); }; const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-      bx.append(im, mk('div', 'cc-note', f.name + (f.width ? ' — ' + f.width + ' × ' + f.height + ' px' : '') + (f.size ? ' — ' + Math.round(f.size / 1024) + ' ko' : '') + (f.addedAt ? ' — ajoutée le ' + new Date(f.addedAt).toLocaleDateString('fr-FR') : '')), ui.btnEl('Fermer (Échap)', close));
+      bx.append(im, mk('div', 'cc-note', f.name + (f.width ? ' — ' + f.width + ' × ' + f.height + ' px' : '') + (f.size ? ' — ' + Math.round(f.size / 1024) + ' ko' : '') + (f.addedAt ? ' — ajoutée le ' + new Date(f.addedAt).toLocaleDateString(trad.regle('fr-FR')) : '')), ui.btnEl('Fermer (Échap)', close));
       ov.appendChild(bx); ov.addEventListener('click', e => { if (e.target === ov) close(); }); document.addEventListener('keydown', esc, true); document.body.appendChild(ov);
     };
     st.favorites.forEach((f, idx) => {

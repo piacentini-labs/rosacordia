@@ -2,7 +2,7 @@
 //   node essai-environnement.js <dossier portable> <faux dossier utilisateur vide> [--sans-discussion] [--photo x.png]
 // Le faux dossier utilisateur simule un autre ordinateur : ~/.omniroute n'existe pas et OMNIROUTE_API_KEY est absente.
 const fs = require('fs'), path = require('path'); const { ouvrir, dormir } = require('./pilote'); const a = process.argv.slice(2), R = path.resolve(a[0]), faux = path.resolve(a[1]); let ko = 0;
-const ok = (c, m) => { if (!c) ko++; console.log((c ? '  ✔ ' : '  ✘ ') + m); }, exe = path.join(R, process.platform === 'win32' ? 'Rosacorde.exe' : 'lancer-rosacorde.sh');
+const ok = (c, m) => { if (!c) ko++; console.log((c ? '  ✔ ' : '  ✘ ') + m); }, exe = path.join(R, process.platform === 'win32' ? 'Rosacordia.exe' : 'lancer-rosacordia.sh');
 (async () => {
   fs.mkdirSync(faux, { recursive: true }); const env = { USERPROFILE: faux, OMNIROUTE_API_KEY: undefined, OMNIROUTE_SERVER_HOST: undefined, PROJETS_BASE_TEST: undefined, STORAGE_ENCRYPTION_KEY: undefined }; if (process.platform !== 'win32') env.HOME = faux;
   const w = await ouvrir(exe, { env }), t0 = Date.now(), i = await w.js('return await api.appInfo()'); ok(i.mode === 'portable' && i.racine === R, 'ouvert en mode portable');

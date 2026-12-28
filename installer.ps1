@@ -1,4 +1,4 @@
-﻿# ===== Installation / vérification de Rosacorde (Windows) =====
+﻿# ===== Installation / vérification de Rosacordia (Windows) =====
 # Double-cliquez « Installer-ou-verifier.bat » (ou : powershell -ExecutionPolicy Bypass -File .\installer.ps1).
 # Ce script :
 #   1. vérifie Node.js (nécessaire pour installer Electron et pour faire tourner OmniRoute) ;
@@ -25,9 +25,9 @@ function Bon($m) { $script:ok++; Write-Host "  [OK]  $m" -ForegroundColor Green;
 function Mauvais($m, $aide) { $script:ko++; Write-Host "  [!!]  $m" -ForegroundColor Red; Trace "[!!] $m"; if ($aide) { Write-Host "        -> $aide" -ForegroundColor Yellow; Trace "     -> $aide" } }
 function Note($m) { $script:info++; Write-Host "  [i]   $m" -ForegroundColor Gray; Trace "[i] $m" }
 
-Write-Host 'Rosacorde — installation et vérification' -ForegroundColor White
+Write-Host 'Rosacordia — installation et vérification' -ForegroundColor White
 Write-Host "Dossier : $racine"
-Trace "Rosacorde — $racine — Windows $([Environment]::OSVersion.Version) — options : VerifierSeulement=$VerifierSeulement Raccourci=$Raccourci InstallerOmniRoute=$InstallerOmniRoute"
+Trace "Rosacordia — $racine — Windows $([Environment]::OSVersion.Version) — options : VerifierSeulement=$VerifierSeulement Raccourci=$Raccourci InstallerOmniRoute=$InstallerOmniRoute"
 
 Etape '1. Node.js'
 $node = Get-Command node -ErrorAction SilentlyContinue
@@ -90,15 +90,15 @@ Note 'Une fois lʼapplication ouverte : Paramètres › Démarrage et dépannage
 if ($Raccourci -and -not $VerifierSeulement) {
   Etape '5. Raccourci sur le Bureau (demandé)'
   try {
-    $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Rosacorde.lnk'
+    $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Rosacordia.lnk'
     $sh = New-Object -ComObject WScript.Shell; $s = $sh.CreateShortcut($lnk)
-    $s.TargetPath = Join-Path $racine 'Demarrer-Rosacorde.bat'; $s.WorkingDirectory = $racine; $s.WindowStyle = 7; $s.Description = 'Rosacorde'; $s.IconLocation = (Join-Path $racine 'src\brand\rosacorde.ico'); $s.Save()
+    $s.TargetPath = Join-Path $racine 'Demarrer-Rosacordia.bat'; $s.WorkingDirectory = $racine; $s.WindowStyle = 7; $s.Description = 'Rosacordia'; $s.IconLocation = (Join-Path $racine 'src\brand\rosacordia.ico'); $s.Save()
     Bon "Raccourci créé : $lnk"
   } catch { Mauvais 'Raccourci non créé' $_.Exception.Message }
 }
 
 Write-Host ''
-if ($ko -eq 0) { $fin = "Tout est prêt ($ok vérification(s) réussie(s)). Lancez lʼapplication : Demarrer-Rosacorde.bat"; Write-Host $fin -ForegroundColor Green }
+if ($ko -eq 0) { $fin = "Tout est prêt ($ok vérification(s) réussie(s)). Lancez lʼapplication : Demarrer-Rosacordia.bat"; Write-Host $fin -ForegroundColor Green }
 else { $fin = "$ko point(s) à corriger (voir les flèches -> ci-dessus), $ok vérification(s) réussie(s)."; Write-Host $fin -ForegroundColor Yellow }
 Trace $fin
 if (-not $VerifierSeulement) { try { [IO.File]::WriteAllLines((Join-Path $racine 'journal-installation.txt'), $journal, (New-Object Text.UTF8Encoding $true)) } catch {} }

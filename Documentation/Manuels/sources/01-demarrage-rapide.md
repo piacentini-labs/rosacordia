@@ -1,44 +1,44 @@
 # Guide de démarrage rapide
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce guide vous mène de l'installation à votre première réponse, en une quinzaine de minutes. Vous n'avez besoin d'aucune connaissance technique.
 
 > ℹ️ **À savoir.** Les captures d'écran de ces manuels sont de vraies copies de l'application, réalisées avec des données d'exemple inventées. Les réponses visibles viennent d'un serveur de démonstration local : aucun modèle d'IA réel n'a été utilisé.
 
-## 1. Ce que fait Rosacorde
+## 1. Ce que fait Rosacordia
 
-Rosacorde est un logiciel gratuit pour Windows et Linux qui réunit plusieurs intelligences artificielles (ou « IA ») dans un seul atelier. Vous écrivez une demande, Rosacorde choisit un modèle d'IA, vous montre la réponse et garde vos discussions **sur votre ordinateur**. Il peut aussi travailler sur les fichiers d'un dossier que vous lui confiez.
+Rosacordia est un logiciel gratuit pour Windows et Linux qui réunit plusieurs intelligences artificielles (ou « IA ») dans un seul atelier. Vous écrivez une demande, Rosacordia choisit un modèle d'IA, vous montre la réponse et garde vos discussions **sur votre ordinateur**. Il peut aussi travailler sur les fichiers d'un dossier que vous lui confiez.
 
-Rosacorde ne fournit pas lui-même de modèle d'IA. Il se branche sur des services d'IA (gratuits ou payants) par l'intermédiaire d'un programme compagnon, **OmniRoute**.
+Rosacordia ne fournit pas lui-même de modèle d'IA. Il se branche sur des services d'IA (gratuits ou payants) par l'intermédiaire d'un programme compagnon, **OmniRoute**.
 
 ## 2. Ce qu'il vous faut
 
 | Élément | Précision |
 |---|---|
 | Ordinateur | Windows 10 ou 11 (64 bits), ou un Linux de bureau 64 bits (x86_64) |
-| Place sur le disque | environ 400 Mo pour Rosacorde ; environ 3 Go de plus si vous placez OmniRoute dans une version portable |
-| Node.js | un programme gratuit dont OmniRoute a besoin ([nodejs.org](https://nodejs.org)) ; Rosacorde lui-même s'en passe |
-| OmniRoute | programme compagnon qui relie Rosacorde aux services d'IA (étape 4) |
+| Place sur le disque | environ 400 Mo pour Rosacordia ; environ 3 Go de plus si vous placez OmniRoute dans une version portable |
+| Node.js | un programme gratuit dont OmniRoute a besoin ([nodejs.org](https://nodejs.org)) ; Rosacordia lui-même s'en passe |
+| OmniRoute | programme compagnon qui relie Rosacordia aux services d'IA (étape 4) |
 | Internet | nécessaire pour les modèles distants ; certains moteurs fonctionnent sans compte |
 
-## 3. Installer Rosacorde
+## 3. Installer Rosacordia
 
-Rosacorde 0.2.0 existe en **version installée** et en **version portable** (un seul dossier, données comprises, que l'on peut déplacer). Téléchargez le fichier qui vous convient sur la [page des versions](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0).
+Rosacordia 0.3.0 existe en **version installée** et en **version portable** (un seul dossier, données comprises, que l'on peut déplacer). Téléchargez le fichier qui vous convient sur la [page des versions](https://github.com/piacentini-labs/rosacordia/releases/tag/v0.3.0).
 
 | Votre ordinateur | Installer | Sans installer (portable) |
 |---|---|---|
-| **Windows** | `Rosacorde-0.2.0-Windows-Installation.exe` : double-cliquez, puis suivez les étapes | `Rosacorde-0.2.0-Windows-portable.zip` : décompressez tout, puis double-cliquez `Lancer-Rosacorde.bat` |
-| **Ubuntu, Debian, Linux Mint** | `Rosacorde-0.2.0-Linux-installation.deb` : double-cliquez, ou utilisez la commande ci-dessous | `Rosacorde-0.2.0-Linux-portable.tar.gz` : décompressez, puis lancez `lancer-rosacorde.sh` |
-| **Autre Linux** | `Rosacorde-0.2.0-Linux-x86_64.AppImage` : rendez-le exécutable, puis lancez-le | même archive portable |
+| **Windows** | `Rosacordia-0.3.0-Windows-Installation.exe` : double-cliquez, puis suivez les étapes | `Rosacordia-0.3.0-Windows-portable.zip` : décompressez tout, puis double-cliquez `Lancer-Rosacordia.bat` |
+| **Ubuntu, Debian, Linux Mint** | `Rosacordia-0.3.0-Linux-installation.deb` : double-cliquez, ou utilisez la commande ci-dessous | `Rosacordia-0.3.0-Linux-portable.tar.gz` : décompressez, puis lancez `lancer-rosacordia.sh` |
+| **Autre Linux** | `Rosacordia-0.3.0-Linux-x86_64.AppImage` : rendez-le exécutable, puis lancez-le | même archive portable |
 
 Sous Ubuntu, Debian ou Linux Mint, dans un terminal ouvert dans le dossier du téléchargement :
 
 ```
-sudo apt install ./Rosacorde-0.2.0-Linux-installation.deb
+sudo apt install ./Rosacordia-0.3.0-Linux-installation.deb
 ```
 
-> ❗ **Erreur fréquente : Windows bloque le programme.** Les fichiers ne sont pas signés numériquement. Si le « Contrôle intelligent des applications » de Windows 11 refuse l'installateur, **ne le désactivez pas** : utilisez `Rosacorde-0.2.0-Windows-Installation-sans-exe.zip` (décompressez, puis `Installer.bat`) ou la version portable.
+> ❗ **Erreur fréquente : Windows bloque le programme.** Les fichiers ne sont pas signés numériquement. Si le « Contrôle intelligent des applications » de Windows 11 refuse l'installateur, **ne le désactivez pas** : utilisez `Rosacordia-0.3.0-Windows-Installation-sans-exe.zip` (décompressez, puis `Installer.bat`) ou la version portable.
 
 > ⚠️ **Attention.** Une version portable contient vos clés **et** de quoi les déchiffrer. Ne partagez jamais son dossier `Donnees-personnelles`.
 
@@ -46,7 +46,7 @@ Chaque cas est détaillé dans le guide *Installation et versions portables*.
 
 ## 4. Installer OmniRoute
 
-Rosacorde s'ouvre sans OmniRoute, mais les modèles distants passent par lui.
+Rosacordia s'ouvre sans OmniRoute, mais les modèles distants passent par lui.
 
 1. Installez [Node.js](https://nodejs.org) (version 24 conseillée).
 2. Dans PowerShell (Windows) ou un terminal (Linux), tapez :
@@ -55,11 +55,11 @@ Rosacorde s'ouvre sans OmniRoute, mais les modèles distants passent par lui.
 npm install -g omniroute
 ```
 
-> 💡 **Astuce : version portable.** Pour un ordinateur sans Node.js ni OmniRoute, double-cliquez `Ajouter-OmniRoute.bat` (Windows) ou lancez `./ajouter-omniroute.sh` (Linux) : tout est placé dans le dossier de Rosacorde (environ 3 Go, Internet nécessaire une fois).
+> 💡 **Astuce : version portable.** Pour un ordinateur sans Node.js ni OmniRoute, double-cliquez `Ajouter-OmniRoute.bat` (Windows) ou lancez `./ajouter-omniroute.sh` (Linux) : tout est placé dans le dossier de Rosacordia (environ 3 Go, Internet nécessaire une fois).
 
 ## 5. Découvrir l'écran principal
 
-![L'écran principal de Rosacorde avec ses six zones](images/ecran-principal.png)
+![L'écran principal de Rosacordia avec ses six zones](images/ecran-principal.png)
 
 L'écran est divisé en **zones**. Dans la disposition « 6 », vous voyez :
 
@@ -74,13 +74,13 @@ L'écran est divisé en **zones**. Dans la disposition « 6 », vous voyez :
 
 L'écran est le même sous Linux :
 
-![Rosacorde sous Ubuntu, au premier lancement](images/ecran-linux.png)
+![Rosacordia sous Ubuntu, au premier lancement](images/ecran-linux.png)
 
 La barre du haut contient les dispositions (« Minimal », « 2 », « 4 », « 6 »), le bouton ⚙ **Paramètres**, l'indicateur d'état (« ● Prêt ») et les boutons 📚 Apprentissage, 🌓 thème clair/sombre et 🎨 Apparence.
 
 ## 6. Brancher une IA
 
-Rosacorde a besoin d'au moins une source d'IA. Le plus simple pour débuter :
+Rosacordia a besoin d'au moins une source d'IA. Le plus simple pour débuter :
 
 1. Au tout premier lancement, les Paramètres s'ouvrent seuls sur la rubrique OmniRoute, avec une liste de rubriques encore incomplète : cliquez **Fermer**, puis ⚙ pour la voir en entier.
 2. Ouvrez ⚙ **Paramètres › Démarrage et dépannage**. Chaque point à traiter est expliqué avec l'action à faire.
@@ -106,7 +106,7 @@ Sous la saisie, la ligne « détails » indique quel modèle a réellement répo
 
 ## 8. Trois réflexes utiles
 
-- **Discussion éphémère** : le bouton **⏳ Éphémère** ouvre une discussion qui n'est jamais enregistrée par Rosacorde et disparaît à la fermeture de l'application.
+- **Discussion éphémère** : le bouton **⏳ Éphémère** ouvre une discussion qui n'est jamais enregistrée par Rosacordia et disparaît à la fermeture de l'application.
 - **Joindre un fichier** : le bouton 📎 joint une image, un PDF, un document, un son ou une vidéo.
 - **Retrouver une discussion** : la zone de recherche, sous la liste des discussions, cherche dans les titres **et** dans les messages.
 
@@ -114,7 +114,7 @@ Sous la saisie, la ligne « détails » indique quel modèle a réellement répo
 
 | Vous voulez… | Lisez |
 |---|---|
-| installer, déplacer ou mettre à jour Rosacorde | le guide *Installation et versions portables* |
+| installer, déplacer ou mettre à jour Rosacordia | le guide *Installation et versions portables* |
 | comprendre chaque bouton et chaque réglage | le *Manuel de l'utilisateur* |
 | choisir entre IA locale et IA distante | le guide *Modèles locaux et distants* |
 | organiser votre travail | le guide *Conversations et projets* |

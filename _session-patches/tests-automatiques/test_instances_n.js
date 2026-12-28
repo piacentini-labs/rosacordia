@@ -25,7 +25,7 @@ function build(extra = {}) {
   // Adaptation (routage « modèle d'abord, instance ensuite ») : en mode AUTOMATIQUE, routedChat appelle routeTryOne par ressource
   // (instance × modèle) dans une course modèle-major (VRAI model-router.js) au lieu de routedChatOn par instance. Même comportement simulé par
   // instance pour les deux appels, même forme de S.calls : les assertions ci-dessous sont inchangées (sauf celles marquées « exigence modifiée »).
-  const sb = {
+  const sb = { trad: require(require('path').resolve(SRC, 'i18n.js')).trad,
     console, Date: FD, localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     api: { keysList: async () => ({ providers: S.providers.map(p => ({ ...p })), keys: S.keys.map(k => ({ ...k })) }), omniInstances: async () => S.states.map(s => JSON.parse(JSON.stringify(s))),
       omniInstanceCheck: async id => { S.checks.push(id); }, omniModels: async () => ({ data: [] }) },

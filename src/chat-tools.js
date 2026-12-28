@@ -167,8 +167,8 @@
     // Version : info-bulle du titre + pied de l'état (aucun impact sur le reste de l'interface).
     if (typeof api !== 'undefined' && api.appInfo) api.appInfo().then(i => {
       version = (i && i.version) || ''; if (!version) return;
-      const t = $$('title'); if (t) t.title = 'Rosacorde ' + version + (i.electron ? ' — Electron ' + i.electron : '') + (i.node ? ' — Node ' + i.node : '');
-      const b = document.querySelector('.brand'); if (b) { b.title = 'Rosacorde ' + version; if (!b.querySelector('.ver')) { const v = mk('span', 'ver', ' v' + version); v.style.cssText = 'font-size:11px;font-weight:400;color:var(--muted)'; b.appendChild(v); } }
+      const t = $$('title'); if (t) t.title = 'Rosacordia ' + version + (i.electron ? ' — Electron ' + i.electron : '') + (i.node ? ' — Node ' + i.node : '');
+      const b = document.querySelector('.brand'); if (b) { b.title = 'Rosacordia ' + version; if (!b.querySelector('.ver')) { const v = mk('span', 'ver', ' v' + version); v.style.cssText = 'font-size:11px;font-weight:400;color:var(--muted)'; b.appendChild(v); } }
     }).catch(() => {});
   }
   window.chatTools = { copy, exportAs, copyConversation, decorateAll, msgIndex, textOfMessage, textOfExchange };

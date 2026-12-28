@@ -26,7 +26,7 @@ function build({ cats, freeTiers = false, def = { text: 'Réponse correcte.' } }
   S.states = S.providers.map(p => ({ id: p.id, enabled: true, held: false, autostart: true, local: true, service: { state: 'ok', at: RealDate.now(), models: 5 } }));
   const els = { base: { get value() { return S.base; }, set value(v) { S.base = v; } }, key: { value: '' }, omniInstance: { options: [], set innerHTML(v) { this.options = []; }, appendChild(o) { this.options.push(o); }, value: '' } };
   const win = { resourceCatalog: rcx, modelRouterLib: RL }; if (freeTiers) win.freeTiers = FT;
-  const sb = {
+  const sb = { trad: require(require('path').resolve(SRC, 'i18n.js')).trad,
     console, Date: FD, localStorage: ls, setTimeout, clearTimeout, S, window: win,
     api: { keysList: async () => ({ providers: S.providers.map(p => ({ ...p })), keys: S.keys.map(k => ({ ...k })) }), omniInstances: async () => S.states.map(s => JSON.parse(JSON.stringify(s))),
       omniInstanceCheck: async id => { S.checks.push(id); }, omniModels: async () => ({ data: [] }),

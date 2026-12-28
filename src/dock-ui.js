@@ -4,6 +4,7 @@
 // l'attribut data-mod : l'apparence propre à chaque module et les calques s'appliquent (data-slot = place dans la grille à six zones).
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const D = window.dockLib, Z = window.zoneLayout, CC = window.configClient;
   const bar = document.getElementById('appbar');
   if (!D || !Z || !bar) return;
@@ -20,28 +21,28 @@
   const ensureLayout = () => { if (!S.layout) S.layout = D.sanitizeLayout(D.fromClassic(Z.classic())); if (!S.space) S.space = spaceId(); };
 
   // ---------------------------------------------------------------- enregistrement durable
-  const write = () => { clearTimeout(saveT); saveT = null; if (!CC) return Promise.resolve(); return CC.set(D.NAMESPACE, S).catch(e => say('Disposition non enregistrée : ' + (e && e.message || e))); };
+  const write = () => { clearTimeout(saveT); saveT = null; if (!CC) return Promise.resolve(); return CC.set(D.NAMESPACE, S).catch(e => say(trad('Disposition non enregistrée : {0}', e && e.message || e))); };
   const save = () => { touched = true; clearTimeout(saveT); saveT = setTimeout(write, 250); };
   window.addEventListener('beforeunload', () => { if (saveT) write(); });
 
   // ---------------------------------------------------------------- commandes de la barre
   const tools = mk('span', 'dk-tools');
   const presetBox = mk('span', 'dk-presets');
-  for (const [id, p] of Object.entries(D.PRESETS)) { const b = btn(p.label, p.tip, () => usePreset(id), 'ab-btn'); b.dataset.preset = id; presetBox.appendChild(b); }
-  const sel = mk('select', 'dk-configs'); sel.title = 'Mes configurations enregistrées'; sel.setAttribute('aria-label', sel.title);
+  for (const [id, p] of Object.entries(D.PRESETS)) { const b = btn(p.label, trad(p.tip), () => usePreset(id), 'ab-btn'); b.dataset.preset = id; presetBox.appendChild(b); }
+  const sel = mk('select', 'dk-configs'); sel.title = trad('Mes configurations enregistrées'); sel.setAttribute('aria-label', sel.title);
   sel.onchange = () => { if (sel.value) useConfig(sel.value); };
-  const bSave = btn('💾', 'Enregistrer la disposition actuelle sous un nom', saveAs);
-  const bDel = btn('🗑', 'Supprimer la configuration choisie', removeConfig);
-  const bNav = btn('☰', 'Afficher ou replier la navigation (discussions, projet)', () => { S.navHidden = !S.navHidden; save(); render(); });
-  const bPanels = btn('▦ Panneaux', 'Afficher ou masquer les modules', togglePanels);
-  const bFull = btn('⛶', 'Plein écran : conversation seule (Échap pour sortir)', () => fullscreen('conversation'));
-  const bSet = btn('⚙', 'Paramètres', () => { if (window.ccOpenSettings) window.ccOpenSettings('general'); });
+  const bSave = btn('💾', trad('Enregistrer la disposition actuelle sous un nom'), saveAs);
+  const bDel = btn('🗑', trad('Supprimer la configuration choisie'), removeConfig);
+  const bNav = btn('☰', trad('Afficher ou replier la navigation (discussions, projet)'), () => { S.navHidden = !S.navHidden; save(); render(); });
+  const bPanels = btn(trad('▦ Panneaux'), trad('Afficher ou masquer les modules'), togglePanels);
+  const bFull = btn('⛶', trad('Plein écran : conversation seule (Échap pour sortir)'), () => fullscreen('conversation'));
+  const bSet = btn('⚙', trad('Paramètres'), () => { if (window.ccOpenSettings) window.ccOpenSettings('general'); });
   // Fenêtre étroite : ce bouton ne garde que son symbole (l'infobulle reste).
-  bPanels.replaceChildren(document.createTextNode('▦'), mk('span', 'dk-lbl', ' Panneaux'));
+  bPanels.replaceChildren(document.createTextNode('▦'), mk('span', 'dk-lbl', trad(' Panneaux')));
   tools.append(bNav, presetBox, sel, bSave, bDel, bPanels, bFull, bSet);
   const panels = mk('div', 'dk-panels'); panels.hidden = true;
   bar.prepend(tools); document.body.appendChild(panels);
-  const exitFull = btn('✕ Quitter le plein écran', 'Quitter le plein écran (Échap)', () => fullscreen(null), 'dk-exit'); exitFull.hidden = true; document.body.appendChild(exitFull);
+  const exitFull = btn(trad('✕ Quitter le plein écran'), trad('Quitter le plein écran (Échap)'), () => fullscreen(null), 'dk-exit'); exitFull.hidden = true; document.body.appendChild(exitFull);
 
   // ---------------------------------------------------------------- choix d'une disposition
   function usePreset(id) {
@@ -60,18 +61,18 @@
   function store(n) {
     n = String(n || '').trim().slice(0, D.LIMITS.name); if (!n) return false;
     const entry = { name: n, layout: D.clone(S.layout), navHidden: S.navHidden }, i = S.configs.findIndex(x => x.name === n);
-    if (i >= 0) S.configs[i] = entry; else if (S.configs.length < D.LIMITS.configs) S.configs.push(entry); else { say('Nombre maximal de configurations atteint.'); return false; }
-    S.current = 'config:' + n; touched = true; write().then(() => say('Configuration « ' + n + ' » enregistrée.')); render(); return true;
+    if (i >= 0) S.configs[i] = entry; else if (S.configs.length < D.LIMITS.configs) S.configs.push(entry); else { say(trad('Nombre maximal de configurations atteint.')); return false; }
+    S.current = 'config:' + n; touched = true; write().then(() => say(trad('Configuration « {0} » enregistrée.', n))); render(); return true;
   }
   async function saveAs() {
-    const cur = S.current.startsWith('config:') ? S.current.slice(7) : 'Ma disposition ' + (S.configs.length + 1);
-    const n = window.wbPromptText ? await window.wbPromptText('Nom de la configuration (un nom existant la remplace)', cur) : null;
+    const cur = S.current.startsWith('config:') ? S.current.slice(7) : trad('Ma disposition {0}', S.configs.length + 1);
+    const n = window.wbPromptText ? await window.wbPromptText(trad('Nom de la configuration (un nom existant la remplace)'), cur) : null;
     if (n) store(n);
   }
   async function removeConfig(force) {
-    if (!S.current.startsWith('config:')) { say('Choisissez d’abord une de vos configurations dans la liste.'); return false; }
+    if (!S.current.startsWith('config:')) { say(trad('Choisissez d’abord une de vos configurations dans la liste.')); return false; }
     const n = S.current.slice(7);
-    if (force !== true && window.askConfirm && !(await window.askConfirm('Supprimer la configuration « ' + n + ' » ?\nAucun module ni aucune donnée ne sont touchés.', 'Supprimer'))) return false;
+    if (force !== true && window.askConfirm && !(await window.askConfirm(trad('Supprimer la configuration « {0} » ?\nAucun module ni aucune donnée ne sont touchés.', n), trad('Supprimer')))) return false;
     S.configs = S.configs.filter(x => x.name !== n); S.current = 'preset:perso'; save(); render(); return true;
   }
 
@@ -89,8 +90,8 @@
       c.onchange = () => { if (c.checked) showModule(id); else hideModule(id); };
       l.append(c, document.createTextNode(' ' + m.icon + ' ' + m.title)); panels.appendChild(l);
     }
-    panels.appendChild(mk('div', 'dk-hint', 'La saisie reste sous la conversation. Pour la détacher, ajoutez-la dans une zone avec « ＋ ».'));
-    const det = btn('Détacher la saisie en panneau', 'Placer la saisie dans sa propre zone', () => { const z = D.zoneOf(S.layout, 'conversation'); if (D.zoneOf(S.layout, 'input') || !z) return; D.show(S.layout, 'input', z); D.move(S.layout, { tab: 'input' }, z, 'bottom'); save(); render(); }, 'ab-item');
+    panels.appendChild(mk('div', 'dk-hint', trad('La saisie reste sous la conversation. Pour la détacher, ajoutez-la dans une zone avec « ＋ ».')));
+    const det = btn(trad('Détacher la saisie en panneau'), trad('Placer la saisie dans sa propre zone'), () => { const z = D.zoneOf(S.layout, 'conversation'); if (D.zoneOf(S.layout, 'input') || !z) return; D.show(S.layout, 'input', z); D.move(S.layout, { tab: 'input' }, z, 'bottom'); save(); render(); }, 'ab-item');
     det.disabled = !!D.zoneOf(S.layout, 'input') || !D.zoneOf(S.layout, 'conversation'); panels.appendChild(det);
   }
   document.addEventListener('mousedown', e => { if (!panels.hidden && !panels.contains(e.target) && !bPanels.contains(e.target)) panels.hidden = true; });
@@ -123,7 +124,7 @@
   function pane(z) {
     const p = mk('section', 'zslot dpane' + (z.nav ? ' dk-nav' : '') + (z.collapsed && full !== z.active ? ' dk-collapsed zcollapsed' : '') + (full === z.active ? ' dk-full' : ''));
     p.dataset.mod = z.active; setSlot(p, [z.active, ...z.tabs], z.slot);
-    const head = mk('div', 'zhead'); head.draggable = true; head.title = 'Glisser : au centre pour échanger, sur un bord pour créer une zone';
+    const head = mk('div', 'zhead'); head.draggable = true; head.title = trad('Glisser : au centre pour échanger, sur un bord pour créer une zone');
     const tabs = mk('div', 'dk-tabs'); tabs.setAttribute('role', 'tablist');
     for (const id of z.tabs) {
       const t = btn(MODS()[id].icon + ' ' + MODS()[id].title, MODS()[id].title, () => { z.active = id; save(); render(); }, 'dk-tab' + (id === z.active ? ' on' : ''));
@@ -131,7 +132,7 @@
       t.addEventListener('dragstart', e => { e.stopPropagation(); drag = { tab: id }; try { e.dataTransfer.setData('text/x-dock', id); } catch {} });
       tabs.appendChild(t);
     }
-    const add = mk('select', 'dk-add'); add.title = 'Ajouter un module dans cette zone'; add.setAttribute('aria-label', add.title);
+    const add = mk('select', 'dk-add'); add.title = trad('Ajouter un module dans cette zone'); add.setAttribute('aria-label', add.title);
     add.appendChild(new Option('＋', ''));
     // Modules non affichés, classés par groupe (Travail, IA et ressources, Médias, Apprendre, Système).
     for (const [g, label] of Z.GROUPS) {
@@ -140,10 +141,10 @@
       if (og.children.length) add.appendChild(og);
     }
     add.onchange = () => { if (add.value) showModule(add.value, z); };
-    const style = btn('🎨', 'Apparence de ce module', () => { if (window.openModuleStyle) window.openModuleStyle(z.active); }, 'dk-ico zb-style');
-    const max = btn(full === z.active ? '🗗' : '⛶', 'Plein écran de ce module', () => fullscreen(full === z.active ? null : z.active), 'dk-ico dk-max');
-    const x = btn('✕', 'Masquer ce module (il reste disponible)', () => hideModule(z.active), 'dk-ico dk-close');
-    const min = btn(z.collapsed ? '▣' : '▁', z.collapsed ? 'Restaurer la zone' : 'Réduire la zone au minimum', () => { z.collapsed = !z.collapsed; save(); render(); }, 'dk-ico dk-min');
+    const style = btn('🎨', trad('Apparence de ce module'), () => { if (window.openModuleStyle) window.openModuleStyle(z.active); }, 'dk-ico zb-style');
+    const max = btn(full === z.active ? '🗗' : '⛶', trad('Plein écran de ce module'), () => fullscreen(full === z.active ? null : z.active), 'dk-ico dk-max');
+    const x = btn('✕', trad('Masquer ce module (il reste disponible)'), () => hideModule(z.active), 'dk-ico dk-close');
+    const min = btn(z.collapsed ? '▣' : '▁', z.collapsed ? trad('Restaurer la zone') : trad('Réduire la zone au minimum'), () => { z.collapsed = !z.collapsed; save(); render(); }, 'dk-ico dk-min');
     head.append(tabs, add, style, min, max, x);
     head.addEventListener('dblclick', e => { if (e.target === head) min.click(); });
     head.addEventListener('dragstart', e => { if (e.target !== head) return; drag = { zone: z }; try { e.dataTransfer.setData('text/x-dock', 'zone'); } catch {} });
@@ -167,7 +168,7 @@
 
   function splitter(horizontal, before, after, pair, apply) {
     const s = mk('div', horizontal ? 'dk-split dk-h' : 'dk-split dk-v'); s.tabIndex = 0; s.setAttribute('role', 'separator');
-    s.setAttribute('aria-orientation', horizontal ? 'horizontal' : 'vertical'); s.setAttribute('aria-label', 'Redimensionner');
+    s.setAttribute('aria-orientation', horizontal ? 'horizontal' : 'vertical'); s.setAttribute('aria-label', trad('Redimensionner'));
     const size = e => (horizontal ? e.getBoundingClientRect().height : e.getBoundingClientRect().width);
     const resize = (A, B, delta) => { const min = Math.min(90, (A + B) / 3), a = Math.max(min, Math.min(A + B - min, A + delta)), [x, y] = pair(); apply((x + y) * a / (A + B), (x + y) * (1 - a / (A + B))); };
     s.addEventListener('mousedown', e => {
@@ -213,7 +214,7 @@
       }
       root.appendChild(c); prevCol = c; prevIdx = i;
     });
-    if (!root.children.length) root.appendChild(mk('div', 'zempty', 'Tous les modules sont masqués : ouvrez « ▦ Panneaux ».'));
+    if (!root.children.length) root.appendChild(mk('div', 'zempty', trad('Tous les modules sont masqués : ouvrez « ▦ Panneaux ».')));
     exitFull.hidden = !full; document.body.classList.toggle('dk-fullmode', !!full);
     paintBar(); if (!panels.hidden) paintPanels();
     if (scroll) scroll.scrollTop = top;
@@ -224,7 +225,7 @@
     // La couleur suit la disposition AFFICHÉE (et non le dernier bouton cliqué).
     const shown = D.matchPreset(S.layout, S.current, Z.classic());
     presetBox.querySelectorAll('button').forEach(b => { const onIt = b.dataset.preset === shown; b.classList.toggle('dk-on', onIt); b.setAttribute('aria-pressed', String(onIt)); });
-    sel.replaceChildren(new Option('Mes configurations', ''));
+    sel.replaceChildren(new Option(trad('Mes configurations'), ''));
     for (const c of S.configs) sel.appendChild(new Option(c.name, c.name));
     sel.value = S.current.startsWith('config:') ? S.current.slice(7) : '';
     bDel.disabled = !sel.value; bNav.disabled = !D.zones(S.layout).some(z => z.nav);

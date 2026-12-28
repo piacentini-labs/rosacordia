@@ -6,6 +6,7 @@
 // Tout est persistant via le magasin de configuration (configClient) avec un miroir local qui évite tout « flash » au démarrage.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const WL = window.workspacesLib, AL = window.appearanceLib, Z = window.zoneLayout, CC = window.configClient;
   if (!WL || !AL || !Z) return;
   const API = () => window.api || {};
@@ -30,7 +31,7 @@
     lib: AL, manager: AP,
     state: () => AP.state(),
     // Modification de l'état GLOBAL d'apparence (thème par défaut, thèmes personnalisés, couleurs, favorites, composition par défaut).
-    update(fn) { const s = fn(AP.state()); AP.setState(s); clearTimeout(apSaveT); apSaveT = setTimeout(() => { if (CC) CC.set(AL.NAMESPACE, AP.state()).catch(e => say('Apparence non enregistrée : ' + errText(e))); }, 250); return AP.state(); },
+    update(fn) { const s = fn(AP.state()); AP.setState(s); clearTimeout(apSaveT); apSaveT = setTimeout(() => { if (CC) CC.set(AL.NAMESPACE, AP.state()).catch(e => say(trad('Apparence non enregistrée : {0}', errText(e)))); }, 250); return AP.state(); },
     // Apparence PROPRE à l'espace actif ({ themeId, composition } ; null = suit l'apparence générale).
     workspaceAppearance: () => WS.appearanceOf(WS.activeId()),
     setWorkspaceAppearance(a) { const r = WS.setAppearance(WS.activeId(), a); AP.setWorkspaceAppearance(r); return r; }
@@ -43,8 +44,8 @@
   document.querySelectorAll('.zslot > .zhead > .zbtns').forEach(btns => {
     if (btns.querySelector('.zb-style')) return;
     const b = mk('button', 'zb-style', '🎨'); b.type = 'button'; b.draggable = false;
-    b.title = 'Apparence de ce module : fond, couleurs, taille du texte'; b.setAttribute('aria-label', b.title);
-    b.addEventListener('click', () => { const z = b.closest('.zslot'); const m = z && z.dataset.mod; if (!m) { say('Zone libre : choisissez d’abord un module.'); return; } if (window.openModuleStyle) window.openModuleStyle(m); });
+    b.title = trad('Apparence de ce module : fond, couleurs, taille du texte'); b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', () => { const z = b.closest('.zslot'); const m = z && z.dataset.mod; if (!m) { say(trad('Zone libre : choisissez d’abord un module.')); return; } if (window.openModuleStyle) window.openModuleStyle(m); });
     btns.insertBefore(b, btns.firstChild);
   });
 
@@ -61,8 +62,8 @@
     Z.setLayout(WS.layoutOf(id));
     AP.setWorkspaceAppearance(w.appearance);
     let modeMsg = '';
-    if (w.modeId && window.aiModes) { try { const m = window.aiModes.get(w.modeId); if (m && m.enabled && window.aiModes.activeId() !== m.id) { window.aiModes.setActive(m.id); modeMsg = ' · Mode IA : ' + m.icon + ' ' + m.name; } } catch {} }
-    if (!quiet) say('Espace de travail : ' + w.icon + ' ' + w.name + modeMsg + '.');
+    if (w.modeId && window.aiModes) { try { const m = window.aiModes.get(w.modeId); if (m && m.enabled && window.aiModes.activeId() !== m.id) { window.aiModes.setActive(m.id); modeMsg = trad(' · Mode IA : {0} {1}', m.icon, m.name); } } catch {} }
+    if (!quiet) say(trad('Espace de travail : {0} {1}{2}.', w.icon, w.name, modeMsg));
     try { window.dispatchEvent(new CustomEvent('workspace-changed', { detail: { id } })); } catch {}
     paintBar(); return true;
   }
@@ -113,16 +114,16 @@
   // Barre épurée : l'espace de travail et le Mode IA se changent uniquement dans les Paramètres.
   if (bar) {
     bar.append(mk('span', 'ab-flex'), actEl,
-      iconBtn('📚', 'Apprentissage : guides et tutoriels', () => open('learning')),
-      iconBtn('🌓', 'Basculer entre thème clair et thème sombre', toggleTheme),
-      iconBtn('🎨', 'Apparence : thèmes, couleurs, arrière-plans', () => open('appearance')));
+      iconBtn('📚', trad('Apprentissage : guides et tutoriels'), () => open('learning')),
+      iconBtn('🌓', trad('Basculer entre thème clair et thème sombre'), toggleTheme),
+      iconBtn('🎨', trad('Apparence : thèmes, couleurs, arrière-plans'), () => open('appearance')));
   }
   function toggleTheme() {
     const cur = AP.theme(); const next = cur && cur.mode === 'dark' ? 'light' : 'dark';
     const wa = WS.appearanceOf(WS.activeId());
     if (wa && wa.themeId) appearance.setWorkspaceAppearance({ ...wa, themeId: next });
     else appearance.update(s => ({ ...s, themeId: next }));
-    say('Thème ' + (next === 'dark' ? 'sombre' : 'clair') + '.');
+    say(next === 'dark' ? trad('Thème sombre.') : trad('Thème clair.'));
   }
   // Petite boîte de saisie intégrée (mêmes styles que les confirmations de l'application ; jamais window.prompt, qui bloque Electron).
   function promptText(label, value = '') {
@@ -130,7 +131,7 @@
       if (document.querySelector('.modal-overlay')) return resolve(null);
       const ov = mk('div', 'modal-overlay'), box = mk('div', 'modal-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
       const p = mk('p', null, label), inp = mk('input', 'modal-input'); inp.value = value; inp.maxLength = 40;
-      const acts = mk('div', 'modal-actions'), ko = mk('button', null, 'Annuler'), okb = mk('button', 'primary', 'Créer');
+      const acts = mk('div', 'modal-actions'), ko = mk('button', null, trad('Annuler')), okb = mk('button', 'primary', trad('Créer'));
       const done = v => { ov.remove(); document.removeEventListener('keydown', key, true); resolve(v); };
       const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } else if (e.key === 'Enter' && document.activeElement === inp) { e.preventDefault(); done(inp.value.trim() || null); } };
       ko.onclick = () => done(null); okb.onclick = () => done(inp.value.trim() || null);
@@ -144,12 +145,12 @@
   if (window.iaActivity) window.iaActivity.onChange(it => { if (it && (it.level === 'error' || it.level === 'warn') && it.kind === 'route') { lastProblem = { at: Date.now(), text: it.text }; paintActivity(); } });
   function paintActivity() {
     let pending = 0, agent = false; try { pending = typeof pendingRequests !== 'undefined' ? pendingRequests : 0; } catch {} try { agent = typeof agentRun !== 'undefined' && !!agentRun; } catch {} // eslint-disable-line no-undef
-    let txt = '', lv = 'idle', tip = 'Aucune opération en cours.';
-    if (agent) { txt = '🤖 Agent au travail…'; lv = 'busy'; tip = 'Une tâche de l’agent est en cours (Arrêter : bouton de la Saisie).'; }
-    else if (pending > 0) { txt = '⏳ Réponse en cours…'; lv = 'busy'; tip = pending + ' requête(s) en cours.'; }
-    else if (lastProblem && Date.now() - lastProblem.at < 20000) { txt = '⚠ ' + lastProblem.text; lv = 'warn'; tip = 'Dernier problème — cliquez pour voir l’activité.'; }
-    else { txt = '● Prêt'; lv = 'ok'; }
-    if (actEl.textContent !== txt) actEl.textContent = txt; actEl.dataset.level = lv; actEl.title = tip + ' Cliquez pour l’activité récente.';
+    let txt = '', lv = 'idle', tip = trad('Aucune opération en cours.');
+    if (agent) { txt = trad('🤖 Agent au travail…'); lv = 'busy'; tip = trad('Une tâche de l’agent est en cours (Arrêter : bouton de la Saisie).'); }
+    else if (pending > 0) { txt = trad('⏳ Réponse en cours…'); lv = 'busy'; tip = trad('{0} requête(s) en cours.', pending); }
+    else if (lastProblem && Date.now() - lastProblem.at < 20000) { txt = '⚠ ' + lastProblem.text; lv = 'warn'; tip = trad('Dernier problème — cliquez pour voir l’activité.'); }
+    else { txt = trad('● Prêt'); lv = 'ok'; }
+    if (actEl.textContent !== txt) actEl.textContent = txt; actEl.dataset.level = lv; actEl.title = trad('{0} Cliquez pour l’activité récente.', tip);
     document.body.classList.toggle('ia-busy', lv === 'busy');
   }
   setInterval(paintActivity, 600);
@@ -160,8 +161,8 @@
   actEl.onclick = () => {
     if (menu && menuOwner === actEl) return closeMenu();
     const items = (window.iaActivity ? window.iaActivity.list() : []).slice(0, 10);
-    openMenu(actEl, items.length ? items.map(i => ({ icon: { ok: '✅', info: 'ℹ️', warn: '⚠️', error: '⛔' }[i.level], label: new Date(i.at).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) + ' — ' + i.text.slice(0, 90), hint: i.detail || i.text, run: () => {} })) : [{ icon: 'ℹ️', label: 'Aucune activité depuis l’ouverture.', run: () => {} }],
-      [{ label: 'Placer le module « Activité » dans une zone…', run: () => { if (window.dockHost) return window.dockHost.show('activity'); const i = Z.get().slots.indexOf(null); if (i >= 0) Z.setModule(i, 'activity'); else open('workspaces'); } }]);
+    openMenu(actEl, items.length ? items.map(i => ({ icon: { ok: '✅', info: 'ℹ️', warn: '⚠️', error: '⛔' }[i.level], label: new Date(i.at).toLocaleTimeString(trad.regle('fr-BE'), { hour: '2-digit', minute: '2-digit' }) + ' — ' + i.text.slice(0, 90), hint: i.detail || i.text, run: () => {} })) : [{ icon: 'ℹ️', label: trad('Aucune activité depuis l’ouverture.'), run: () => {} }],
+      [{ label: trad('Placer le module « Activité » dans une zone…'), run: () => { if (window.dockHost) return window.dockHost.show('activity'); const i = Z.get().slots.indexOf(null); if (i >= 0) Z.setModule(i, 'activity'); else open('workspaces'); } }]);
   };
 
   // Panneau technique sous la zone d'envoi (repliable, déjà existant) : en plus du routage, l'agent, le dernier test et les avertissements.
@@ -178,10 +179,10 @@
     const M = window.aiModes && window.aiModes.getActive && window.aiModes.getActive();
     const line = (k, v, cls) => { const r = mk('div', 'route-line' + (cls ? ' ' + cls : '')); r.append(mk('b', null, k + ' : '), mk('span', null, v)); return r; };
     techExtra.replaceChildren(
-      line('Mode IA', M ? M.icon + ' ' + M.name : 'automatique (profil déduit de chaque requête)'),
-      line('Agent', agent ? 'tâche en cours' : 'au repos'),
-      line('Dernier test', !d ? 'aucun dans cette session' : (d.ok ? 'réussi' : 'échec') + ' (HTTP ' + (d.status || '—') + (d.ms != null ? ', ' + d.ms + ' ms' : '') + ')'),
-      ...(warns.length ? warns.map(w => line('⚠ ' + w.label, w.text + (w.hint ? ' — ' + w.hint : ''), 'tech-warn')) : [line('Avertissements', 'aucun')]));
+      line(trad('Mode IA'), M ? M.icon + ' ' + M.name : trad('automatique (profil déduit de chaque requête)')),
+      line(trad('Agent'), agent ? trad('tâche en cours') : trad('au repos')),
+      line(trad('Dernier test'), !d ? trad('aucun dans cette session') : (d.ok ? trad('réussi') : trad('échec')) + ' (HTTP ' + (d.status || '—') + (d.ms != null ? ', ' + d.ms + ' ms' : '') + ')'),
+      ...(warns.length ? warns.map(w => line('⚠ ' + w.label, w.text + (w.hint ? ' — ' + w.hint : ''), 'tech-warn')) : [line(trad('Avertissements'), 'aucun')]));
   }
   setInterval(paintTech, 3000); setTimeout(paintTech, 1500);
 

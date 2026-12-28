@@ -1,9 +1,9 @@
-# Politique de confidentialité de Rosacorde
+# Politique de confidentialité de Rosacordia
 
-Dernière mise à jour : 22/12/2026 · Version du logiciel : 0.2.0 · Éditeur : Jessy Piacentini (Piacentini Labs) · Contact : jessypiacentini1984@gmail.com
+Dernière mise à jour : 28/12/2026 · Version du logiciel : 0.3.0 · Éditeur : Jessy Piacentini (Piacentini Labs) · Contact : jessypiacentini1984@gmail.com
 
 ## En bref
-- Rosacorde **ne contient aucune télémétrie** : pas de compteur d'usage, pas de rapport d'erreur automatique, pas de mise à jour automatique, pas de compte obligatoire.
+- Rosacordia **ne contient aucune télémétrie** : pas de compteur d'usage, pas de rapport d'erreur automatique, pas de mise à jour automatique, pas de compte obligatoire.
 - **Rien n'est envoyé à l'éditeur** du logiciel.
 - Vos discussions, projets, réglages et fichiers restent **sur votre ordinateur**.
 - Du contenu ne quitte votre ordinateur que dans les cas listés ci-dessous, et toujours à destination de services que vous configurez ou activez.

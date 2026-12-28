@@ -1,9 +1,9 @@
-# Licence de Rosacorde et licences des composants
+# Licence de Rosacordia et licences des composants
 
-**Rosacorde est distribué sous GPL-3.0 (version 3 uniquement)**, choisie le 20/12/2026. Voir [LICENSE](LICENSE) et [NOTICE](NOTICE).
+**Rosacordia est distribué sous GPL-3.0 (version 3 uniquement)**, choisie le 20/12/2026. Voir [LICENSE](LICENSE) et [NOTICE](NOTICE).
 
 ## Composants (relevé du 20/12/2026)
-| Composant | Rôle | Licence | Distribué avec Rosacorde |
+| Composant | Rôle | Licence | Distribué avec Rosacordia |
 |---|---|---|---|
 | Electron | seule dépendance directe | MIT (inclut Chromium et Node.js, sous leurs propres licences) | installé par `npm` |
 | OmniRoute | passerelle vers les modèles, programme séparé | MIT | non ; son catalogue est repris dans `src/free-tiers.js` (mention dans NOTICE) |

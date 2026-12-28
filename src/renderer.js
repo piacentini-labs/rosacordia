@@ -1,3 +1,4 @@
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 let category = null;
 let active = null;
 let currentChat = null;
@@ -68,22 +69,22 @@ let keySwitchHook = null; // défini par l'agent pendant une tâche : journalise
 const hasKey = c => !!(c && c.key) || poolKeyCount > 0;
 // État de la clé OmniRoute reconstruit à chaque démarrage/rechargement depuis le stockage chiffré (source de vérité).
 // Seule la liste MASQUÉE est lue (keysList) : la clé n'est jamais déchiffrée ni renvoyée à l'interface.
-let keyState = { state: (typeof api !== 'undefined' && api && api.keysList) ? 'loading' : 'none', label: 'Vérification de la clé…', accounts: 0 };
+let keyState = { state: (typeof api !== 'undefined' && api && api.keysList) ? 'loading' : 'none', label: trad('Vérification de la clé…'), accounts: 0 };
 function computeKeyState(list, base) {
   const L = list || {}; const provs = L.providers || [], keys = L.keys || [];
   const nu = u => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
   const pv = provs.find(p => nu(p.baseUrl) === nu(base)) || provs.find(p => p.id === 'omniroute');
   const ks = pv ? keys.filter(k => k.providerId === pv.id) : [];
-  if (!ks.length) return { state: 'none', label: 'Non configurée', accounts: 0 };
+  if (!ks.length) return { state: 'none', label: trad('Non configurée'), accounts: 0 };
   const on = ks.filter(k => k.enabled), usable = on.filter(k => k.status !== 'invalid');
-  if (usable.length) return { state: 'encrypted', label: '🔐 Clé chiffrée' + (usable.length > 1 ? ' — ' + usable.length + ' comptes' : ' — ' + usable[0].account), accounts: usable.length };
-  if (on.length) return { state: 'invalid', label: '⚠️ Erreur — clé à vérifier (⚙ Paramètres › Comptes et clés)', accounts: 0 };
-  return { state: 'disabled', label: 'Clé chiffrée désactivée — ⚙ Paramètres › Comptes et clés', accounts: 0 };
+  if (usable.length) return { state: 'encrypted', label: trad('🔐 Clé chiffrée{0}', usable.length > 1 ? ' — ' + usable.length + ' comptes' : ' — ' + usable[0].account), accounts: usable.length };
+  if (on.length) return { state: 'invalid', label: trad('⚠️ Erreur — clé à vérifier (⚙ Paramètres › Comptes et clés)'), accounts: 0 };
+  return { state: 'disabled', label: trad('Clé chiffrée désactivée — ⚙ Paramètres › Comptes et clés'), accounts: 0 };
 }
 function applyKeyStateUI() {
   const s = keyState.state, inp = $('key'), lab = $('keyState');
-  if (inp) inp.placeholder = s === 'encrypted' ? '🔐 Clé chiffrée enregistrée — saisir uniquement pour en ajouter/remplacer une'
-    : s === 'invalid' ? 'Clé enregistrée refusée — saisir une nouvelle clé' : s === 'loading' ? '…' : 'sk-…';
+  if (inp) inp.placeholder = s === 'encrypted' ? trad('🔐 Clé chiffrée enregistrée — saisir uniquement pour en ajouter/remplacer une')
+    : s === 'invalid' ? trad('Clé enregistrée refusée — saisir une nouvelle clé') : s === 'loading' ? '…' : trad('sk-…');
   if (lab) { lab.textContent = keyState.label; lab.dataset.state = s; }
 }
 async function refreshPoolKeys() {
@@ -91,8 +92,8 @@ async function refreshPoolKeys() {
   try { poolKeyCount = Number(await api.keysCount()) || 0; } catch {}
   if (api.keysList) {
     try { keyState = computeKeyState(await api.keysList(), $('base').value); }
-    catch { keyState = { state: poolKeyCount > 0 ? 'encrypted' : 'none', label: poolKeyCount > 0 ? '🔐 Clé chiffrée' : 'Non configurée', accounts: poolKeyCount }; }
-  } else keyState = { state: poolKeyCount > 0 ? 'encrypted' : 'none', label: poolKeyCount > 0 ? '🔐 Clé chiffrée' : 'Non configurée', accounts: poolKeyCount };
+    catch { keyState = { state: poolKeyCount > 0 ? 'encrypted' : 'none', label: poolKeyCount > 0 ? trad('🔐 Clé chiffrée') : trad('Non configurée'), accounts: poolKeyCount }; }
+  } else keyState = { state: poolKeyCount > 0 ? 'encrypted' : 'none', label: poolKeyCount > 0 ? trad('🔐 Clé chiffrée') : trad('Non configurée'), accounts: poolKeyCount };
   applyKeyStateUI();
   try { status(); } catch {}
   return poolKeyCount;
@@ -104,36 +105,36 @@ async function migrateLegacyKey(c = config()) {
   try {
     const r = await api.keysMigrate(c.base, c.key);
     if (r && r.ok) {
-      $('key').value = ''; $('key').placeholder = '🔐 clé chiffrée — ⚙ Paramètres › Comptes et clés';
+      $('key').value = ''; $('key').placeholder = trad('🔐 clé chiffrée — ⚙ Paramètres › Comptes et clés');
       safeSet('omni', JSON.stringify(config()));
       await refreshPoolKeys();
       return true;
     }
-    if (r && r.reason && !/aucune clé/.test(r.reason)) $('setstatus').textContent = 'Clé conservée localement : ' + r.reason;
+    if (r && r.reason && !/aucune clé/.test(r.reason)) $('setstatus').textContent = trad('Clé conservée localement : {0}', r.reason);
   } catch {}
   return false;
 }
 function keySwitchText(ks) {
   const r = String(ks.reason || 'erreur');
-  return r.charAt(0).toUpperCase() + r.slice(1) + ' — passage de « ' + ks.from + ' » à « ' + ks.to + ' »' + (ks.provider ? ' (' + ks.provider + ')' : '');
+  return trad('{0} — passage de « {1} » à « {2} »{3}', r.charAt(0).toUpperCase() + r.slice(1), ks.from, ks.to, ks.provider ? ' (' + ks.provider + ')' : '');
 }
 
 function status(extra = '') {
   $('status').textContent = ($('key').value.trim() || poolKeyCount > 0)
-    ? `OmniRoute : ${$('model').value.trim() || 'auto'}${extra ? ' — ' + extra : ''}`
-    : keyState.state === 'loading' ? 'OmniRoute : lecture de la clé chiffrée…'
-    : keyState.state === 'invalid' ? 'OmniRoute : clé à vérifier'
-    : 'OmniRoute : clé manquante';
+    ? trad('OmniRoute : {0}{1}', $('model').value.trim() || 'auto', extra ? ' — ' + extra : '')
+    : keyState.state === 'loading' ? trad('OmniRoute : lecture de la clé chiffrée…')
+    : keyState.state === 'invalid' ? trad('OmniRoute : clé à vérifier')
+    : trad('OmniRoute : clé manquante');
 }
 
 $('save').onclick = async () => {
   const c = config();
   if (!safeSet('omni', JSON.stringify(c))) {
-    $('setstatus').textContent = 'Erreur : impossible d’enregistrer la configuration.';
+    $('setstatus').textContent = trad('Erreur : impossible d’enregistrer la configuration.');
     return;
   }
-  $('setstatus').textContent = 'Configuration enregistrée.';
-  if (await migrateLegacyKey(c)) $('setstatus').textContent = 'Configuration enregistrée — clé déplacée dans le stockage chiffré (⚙ Paramètres › Comptes et clés).';
+  $('setstatus').textContent = trad('Configuration enregistrée.');
+  if (await migrateLegacyKey(c)) $('setstatus').textContent = trad('Configuration enregistrée — clé déplacée dans le stockage chiffré (⚙ Paramètres › Comptes et clés).');
   else await refreshPoolKeys();
   status();
 };
@@ -158,16 +159,16 @@ function providerByBase(base) {
 let omniInstancesState = []; // dernière liste reçue du processus principal (api.omniInstances)
 function instanceStatus(inst, activeKeys) {
   const s = inst && inst.service, n = Number(activeKeys) || 0;
-  if (!inst) return { code: 'unknown', text: 'état inconnu', level: 1, usable: false };
+  if (!inst) return { code: 'unknown', text: trad('état inconnu'), level: 1, usable: false };
   // « Désactivée » = l'instance n'est pas utilisée par le routeur (réglage du fournisseur). Ce n'est PAS l'état de son processus : il reste affiché à part.
-  if (!inst.enabled) { const ps = s ? ({ ok: 'processus en marche', auth: 'processus en marche', starting: 'processus en démarrage', unavailable: 'processus démarré mais indisponible', stopped: 'processus arrêté' })[s.state] : ''; return { code: 'disabled', text: 'désactivée (non utilisée par le routeur)' + (ps ? ' — ' + ps : ''), level: 1, usable: false }; }
-  if (!s) return { code: 'unknown', text: 'état inconnu', level: 1, usable: false };
-  if (s.state === 'ok') return n ? { code: 'ok', text: 'en marche' + (s.models ? ' — ' + s.models + ' modèles' : ''), level: 0, usable: true } : { code: 'nokey', text: 'en marche — aucune clé active', level: 2, usable: false };
-  if (s.state === 'auth') return n ? { code: 'auth', text: 'en marche — clé refusée', level: 2, usable: false } : { code: 'nokey', text: 'en marche — aucune clé active', level: 2, usable: false };
-  if (s.state === 'starting') return { code: 'starting', text: 'démarrage en cours…', level: 1, usable: false };
-  if (s.state === 'unknown') return { code: 'unknown', text: 'vérification en cours…', level: 1, usable: false };
-  if (s.state === 'unavailable') return { code: 'unavailable', text: 'démarrée mais indisponible' + (s.detail ? ' (' + s.detail + ')' : ''), level: 3, usable: false };
-  if (s.state === 'stopped') return { code: 'stopped', text: 'arrêtée' + (inst.held ? ' (volontairement)' : s.lastLaunchError ? ' — ' + s.lastLaunchError : (!inst.autostart ? ' — démarrage automatique désactivé' : '')), level: 3, usable: false };
+  if (!inst.enabled) { const ps = s ? ({ ok: trad('processus en marche'), auth: trad('processus en marche'), starting: trad('processus en démarrage'), unavailable: trad('processus démarré mais indisponible'), stopped: trad('processus arrêté') })[s.state] : ''; return { code: 'disabled', text: trad('désactivée (non utilisée par le routeur){0}', ps ? ' — ' + ps : ''), level: 1, usable: false }; }
+  if (!s) return { code: 'unknown', text: trad('état inconnu'), level: 1, usable: false };
+  if (s.state === 'ok') return n ? { code: 'ok', text: trad('en marche{0}', s.models ? trad(' — {0} modèles', s.models) : ''), level: 0, usable: true } : { code: 'nokey', text: trad('en marche — aucune clé active'), level: 2, usable: false };
+  if (s.state === 'auth') return n ? { code: 'auth', text: trad('en marche — clé refusée'), level: 2, usable: false } : { code: 'nokey', text: trad('en marche — aucune clé active'), level: 2, usable: false };
+  if (s.state === 'starting') return { code: 'starting', text: trad('démarrage en cours…'), level: 1, usable: false };
+  if (s.state === 'unknown') return { code: 'unknown', text: trad('vérification en cours…'), level: 1, usable: false };
+  if (s.state === 'unavailable') return { code: 'unavailable', text: trad('démarrée mais indisponible{0}', s.detail ? ' (' + s.detail + ')' : ''), level: 3, usable: false };
+  if (s.state === 'stopped') return { code: 'stopped', text: trad('arrêtée{0}', inst.held ? ' (volontairement)' : s.lastLaunchError ? ' — ' + s.lastLaunchError : (!inst.autostart ? trad(' — démarrage automatique désactivé') : '')), level: 3, usable: false };
   return { code: s.state, text: String(s.state), level: 1, usable: false };
 }
 // ===== Routage au niveau INSTANCE (OmniRoute A, B, C…) =====
@@ -324,7 +325,7 @@ async function refreshOmniInstanceSelectNow() {
   sel.innerHTML = '';
   if (insts.length) {
     const o = document.createElement('option'); o.value = INSTANCE_AUTO;
-    o.textContent = 'Automatique — ' + (insts.length > 1 ? 'priorité : ' + insts.slice().sort(instByPriority).map(p => p.instanceLabel || '?').join(' → ') : 'OmniRoute ' + (insts[0].instanceLabel || '?'));
+    o.textContent = trad('Automatique — {0}', insts.length > 1 ? trad('priorité : {0}', insts.slice().sort(instByPriority).map(p => p.instanceLabel || '?').join(' → ')) : 'OmniRoute ' + (insts[0].instanceLabel || '?'));
     sel.appendChild(o);
   }
   for (const p of insts) {
@@ -334,12 +335,12 @@ async function refreshOmniInstanceSelectNow() {
     const inst = omniInstancesState.find(x => x.id === p.id);
     const st = inst ? instanceStatus(inst, actives) : null;
     // « OmniRoute B — 20129 · en marche — 65 modèles · 1 clé active » : état réel fourni par le processus principal.
-    o.textContent = instName(p) + (port ? ' — ' + port : '') + (st ? ' · ' + st.text : '') + (st && st.code === 'nokey' ? '' : (actives ? ' · ' + actives + ' clé' + (actives > 1 ? 's' : '') + ' active' + (actives > 1 ? 's' : '') : ' · aucune clé active'));
+    o.textContent = instName(p) + (port ? ' — ' + port : '') + (st ? ' · ' + st.text : '') + (st && st.code === 'nokey' ? '' : (actives ? trad(' · {0} clé{1} active{2}', actives, actives > 1 ? 's' : '', actives > 1 ? 's' : '') : trad(' · aucune clé active')));
     sel.appendChild(o);
   }
   // Adresse personnalisée (champ technique + clé saisie) : affichée comme telle, le routage d'instance ne s'applique pas.
   if ($('key').value.trim() && !provs.some(p => normBase(p.baseUrl) === normBase($('base').value))) {
-    const o = document.createElement('option'); o.value = '__custom__'; o.textContent = 'Adresse personnalisée — ' + $('base').value.trim(); sel.appendChild(o); cur = '__custom__';
+    const o = document.createElement('option'); o.value = '__custom__'; o.textContent = trad('Adresse personnalisée — {0}', $('base').value.trim()); sel.appendChild(o); cur = '__custom__';
   }
   sel.value = cur;
   try { await applyInstanceToBase(); } catch {}
@@ -429,7 +430,7 @@ async function routeMapLimit(items, limit, fn) {
   await Promise.all(Array.from({ length: Math.min(Math.max(1, limit), items.length) }, worker));
   return out;
 }
-const routeHHMM = t => { try { return new Date(t).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }); } catch { return '?'; } };
+const routeHHMM = t => { try { return new Date(t).toLocaleTimeString(trad.regle('fr-BE'), { hour: '2-digit', minute: '2-digit' }); } catch { return '?'; } };
 function routeMode() { try { return localStorage.getItem('routeMode') === 'manual' ? 'manual' : 'auto'; } catch { return 'auto'; } }
 function rqSave(o) { try { localStorage.setItem(ROUTE_Q_KEY, JSON.stringify(o)); } catch {} }
 function rqAll() {
@@ -1271,52 +1272,52 @@ function refreshRouteInfo() {
   const sel = ($('model') && $('model').value.trim()) || 'auto', manual = routeMode() === 'manual';
   const m = lastStreamMeta, r = lastRouteResult;
   const RL = routerLib(), lp = r && r.profile;
-  const modeTxt = manual ? 'Manuel — modèle imposé : ' + sel + ' (pas de bascule automatique)'
-    : RL ? 'Automatique — modèle d’abord, instance ensuite · profil de tâche : ' + (lp && lp.id !== 'off' ? lp.label : 'selon la requête') + (RL.isGenericStart(sel) ? '' : ' (le profil décide : « ' + sel + ' » n’est imposé qu’en mode Manuel)') + ' (bascule automatique si échec)'
-      : 'Automatique — ' + (routeIsStrategy(sel) ? 'stratégie' : 'modèle') + ' de départ : ' + sel + ' (bascule automatique si échec)';
+  const modeTxt = manual ? trad('Manuel — modèle imposé : {0} (pas de bascule automatique)', sel)
+    : RL ? trad('Automatique — modèle d’abord, instance ensuite · profil de tâche : {0}{1} (bascule automatique si échec)', lp && lp.id !== 'off' ? lp.label : trad('selon la requête'), RL.isGenericStart(sel) ? '' : trad(' (le profil décide : « {0} » n’est imposé qu’en mode Manuel)', sel))
+      : trad('Automatique — {0} de départ : {1} (bascule automatique si échec)', routeIsStrategy(sel) ? trad('stratégie') : trad('modèle'), sel);
   let realTxt = '';
-  if (m) realTxt = 'dernier modèle réel : ' + realModelBase(m.requested, m.model) + ((m.headers && m.headers['x-omniroute-provider']) ? ' · fournisseur : ' + m.headers['x-omniroute-provider'] : ' · fournisseur : non exposé');
-  else if (r && r.ok && r.model) realTxt = 'dernier modèle réel : ' + realModelBase(r.model, r.realModel) + ' · fournisseur : non exposé'; // métadonnées du flux absentes : résultat du routage
-  if (m && m.headers && m.headers['x-omniroute-decision']) realTxt += ' · décision OmniRoute : ' + String(m.headers['x-omniroute-decision']).slice(0, 120);   // uniquement si l'en-tête a réellement été reçu
+  if (m) realTxt = trad('dernier modèle réel : {0}{1}', realModelBase(m.requested, m.model), (m.headers && m.headers['x-omniroute-provider']) ? trad(' · fournisseur : {0}', m.headers['x-omniroute-provider']) : trad(' · fournisseur : non exposé'));
+  else if (r && r.ok && r.model) realTxt = trad('dernier modèle réel : {0} · fournisseur : non exposé', realModelBase(r.model, r.realModel)); // métadonnées du flux absentes : résultat du routage
+  if (m && m.headers && m.headers['x-omniroute-decision']) realTxt += trad(' · décision OmniRoute : {0}', String(m.headers['x-omniroute-decision']).slice(0, 120));   // uniquement si l'en-tête a réellement été reçu
   // Deux compteurs distincts (jamais cumulés d'une requête à l'autre) : écartées pendant la dernière requête ; ressources actuellement en cooldown pour l'instance courante.
   const counters = []; { const cd = routeCooldownCount();
-    if (routeReqStats.n && Date.now() - routeReqStats.at < 600000) counters.push(routeReqStats.n + ' écartée(s) pendant cette requête');
+    if (routeReqStats.n && Date.now() - routeReqStats.at < 600000) counters.push(trad('{0} écartée(s) pendant cette requête', routeReqStats.n));
     if (cd) counters.push(cd + ' en cooldown (instance courante)'); }
   // Instance : choix manuel ou automatique (ordre de priorité), et instance RÉELLEMENT utilisée par la dernière requête.
   let itxt = '', pI = null, order = '';
   if (omniProvidersCache.length) {
     pI = omniProvidersCache.find(p => p.id === instanceSel()) || null;
     const en = omniProvidersCache.filter(p => p.enabled).sort(instByPriority); order = en.map(p => p.instanceLabel || '?').join(' → ');
-    itxt = (pI ? 'Instance : ' + instName(pI) + ' (choix manuel)' : 'Instance : automatique' + (order ? ' (' + order + ')' : ''))
-      + (r && r.instance ? ' · dernière utilisée : ' + r.instance + (r.account ? ' / ' + r.account : '') : '');
+    itxt = (pI ? trad('Instance : {0} (choix manuel)', instName(pI)) : trad('Instance : automatique{0}', order ? ' (' + order + ')' : ''))
+      + (r && r.instance ? trad(' · dernière utilisée : {0}{1}', r.instance, r.account ? ' / ' + r.account : '') : '');
   }
   // ---- Résumé : mode · instance qui a répondu · modèle qui a répondu (modèle réel s'il est exposé, sinon le modèle / la stratégie demandé·e)
   const realId = m && m.model && m.model !== m.requested ? m.model : '';
   const answered = realId || (r && r.ok && r.model) || (m && m.requested) || '';
-  const sum = [manual ? '✋ Manuel' : '⚙ Automatique'];
-  if (r && r.ok && r.instance) sum.push(r.instance); else if (pI) sum.push(instName(pI)); else if (order) sum.push('priorité ' + order);
+  const sum = [manual ? trad('✋ Manuel') : trad('⚙ Automatique')];
+  if (r && r.ok && r.instance) sum.push(r.instance); else if (pI) sum.push(instName(pI)); else if (order) sum.push(trad('priorité {0}', order));
   if (answered) sum.push(prettyModel(answered)); else if (manual) sum.push(prettyModel(sel));
-  if (r && !r.ok && r.error) sum.push(r.aborted ? '⏹ dernière réponse annulée (par vous)' : '⚠ dernière requête sans réponse');
+  if (r && !r.ok && r.error) sum.push(r.aborted ? trad('⏹ dernière réponse annulée (par vous)') : trad('⚠ dernière requête sans réponse'));
   // ---- Détail (repliable) : tout le reste, une information par ligne
-  const lines = [['Mode', modeTxt]];
-  if (itxt) lines.push(['Instance', itxt.replace(/^Instance : /, '')]);
-  if (realTxt) lines.push(['Réponse', realTxt + (answered ? ' (identifiant : ' + answered + ')' : '')]);
-  if (lp) lines.push(['Profil', lp.label + (lp.auto ? ' — choisi automatiquement' : ' — imposé par le réglage') + (lp.reason ? ' (' + lp.reason + ')' : '')]);
+  const lines = [[trad('Mode'), modeTxt]];
+  if (itxt) lines.push([trad('Instance'), itxt.replace(/^Instance : /, '')]);
+  if (realTxt) lines.push([trad('Réponse'), realTxt + (answered ? ' (identifiant : ' + answered + ')' : '')]);
+  if (lp) lines.push([trad('Profil'), lp.label + (lp.auto ? trad(' — choisi automatiquement') : trad(' — imposé par le réglage')) + (lp.reason ? ' (' + lp.reason + ')' : '')]);
   if (r && r.ok) {
-    const why = manual ? 'modèle imposé (mode Manuel)' : pI ? 'instance imposée, ' + (RL ? 'modèle choisi par le profil' : 'modèle de départ : ' + sel)
-      : (RL ? 'meilleur couple (modèle, instance) disponible pour le profil' : 'modèle de départ demandé : ' + sel);
-    lines.push(['Raison du choix', why]);
+    const why = manual ? trad('modèle imposé (mode Manuel)') : pI ? trad('instance imposée, {0}', RL ? trad('modèle choisi par le profil') : trad('modèle de départ : {0}', sel))
+      : (RL ? trad('meilleur couple (modèle, instance) disponible pour le profil') : trad('modèle de départ demandé : {0}', sel));
+    lines.push([trad('Raison du choix'), why]);
   }
-  if (r && Array.isArray(r.tried) && r.tried.length) lines.push(['Fallback', r.tried.length + ' essai(s) écarté(s) avant ' + (r.ok ? 'la réponse' : 'l’abandon') + ' : ' + r.tried.slice(0, 5).map(t => (t.instance || '?') + (t.model ? ' / ' + t.model : '') + ' — ' + (t.reason || 'échec')).join(' ; ') + (r.tried.length > 5 ? ' ; …' : '')]);
-  else if (r && r.ok) lines.push(['Fallback', 'aucun : réponse du premier choix']);
-  if (r && r.error && !r.ok) lines.push(['Erreur', String(r.error).slice(0, 240)]);
-  if (counters.length) lines.push(['Compteurs', counters.join(' · ')]);
+  if (r && Array.isArray(r.tried) && r.tried.length) lines.push([trad('Fallback'), trad('{0} essai(s) écarté(s) avant {1} : {2}{3}', r.tried.length, r.ok ? trad('la réponse') : trad('l’abandon'), r.tried.slice(0, 5).map(t => (t.instance || '?') + (t.model ? ' / ' + t.model : '') + ' — ' + (t.reason || trad('échec'))).join(' ; '), r.tried.length > 5 ? ' ; …' : '')]);
+  else if (r && r.ok) lines.push([trad('Fallback'), trad('aucun : réponse du premier choix')]);
+  if (r && r.error && !r.ok) lines.push([trad('Erreur'), String(r.error).slice(0, 240)]);
+  if (counters.length) lines.push([trad('Compteurs'), counters.join(' · ')]);
   box.innerHTML = '';
-  const s = el('div', 'route-sum', sum.join(' · ')); s.title = answered ? 'Modèle exact : ' + answered : ''; box.appendChild(s);
+  const s = el('div', 'route-sum', sum.join(' · ')); s.title = answered ? trad('Modèle exact : {0}', answered) : ''; box.appendChild(s);
   // Ligne repliée du panneau technique : mode + modèle seulement (l'instance et le reste sont dans le panneau ouvert).
-  try { const ts = document.getElementById('techSummary'); if (ts) ts.textContent = '⚙ ' + (manual ? 'Manuel' : 'Auto') + ' · ' + prettyModel(answered || sel) + ' — détails'; } catch {}
+  try { const ts = document.getElementById('techSummary'); if (ts) ts.textContent = trad('⚙ {0} · {1} — détails', manual ? trad('Manuel') : trad('Auto'), prettyModel(answered || sel)); } catch {}
   const det = el('details', 'route-det'); det.open = routeInfoOpen; det.addEventListener('toggle', () => { routeInfoOpen = det.open; });
-  det.appendChild(el('summary', null, 'Détails du routage'));
+  det.appendChild(el('summary', null, trad('Détails du routage')));
   for (const [k, v] of lines) { const d = el('div', 'route-line'); d.append(el('b', null, k + ' : '), document.createTextNode(v)); det.appendChild(d); }
   box.appendChild(det); box.dataset.mode = manual ? 'manual' : 'auto';
 }
@@ -1375,7 +1376,7 @@ function showPanel(title, build) {
   box.appendChild(el('h3', null, title));
   build(box);
   const actions = el('div', 'modal-actions');
-  const close = el('button', null, 'Fermer');
+  const close = el('button', null, trad('Fermer'));
   actions.appendChild(close); box.appendChild(actions); overlay.appendChild(box);
   const done = () => { overlay.remove(); document.removeEventListener('keydown', onKey, true); $('input').focus(); };
   const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done(); } };
@@ -1390,35 +1391,35 @@ function diagGrid(rows) {
   for (const [k, v] of rows) { g.appendChild(el('div', null, k)); g.appendChild(el('div', null, String(v))); }
   return g;
 }
-$('diag').onclick = () => showPanel('🩺 Diagnostic OmniRoute', box => {
-  if (!lastDiag && !lastStreamMeta) box.appendChild(el('p', null, 'Aucun diagnostic encore. Cliquez « Tester OmniRoute » (⚙️ Connexion OmniRoute) ou envoyez une requête.'));
+$('diag').onclick = () => showPanel(trad('🩺 Diagnostic OmniRoute'), box => {
+  if (!lastDiag && !lastStreamMeta) box.appendChild(el('p', null, trad('Aucun diagnostic encore. Cliquez « Tester OmniRoute » (⚙️ Connexion OmniRoute) ou envoyez une requête.')));
   if (lastDiag) {
     const d = lastDiag, data = d.data || {};
-    box.appendChild(el('b', null, 'Test de connexion — ' + d.at.toLocaleTimeString()));
+    box.appendChild(el('b', null, trad('Test de connexion — {0}', d.at.toLocaleTimeString())));
     box.appendChild(diagGrid([
-      ['Statut', (d.ok ? '✅ OK' : '❌ Échec') + ' — HTTP ' + (d.status || '—') + (d.ms != null ? ' — ' + d.ms + ' ms' : '')],
-      ['Modèle demandé', d.requested || '—'],
-      ['Modèle retourné (corps)', realModelBase(d.requested, data.model)],
-      ['Modèle (en-tête OmniRoute)', (d.headers || {})['x-omniroute-model'] || 'non fourni'],
-      ['Fournisseur (en-tête)', (d.headers || {})['x-omniroute-provider'] || 'non fourni'],
-      ['Cache OmniRoute', (d.headers || {})['x-omniroute-cache'] ? d.headers['x-omniroute-cache'] + ((d.headers['x-omniroute-cache'] === 'HIT') ? ' (réponse servie depuis le cache)' : '') : 'non indiqué'],
-      ['Tokens', usageText(data.usage)],
-      ['Réponse', (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || d.error || '—'],
-      ['En-têtes OmniRoute', Object.keys(d.headers || {}).length ? JSON.stringify(d.headers) : 'aucun en-tête spécifique']
+      [trad('Statut'), trad('{0} — HTTP {1}{2}', d.ok ? trad('✅ OK') : trad('❌ Échec'), d.status || '—', d.ms != null ? ' — ' + d.ms + ' ms' : '')],
+      [trad('Modèle demandé'), d.requested || '—'],
+      [trad('Modèle retourné (corps)'), realModelBase(d.requested, data.model)],
+      [trad('Modèle (en-tête OmniRoute)'), (d.headers || {})['x-omniroute-model'] || trad('non fourni')],
+      [trad('Fournisseur (en-tête)'), (d.headers || {})['x-omniroute-provider'] || trad('non fourni')],
+      [trad('Cache OmniRoute'), (d.headers || {})['x-omniroute-cache'] ? d.headers['x-omniroute-cache'] + ((d.headers['x-omniroute-cache'] === 'HIT') ? trad(' (réponse servie depuis le cache)') : '') : trad('non indiqué')],
+      [trad('Tokens'), usageText(data.usage)],
+      [trad('Réponse'), (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || d.error || '—'],
+      [trad('En-têtes OmniRoute'), Object.keys(d.headers || {}).length ? JSON.stringify(d.headers) : trad('aucun en-tête spécifique')]
     ]));
     box.appendChild(el('pre', 'diag-raw', d.data ? JSON.stringify(d.data, null, 2) : (d.raw || d.error || '')));
   }
   if (lastStreamMeta) {
     const m = lastStreamMeta;
-    box.appendChild(el('b', null, 'Dernière réponse en streaming — ' + m.at.toLocaleTimeString()));
+    box.appendChild(el('b', null, trad('Dernière réponse en streaming — {0}', m.at.toLocaleTimeString())));
     box.appendChild(diagGrid([
-      ['Statut', 'HTTP ' + (m.status || '—')],
-      ['Stratégie demandée', m.requested || '—'],
-      ['Modèle réellement utilisé', realModelText(m.requested, m.model, m.headers)],
-      ['Fournisseur (en-tête)', (m.headers || {})['x-omniroute-provider'] || 'non fourni'],
-      ['Valeurs « model » vues dans le flux', (m.models || []).join(', ') || 'aucune'],
-      ['Tokens', usageText(m.usage)],
-      ['En-têtes OmniRoute', Object.keys(m.headers || {}).length ? JSON.stringify(m.headers) : 'aucun en-tête spécifique']
+      [trad('Statut'), 'HTTP ' + (m.status || '—')],
+      [trad('Stratégie demandée'), m.requested || '—'],
+      [trad('Modèle réellement utilisé'), realModelText(m.requested, m.model, m.headers)],
+      [trad('Fournisseur (en-tête)'), (m.headers || {})['x-omniroute-provider'] || trad('non fourni')],
+      [trad('Valeurs « model » vues dans le flux'), (m.models || []).join(', ') || 'aucune'],
+      [trad('Tokens'), usageText(m.usage)],
+      [trad('En-têtes OmniRoute'), Object.keys(m.headers || {}).length ? JSON.stringify(m.headers) : trad('aucun en-tête spécifique')]
     ]));
   }
 });
@@ -1439,20 +1440,20 @@ $('codexTest').onclick = async () => {
 
 $('models').onclick = async () => {
   const c = config();
-  if (!hasKey(c)) return notify('Entre la clé OmniRoute (ou ajoute un compte dans ⚙ Paramètres › Comptes et clés).');
+  if (!hasKey(c)) return notify(trad('Entre la clé OmniRoute (ou ajoute un compte dans ⚙ Paramètres › Comptes et clés).'));
   try {
-    $('setstatus').textContent = 'Récupération des modèles…';
+    $('setstatus').textContent = trad('Récupération des modèles…');
     const data = await api.omniModels(c);
     const all = setModelOptions(data.data || []);
     const models = all.filter(m => m.chat).map(m => m.id);
-    if (!models.length) throw Error('Aucun modèle retourné par OmniRoute.');
+    if (!models.length) throw Error(trad('Aucun modèle retourné par OmniRoute.'));
     $('model').value = models.includes(c.model) ? c.model : models[0];
     safeSet('omni', JSON.stringify(config()));
     const other = all.length - models.length;
-    $('setstatus').textContent = `${models.length} modèle(s) disponible(s)` + (other ? ` — ${other} modèle(s) non conversationnel(s) (image/audio/vidéo…) listé(s) à part, non utilisables ici.` : '.');
+    $('setstatus').textContent = trad('{0} modèle(s) disponible(s){1}', models.length, other ? trad(' — {0} modèle(s) non conversationnel(s) (image/audio/vidéo…) listé(s) à part, non utilisables ici.', other) : '.');
     status();
   } catch (e) {
-    $('setstatus').textContent = 'Erreur : ' + e.message;
+    $('setstatus').textContent = trad('Erreur : {0}', e.message);
   }
 };
 
@@ -1461,7 +1462,7 @@ $('models').onclick = async () => {
 // Chaque modèle reçoit une CAPACITÉ (texte, image, audio, vidéo, embedding) : seuls les modèles conversationnels sont
 // sélectionnables ici ; les autres sont affichés à part, désactivés, tant que leur intégration n'existe pas.
 let modelOptions = [];
-const MODEL_CAP_LABEL = { text: 'Texte / code / raisonnement', image: 'Image — non intégré (non utilisable dans le chat)', video: 'Vidéo — non intégré', audio: 'Audio / voix — non intégré', embedding: 'Embeddings — non conversationnel' };
+const MODEL_CAP_LABEL = { text: trad('Texte / code / raisonnement'), image: trad('Image — non intégré (non utilisable dans le chat)'), video: trad('Vidéo — non intégré'), audio: trad('Audio / voix — non intégré'), embedding: trad('Embeddings — non conversationnel') };
 function modelCapability(m) {
   const o = typeof m === 'string' ? { id: m } : (m || {});
   const declared = [o.type, o.capability, o.task, ...(Array.isArray(o.output_modalities) ? o.output_modalities : []), ...(Array.isArray(o.capabilities) ? o.capabilities : [])].filter(Boolean).map(x => String(x).toLowerCase()).join(' ');
@@ -1507,7 +1508,7 @@ function renderModelMenu() {
   const vis = modelVisible(); const cur = $('model').value.trim();
   const head = document.createElement('div'); head.className = 'model-menu-head';
   const nChat = modelOptions.filter(m => m.chat).length;
-  head.textContent = modelOptions.length ? `${vis.length} affiché(s) sur ${modelOptions.length} — ${nChat} utilisable(s) dans le chat` : 'Liste non chargée : cliquez « Modèles » (ou patientez, chargement…)';
+  head.textContent = modelOptions.length ? trad('{0} affiché(s) sur {1} — {2} utilisable(s) dans le chat', vis.length, modelOptions.length, nChat) : trad('Liste non chargée : cliquez « Modèles » (ou patientez, chargement…)');
   mm.appendChild(head);
   const caps = ['text', 'image', 'video', 'audio', 'embedding'];
   let idx = 0;
@@ -1518,11 +1519,11 @@ function renderModelMenu() {
       const it = document.createElement('div'); it.className = 'model-opt' + (m.chat ? '' : ' disabled') + (m.id === cur ? ' current' : '');
       it.setAttribute('role', 'option'); it.dataset.id = m.id; it.dataset.cap = m.cap; it.textContent = m.id;
       if (m.chat) { it.dataset.i = String(idx++); it.addEventListener('mousedown', e => { e.preventDefault(); chooseModel(m.id); }); it.addEventListener('mousemove', () => highlightModel(+it.dataset.i, false)); }
-      else { it.title = 'Modèle non conversationnel : son intégration (' + m.cap + ') n’est pas encore réalisée.'; it.setAttribute('aria-disabled', 'true'); }
+      else { it.title = trad('Modèle non conversationnel : son intégration ({0}) n’est pas encore réalisée.', m.cap); it.setAttribute('aria-disabled', 'true'); }
       mm.appendChild(it);
     }
   }
-  if (!vis.length) { const e = document.createElement('div'); e.className = 'model-group'; e.textContent = 'Aucun modèle ne correspond à « ' + modelFilter + ' » (Entrée : utiliser ce nom tel quel).'; mm.appendChild(e); }
+  if (!vis.length) { const e = document.createElement('div'); e.className = 'model-group'; e.textContent = trad('Aucun modèle ne correspond à « {0} » (Entrée : utiliser ce nom tel quel).', modelFilter); mm.appendChild(e); }
   const items = [...mm.querySelectorAll('.model-opt:not(.disabled)')];
   if (modelActive < 0 || modelActive >= items.length) modelActive = Math.max(0, items.findIndex(x => x.dataset.id === cur));
   limitModelMenuRows();
@@ -1597,7 +1598,8 @@ let folderView = null;            // dossier ouvert dans la liste (null = vue g�
 let chatSearchQ = '', chatSearchTimer = null; // 🔍 recherche dans l'historique
 let chatSelectMode = false;       // mode « sélection multiple »
 const chatSelected = new Set();   // ids sélectionnés (discussions permanentes du mode courant)
-const chatTitleOf = c => (c && c.title) || 'Nouvelle discussion';
+// Titre par défaut : toujours enregistré en français (il est comparé plus loin), traduit seulement à l'affichage.
+const chatTitleOf = c => (c && c.title && c.title !== 'Nouvelle discussion' ? c.title : trad('Nouvelle discussion'));
 const foldersOfMode = () => chatFolders.filter(f => f.kind === appMode).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 const chatsInFolder = fid => chats.filter(c => c.kind === appMode && !c.ephemeral && c.folder === fid);
 
@@ -1608,17 +1610,17 @@ function renderChatList() {
   list.innerHTML = '';
   const fresh = document.createElement('div');
   fresh.className = 'chat new-chat';
-  fresh.textContent = '＋ Nouvelle discussion';
+  fresh.textContent = trad('＋ Nouvelle discussion');
   fresh.onclick = newChat;
   list.appendChild(fresh);
 
   const tools = el('div', 'chat-tools');
-  const bEph = el('button', 'chat-tool', '⏳ Éphémère'); bEph.title = 'Nouvelle discussion éphémère : jamais enregistrée dans l’historique, effacée à la fermeture de l’application'; bEph.onclick = newEphemeralChat;
-  const bFold = el('button', 'chat-tool', '📁 Dossier'); bFold.title = 'Créer un dossier de discussions'; bFold.onclick = () => createFolder();
-  const bSel = el('button', 'chat-tool' + (chatSelectMode ? ' on' : ''), chatSelectMode ? '✓ Terminer' : '☑ Sélection'); bSel.title = chatSelectMode ? 'Quitter la sélection multiple' : 'Sélectionner plusieurs discussions (supprimer, déplacer)'; bSel.onclick = () => setChatSelectMode(!chatSelectMode);
+  const bEph = el('button', 'chat-tool', trad('⏳ Éphémère')); bEph.title = trad('Nouvelle discussion éphémère : jamais enregistrée dans l’historique, effacée à la fermeture de l’application'); bEph.onclick = newEphemeralChat;
+  const bFold = el('button', 'chat-tool', trad('📁 Dossier')); bFold.title = trad('Créer un dossier de discussions'); bFold.onclick = () => createFolder();
+  const bSel = el('button', 'chat-tool' + (chatSelectMode ? ' on' : ''), chatSelectMode ? trad('✓ Terminer') : trad('☑ Sélection')); bSel.title = chatSelectMode ? trad('Quitter la sélection multiple') : trad('Sélectionner plusieurs discussions (supprimer, déplacer)'); bSel.onclick = () => setChatSelectMode(!chatSelectMode);
   tools.append(bEph, bFold, bSel); list.appendChild(tools);
   // 🔍 Recherche dans l'historique : titres ET contenu des messages, sans accents ni casse, toutes les discussions du mode.
-  const sq = el('input', 'chat-search'); sq.type = 'search'; sq.id = 'chatSearch'; sq.placeholder = '🔍 Rechercher dans les discussions…'; sq.value = chatSearchQ; sq.setAttribute('aria-label', 'Rechercher dans les discussions (titres et messages)');
+  const sq = el('input', 'chat-search'); sq.type = 'search'; sq.id = 'chatSearch'; sq.placeholder = trad('🔍 Rechercher dans les discussions…'); sq.value = chatSearchQ; sq.setAttribute('aria-label', trad('Rechercher dans les discussions (titres et messages)'));
   sq.oninput = () => { const pos = sq.selectionStart; chatSearchQ = sq.value; clearTimeout(chatSearchTimer); chatSearchTimer = setTimeout(() => { renderChatList(); const n = $('chatSearch'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }, 150); };
   sq.onkeydown = e => { if (e.key === 'Escape' && sq.value) { e.preventDefault(); chatSearchQ = ''; renderChatList(); const n = $('chatSearch'); if (n) n.focus(); } };
   list.appendChild(sq);
@@ -1634,20 +1636,20 @@ function renderChatList() {
 
   const eph = mine.filter(c => c.ephemeral);
   if (eph.length) {
-    list.appendChild(el('div', 'chat-group', '⏳ Éphémères — non enregistrées'));
+    list.appendChild(el('div', 'chat-group', trad('⏳ Éphémères — non enregistrées')));
     for (const c of eph.slice().reverse()) list.appendChild(chatRow(c, true));
   }
   if (fv) {
-    const back = el('div', 'chat folder-back', '← Toutes les discussions'); back.onclick = () => { folderView = null; renderChatList(); };
+    const back = el('div', 'chat folder-back', trad('← Toutes les discussions')); back.onclick = () => { folderView = null; renderChatList(); };
     list.appendChild(back);
     list.appendChild(folderRow(fv, true));
   } else if (folders.length) {
-    list.appendChild(el('div', 'chat-group', 'Dossiers'));
+    list.appendChild(el('div', 'chat-group', trad('Dossiers')));
     for (const f of folders) list.appendChild(folderRow(f, false));
-    list.appendChild(el('div', 'chat-group', 'Sans dossier'));
+    list.appendChild(el('div', 'chat-group', trad('Sans dossier')));
   }
   for (const chat of rows.slice().reverse()) list.appendChild(chatRow(chat, false));
-  if (fv && !rows.length) list.appendChild(el('div', 'chat-empty', 'Dossier vide. Pour y ranger des discussions : ☑ Sélection › Déplacer, ou glissez une discussion sur le dossier.'));
+  if (fv && !rows.length) list.appendChild(el('div', 'chat-empty', trad('Dossier vide. Pour y ranger des discussions : ☑ Sélection › Déplacer, ou glissez une discussion sur le dossier.')));
   updateEphemeralBanner();
 }
 const foldSearch =s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -1673,13 +1675,13 @@ function searchChats(q, list = chats, mode = appMode) {
 window.searchChats = searchChats;
 function renderChatSearch(list, q) {
   const res = searchChats(q);
-  list.appendChild(el('div', 'chat-group', '🔍 ' + res.length + ' discussion(s) pour « ' + q.trim() + ' » — Échap pour revenir'));
-  if (!res.length) { list.appendChild(el('div', 'chat-empty', 'Aucune discussion ne contient ces mots (titres et messages ; les discussions éphémères fermées ne sont plus en mémoire).')); return; }
+  list.appendChild(el('div', 'chat-group', trad('🔍 {0} discussion(s) pour « {1} » — Échap pour revenir', res.length, q.trim())));
+  if (!res.length) { list.appendChild(el('div', 'chat-empty', trad('Aucune discussion ne contient ces mots (titres et messages ; les discussions éphémères fermées ne sont plus en mémoire).'))); return; }
   for (const r of res.slice(0, 60)) {
     const d = el('div', 'chat history-chat search-row' + (currentChat?.id === r.chat.id ? ' selected' : ''));
     d.appendChild(el('span', 'chat-title', (r.chat.ephemeral ? '⏳ ' : '') + chatTitleOf(r.chat)));
-    d.appendChild(el('span', 'search-snippet', (r.hits ? r.hits + ' message(s) · ' : '') + r.snippet));
-    d.title = 'Ouvrir la discussion au premier passage trouvé';
+    d.appendChild(el('span', 'search-snippet', (r.hits ? trad('{0} message(s) · ', r.hits) : '') + r.snippet));
+    d.title = trad('Ouvrir la discussion au premier passage trouvé');
     d.onclick = () => { openChat(r.chat.id); if (r.first >= 0) setTimeout(() => { const m = [...$('messages').children].filter(n => n.classList && n.classList.contains('msg'))[r.first]; if (m) { try { m.scrollIntoView({ block: 'center' }); } catch {} m.classList.add('search-hit'); setTimeout(() => m.classList.remove('search-hit'), 2500); } }, 60); };
     list.appendChild(d);
   }
@@ -1688,10 +1690,10 @@ function chatRow(chat, eph) {
   const d = document.createElement('div');
   const picked = chatSelectMode && !eph && chatSelected.has(chat.id);
   d.className = 'chat ' + (eph ? 'eph-chat' : 'history-chat') + (currentChat?.id === chat.id ? ' selected' : '') + (picked ? ' picked' : '');
-  d.title = chatTitleOf(chat) + (chat.root ? '\nRacine : ' + chat.root : '') + (eph ? '\nÉphémère : jamais enregistrée' : '');
+  d.title = chatTitleOf(chat) + (chat.root ? trad('\nRacine : {0}', chat.root) : '') + (eph ? trad('\nÉphémère : jamais enregistrée') : '');
   if (chatSelectMode && !eph) {
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'chat-check'; cb.checked = picked;
-    cb.setAttribute('aria-label', 'Sélectionner « ' + chatTitleOf(chat) + ' »');
+    cb.setAttribute('aria-label', trad('Sélectionner « {0} »', chatTitleOf(chat)));
     cb.onclick = e => { e.stopPropagation(); toggleChatSelected(chat.id); };
     d.appendChild(cb);
   }
@@ -1700,14 +1702,14 @@ function chatRow(chat, eph) {
   label.textContent = (eph ? '⏳ ' : '') + chatTitleOf(chat);
   d.appendChild(label);
   if (!eph && !chatSelectMode) {
-    const mv = el('button', 'chat-move', '⇢'); mv.title = 'Déplacer vers un dossier'; mv.setAttribute('aria-label', 'Déplacer cette discussion vers un dossier');
+    const mv = el('button', 'chat-move', '⇢'); mv.title = trad('Déplacer vers un dossier'); mv.setAttribute('aria-label', trad('Déplacer cette discussion vers un dossier'));
     mv.onclick = e => { e.stopPropagation(); moveChatsDialog([chat.id]); };
     d.appendChild(mv);
   }
   const del = document.createElement('button');
   del.className = eph ? 'eph-del' : 'chat-del';
   del.textContent = '✕';
-  del.title = eph ? 'Terminer cette discussion éphémère (effacée)' : 'Supprimer cette discussion';
+  del.title = eph ? trad('Terminer cette discussion éphémère (effacée)') : trad('Supprimer cette discussion');
   del.setAttribute('aria-label', del.title);
   del.onclick = e => { e.stopPropagation(); if (eph) closeEphemeralChat(chat.id); else deleteChat(chat.id); };
   if (!chatSelectMode || eph) d.appendChild(del);
@@ -1721,11 +1723,11 @@ function chatRow(chat, eph) {
 function folderRow(f, open) {
   const n = chatsInFolder(f.id).length;
   const d = el('div', 'chat folder-row' + (open ? ' open' : ''));
-  d.title = open ? 'Dossier ouvert' : 'Ouvrir le dossier « ' + f.name + ' »';
+  d.title = open ? trad('Dossier ouvert') : trad('Ouvrir le dossier « {0} »', f.name);
   const label = el('span', 'chat-title', (open ? '📂 ' : '📁 ') + f.name + ' (' + n + ')');
-  const ren = el('button', 'folder-act', '✎'); ren.title = 'Renommer le dossier'; ren.setAttribute('aria-label', 'Renommer le dossier « ' + f.name + ' »');
+  const ren = el('button', 'folder-act', '✎'); ren.title = trad('Renommer le dossier'); ren.setAttribute('aria-label', trad('Renommer le dossier « {0} »', f.name));
   ren.onclick = e => { e.stopPropagation(); renameFolder(f.id); };
-  const del = el('button', 'folder-del', '✕'); del.title = 'Supprimer le dossier'; del.setAttribute('aria-label', 'Supprimer le dossier « ' + f.name + ' »');
+  const del = el('button', 'folder-del', '✕'); del.title = trad('Supprimer le dossier'); del.setAttribute('aria-label', trad('Supprimer le dossier « {0} »', f.name));
   del.onclick = e => { e.stopPropagation(); deleteFolder(f.id); };
   d.append(label, ren, del);
   if (!open) d.onclick = () => { folderView = f.id; renderChatList(); };
@@ -1738,12 +1740,12 @@ function folderRow(f, open) {
 }
 function selectionBar(rows) {
   const bar = el('div', 'chat-selbar'), n = chatSelected.size;
-  bar.appendChild(el('span', 'chat-selcount', n + ' sélectionnée' + (n > 1 ? 's' : '')));
+  bar.appendChild(el('span', 'chat-selcount', trad('{0} sélectionnée{1}', n, n > 1 ? 's' : '')));
   const all = rows.length && rows.every(c => chatSelected.has(c.id));
-  const bAll = el('button', null, all ? 'Aucune' : 'Tout'); bAll.title = all ? 'Désélectionner tout' : 'Sélectionner toutes les discussions affichées';
+  const bAll = el('button', null, all ? trad('Aucune') : trad('Tout')); bAll.title = all ? trad('Désélectionner tout') : trad('Sélectionner toutes les discussions affichées');
   bAll.onclick = () => { if (all) rows.forEach(c => chatSelected.delete(c.id)); else rows.forEach(c => chatSelected.add(c.id)); renderChatList(); };
-  const bMove = el('button', null, 'Déplacer…'); bMove.disabled = !n; bMove.onclick = () => moveChatsDialog([...chatSelected]);
-  const bDel = el('button', 'danger', 'Supprimer la sélection'); bDel.disabled = !n; bDel.title = n ? 'Supprimer les ' + n + ' discussion(s) sélectionnée(s) — une seule confirmation' : 'Cochez d’abord des discussions'; bDel.onclick = () => deleteChatsMany([...chatSelected]);
+  const bMove = el('button', null, trad('Déplacer…')); bMove.disabled = !n; bMove.onclick = () => moveChatsDialog([...chatSelected]);
+  const bDel = el('button', 'danger', trad('Supprimer la sélection')); bDel.disabled = !n; bDel.title = n ? trad('Supprimer les {0} discussion(s) sélectionnée(s) — une seule confirmation', n) : trad('Cochez d’abord des discussions'); bDel.onclick = () => deleteChatsMany([...chatSelected]);
   bar.append(bAll, bMove, bDel);
   return bar;
 }
@@ -1773,13 +1775,13 @@ function persistChats() {
     localStorage.setItem('projectChats', JSON.stringify(chats.filter(c => !c.ephemeral)));
     chatMirrorSoon();
   } catch (e) {
-    $('setstatus').textContent = 'Erreur de sauvegarde des conversations : ' + e.message;
+    $('setstatus').textContent = trad('Erreur de sauvegarde des conversations : {0}', e.message);
   }
 }
 
 function newChat() {
   if (appMode === 'project' && !active) {
-    notify('Sélectionnez d’abord un projet.');
+    notify(trad('Sélectionnez d’abord un projet.'));
     return;
   }
   currentChat = {
@@ -1792,7 +1794,7 @@ function newChat() {
   if (folderView) currentChat.folder = folderView; // créée depuis un dossier ouvert : rangée dans ce dossier
   chats.push(currentChat);
   persistChats();
-  $('messages').innerHTML = '<div class="empty">Nouvelle discussion. Commencez votre travail.</div>';
+  $('messages').innerHTML = '<div class="empty">' + trad('Nouvelle discussion. Commencez votre travail.') + '</div>';
   renderChatList();
   $('input').focus();
 }
@@ -1800,13 +1802,13 @@ function newChat() {
 // Discussion éphémère : même fonctionnement qu'une discussion normale, sans aucune écriture dans l'historique.
 function newEphemeralChat() {
   if (appMode === 'project' && !active) {
-    notify('Sélectionnez d’abord un projet.');
+    notify(trad('Sélectionnez d’abord un projet.'));
     return;
   }
   currentChat = { id: 'eph-' + Date.now().toString(), kind: appMode, root: appMode === 'project' ? active.active : null, title: 'Nouvelle discussion', messages: [], ephemeral: true };
   chats.push(currentChat);
   try { ensureEphemeralReady(); } catch {} // clés éphémères (no_log) des instances : créées / vérifiées dès l'ouverture, en arrière-plan
-  $('messages').innerHTML = '<div class="empty">⏳ Discussion éphémère : rien n’est enregistré. Tout (messages, tâche d’agent, journal, rapport) sera effacé à la fermeture de l’application.</div>';
+  $('messages').innerHTML = '<div class="empty">' + trad('⏳ Discussion éphémère : rien n’est enregistré. Tout (messages, tâche d’agent, journal, rapport) sera effacé à la fermeture de l’application.') + '</div>';
   renderChatList();
   $('input').focus();
 }
@@ -1823,14 +1825,14 @@ async function purgeEphemeralChat(chat) {
 async function closeEphemeralChat(id) {
   const chat = chats.find(c => c.id === id && c.ephemeral);
   if (!chat) return;
-  if (agentRun && ephemeralTasks.has(agentRun.taskId) && ephemeralTasks.get(agentRun.taskId).chatId === chat.id) { notify('Une tâche d’agent tourne dans cette discussion : arrêtez-la avant de la terminer.'); return; }
+  if (agentRun && ephemeralTasks.has(agentRun.taskId) && ephemeralTasks.get(agentRun.taskId).chatId === chat.id) { notify(trad('Une tâche d’agent tourne dans cette discussion : arrêtez-la avant de la terminer.')); return; }
   const n = (chat.messages || []).length, nt = [...ephemeralTasks.values()].filter(t => t.chatId === chat.id).length;
-  if (n && !(await askConfirm('Terminer la discussion éphémère « ' + chatTitleOf(chat) + ' » ?\nSes ' + n + ' message(s)' + (nt ? ', sa tâche d’agent (journal, état) et les copies de sécurité créées par l’agent' : '') + ' seront effacés : rien n’a été enregistré.', 'Effacer'))) return;
+  if (n && !(await askConfirm(trad('Terminer la discussion éphémère « {0} » ?\nSes {1} message(s){2} seront effacés : rien n’a été enregistré.', chatTitleOf(chat), n, nt ? trad(', sa tâche d’agent (journal, état) et les copies de sécurité créées par l’agent') : ''), trad('Effacer')))) return;
   chats = chats.filter(c => c !== chat);
   await purgeEphemeralChat(chat);
   if (currentChat === chat) {
     currentChat = null;
-    $('messages').innerHTML = '<div class="empty">Discussion éphémère terminée : rien n’a été enregistré.</div>';
+    $('messages').innerHTML = '<div class="empty">' + trad('Discussion éphémère terminée : rien n’a été enregistré.') + '</div>';
   }
   renderChatList();
   $('input').focus();
@@ -1846,7 +1848,7 @@ async function keepEphemeralChat() {
   }
   persistChats(); renderChatList();
   try { if (window.zoneLayout) window.zoneLayout.refreshTasks(); } catch {}
-  notify('Discussion conservée : elle fait maintenant partie de l’historique.');
+  notify(trad('Discussion conservée : elle fait maintenant partie de l’historique.'));
 }
 // Bandeau visible tant que la discussion ouverte est éphémère.
 function updateEphemeralBanner() {
@@ -1855,22 +1857,22 @@ function updateEphemeralBanner() {
   if (!b) { if (!on) return; b = el('div', 'eph-banner'); b.id = 'ephBanner'; const m = $('messages'); if (!m) return; m.before(b); }
   b.hidden = !on; if (!on) return;
   b.innerHTML = '';
-  b.appendChild(el('span', null, '⏳ Discussion éphémère — rien n’est enregistré. À la fermeture de l’application, TOUT est effacé : messages' + (currentChat.kind === 'project' ? ', tâche d’agent, journal technique, rapport, état de reprise et copies de sécurité des fichiers modifiés par l’agent (les modifications faites dans vos fichiers restent)' : '') + '.'));
-  const keep = el('button', null, '📌 Conserver'); keep.title = 'Transformer en discussion normale (enregistrée)'; keep.onclick = keepEphemeralChat;
-  const end = el('button', null, '✕ Terminer'); end.title = 'Effacer cette discussion éphémère'; end.onclick = () => closeEphemeralChat(currentChat.id);
+  b.appendChild(el('span', null, trad('⏳ Discussion éphémère — rien n’est enregistré. À la fermeture de l’application, TOUT est effacé : messages{0}.', currentChat.kind === 'project' ? trad(', tâche d’agent, journal technique, rapport, état de reprise et copies de sécurité des fichiers modifiés par l’agent (les modifications faites dans vos fichiers restent)') : '')));
+  const keep = el('button', null, trad('📌 Conserver')); keep.title = trad('Transformer en discussion normale (enregistrée)'); keep.onclick = keepEphemeralChat;
+  const end = el('button', null, trad('✕ Terminer')); end.title = trad('Effacer cette discussion éphémère'); end.onclick = () => closeEphemeralChat(currentChat.id);
   b.append(keep, end);
 }
 
 async function deleteChat(id) {
   const chat = chats.find(c => c.id === id);
   if (!chat) return;
-  const yes = await askConfirm('Supprimer la discussion « ' + (chat.title || 'Nouvelle discussion') + ' » ?\nCette action est définitive.', 'Supprimer');
+  const yes = await askConfirm(trad('Supprimer la discussion « {0} » ?\nCette action est définitive.', chatTitleOf(chat)), trad('Supprimer'));
   if (!yes) return;
   chats = chats.filter(c => c.id !== id); mirrorGone.add(String(id));
   chatSelected.delete(id);
   if (currentChat?.id === id) {
     currentChat = null;
-    $('messages').innerHTML = '<div class="empty">Discussion supprimée. Écrivez un message pour en démarrer une nouvelle, ou choisissez une discussion.</div>';
+    $('messages').innerHTML = '<div class="empty">' + trad('Discussion supprimée. Écrivez un message pour en démarrer une nouvelle, ou choisissez une discussion.') + '</div>';
   }
   persistChats();
   renderChatList();
@@ -1883,34 +1885,34 @@ async function deleteChatsMany(ids) {
   const list = chats.filter(c => set.has(c.id) && !c.ephemeral);
   if (!list.length) return false;
   const n = list.length;
-  const names = list.slice(0, 8).map(c => '• ' + chatTitleOf(c)).join('\n') + (n > 8 ? '\n… et ' + (n - 8) + ' autre(s)' : '');
-  if (!(await askConfirm('Supprimer définitivement ' + n + ' discussion' + (n > 1 ? 's' : '') + ' ?\n\n' + names + '\n\nCette action est définitive.', 'Supprimer ' + n + ' discussion' + (n > 1 ? 's' : '')))) return false;
+  const names = list.slice(0, 8).map(c => '• ' + chatTitleOf(c)).join('\n') + (n > 8 ? trad('\n… et {0} autre(s)', n - 8) : '');
+  if (!(await askConfirm(trad('Supprimer définitivement {0} discussion{1} ?\n\n{2}\n\nCette action est définitive.', n, n > 1 ? 's' : '', names), trad('Supprimer {0} discussion{1}', n, n > 1 ? 's' : '')))) return false;
   const gone = new Set(list.map(c => c.id));
   chats = chats.filter(c => !gone.has(c.id)); gone.forEach(x => mirrorGone.add(String(x)));
   gone.forEach(id => chatSelected.delete(id));
   if (currentChat && gone.has(currentChat.id)) {
     currentChat = null;
-    $('messages').innerHTML = '<div class="empty">' + n + ' discussion(s) supprimée(s). Choisissez une discussion ou commencez-en une nouvelle.</div>';
+    $('messages').innerHTML = '<div class="empty">' + trad('{0} discussion(s) supprimée(s). Choisissez une discussion ou commencez-en une nouvelle.', n) + '</div>';
   }
   persistChats();
   if (!chatSelected.size) chatSelectMode = false;
   renderChatList();
-  notify(n + ' discussion' + (n > 1 ? 's supprimées' : ' supprimée') + '.');
+  notify(n > 1 ? trad('{0} discussions supprimées.', n) : trad('{0} discussion supprimée.', n));
   return true;
 }
 
 // ---- Dossiers
 async function createFolder() {
-  const name = (await askText('Nom du nouveau dossier de discussions :', '', 'Créer')) || '';
+  const name = (await askText(trad('Nom du nouveau dossier de discussions :'), '', trad('Créer'))) || '';
   if (!name.trim()) return null;
   const f = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.trim().slice(0, 80), kind: appMode, at: Date.now() };
   chatFolders.push(f); persistFolders(); renderChatList();
-  notify('Dossier « ' + f.name + ' » créé.');
+  notify(trad('Dossier « {0} » créé.', f.name));
   return f.id;
 }
 async function renameFolder(id) {
   const f = chatFolders.find(x => x.id === id); if (!f) return;
-  const name = await askText('Nouveau nom du dossier « ' + f.name + ' » :', f.name, 'Renommer');
+  const name = await askText(trad('Nouveau nom du dossier « {0} » :', f.name), f.name, trad('Renommer'));
   if (!name || !name.trim() || name.trim() === f.name) return;
   f.name = name.trim().slice(0, 80); persistFolders(); renderChatList();
 }
@@ -1919,23 +1921,23 @@ async function deleteFolder(id) {
   const inside = chatsInFolder(f.id), n = inside.length;
   let mode = 'keep';
   if (n) {
-    mode = await askChoice('Supprimer le dossier « ' + f.name + ' » ?\nIl contient ' + n + ' discussion' + (n > 1 ? 's' : '') + '.', [
-      { label: 'Annuler', value: null },
-      { label: 'Supprimer le dossier seulement (' + n + ' discussion' + (n > 1 ? 's' : '') + ' → « Sans dossier »)', value: 'keep' },
-      { label: 'Supprimer le dossier ET ses ' + n + ' discussion' + (n > 1 ? 's' : ''), value: 'all', cls: 'danger' }
+    mode = await askChoice(trad('Supprimer le dossier « {0} » ?\nIl contient {1} discussion{2}.', f.name, n, n > 1 ? 's' : ''), [
+      { label: trad('Annuler'), value: null },
+      { label: trad('Supprimer le dossier seulement ({0} discussion{1} → « Sans dossier »)', n, n > 1 ? 's' : ''), value: 'keep' },
+      { label: trad('Supprimer le dossier ET ses {0} discussion{1}', n, n > 1 ? 's' : ''), value: 'all', cls: 'danger' }
     ]);
     if (!mode) return;
-    if (mode === 'all' && !(await askConfirm('Confirmer la suppression DÉFINITIVE de ' + n + ' discussion' + (n > 1 ? 's' : '') + ' et du dossier « ' + f.name + ' » ?\nCette action est définitive.', 'Supprimer ' + n + ' discussion' + (n > 1 ? 's' : '')))) return;
-  } else if (!(await askConfirm('Supprimer le dossier vide « ' + f.name + ' » ?', 'Supprimer le dossier'))) return;
+    if (mode === 'all' && !(await askConfirm(trad('Confirmer la suppression DÉFINITIVE de {0} discussion{1} et du dossier « {2} » ?\nCette action est définitive.', n, n > 1 ? 's' : '', f.name), trad('Supprimer {0} discussion{1}', n, n > 1 ? 's' : '')))) return;
+  } else if (!(await askConfirm(trad('Supprimer le dossier vide « {0} » ?', f.name), trad('Supprimer le dossier')))) return;
   if (mode === 'all') {
     const gone = new Set(inside.map(c => c.id));
     chats = chats.filter(c => !gone.has(c.id)); gone.forEach(x => mirrorGone.add(String(x)));
-    if (currentChat && gone.has(currentChat.id)) { currentChat = null; $('messages').innerHTML = '<div class="empty">Dossier et discussions supprimés.</div>'; }
+    if (currentChat && gone.has(currentChat.id)) { currentChat = null; $('messages').innerHTML = '<div class="empty">' + trad('Dossier et discussions supprimés.') + '</div>'; }
   } else inside.forEach(c => { delete c.folder; });
   chatFolders = chatFolders.filter(x => x.id !== id);
   if (folderView === id) folderView = null;
   persistChats(); persistFolders(); renderChatList();
-  notify(mode === 'all' ? 'Dossier « ' + f.name + ' » et ' + n + ' discussion(s) supprimés.' : 'Dossier « ' + f.name + ' » supprimé' + (n ? ' — ' + n + ' discussion(s) replacée(s) dans « Sans dossier »' : '') + '.');
+  notify(mode === 'all' ? trad('Dossier « {0} » et {1} discussion(s) supprimés.', f.name, n) : trad('Dossier « {0} » supprimé{1}.', f.name, n ? trad(' — {0} discussion(s) replacée(s) dans « Sans dossier »', n) : ''));
 }
 function moveChatsTo(ids, folderId) {
   const set = new Set(ids || []), target = folderId ? chatFolders.find(f => f.id === folderId) : null;
@@ -1944,14 +1946,14 @@ function moveChatsTo(ids, folderId) {
   for (const c of chats) if (set.has(c.id) && !c.ephemeral && c.kind === appMode) { if (target) c.folder = target.id; else delete c.folder; n++; }
   if (!n) return 0;
   persistChats(); renderChatList();
-  notify(n + ' discussion' + (n > 1 ? 's déplacées' : ' déplacée') + ' vers ' + (target ? '« ' + target.name + ' »' : '« Sans dossier »') + '.');
+  notify(n > 1 ? trad('{0} discussions déplacées vers {1}.', n, target ? trad('« {0} »', target.name) : trad('« Sans dossier »')) : trad('{0} discussion déplacée vers {1}.', n, target ? trad('« {0} »', target.name) : trad('« Sans dossier »')));
   return n;
 }
 async function moveChatsDialog(ids) {
   const n = (ids || []).length; if (!n) return;
   const choices = foldersOfMode().map(f => ({ label: '📁 ' + f.name, value: f.id }));
-  choices.push({ label: 'Sans dossier (vue générale)', value: '__none__' }, { label: '＋ Nouveau dossier…', value: '__new__' }, { label: 'Annuler', value: null });
-  const v = await askChoice('Déplacer ' + n + ' discussion' + (n > 1 ? 's' : '') + ' vers :', choices);
+  choices.push({ label: trad('Sans dossier (vue générale)'), value: '__none__' }, { label: trad('＋ Nouveau dossier…'), value: '__new__' }, { label: trad('Annuler'), value: null });
+  const v = await askChoice(trad('Déplacer {0} discussion{1} vers :', n, n > 1 ? 's' : ''), choices);
   if (!v) return;
   let target = v;
   if (v === '__new__') { target = await createFolder(); if (!target) return; }
@@ -2011,20 +2013,20 @@ function applyMode() {
   document.body.classList.toggle('chat-mode', chatMode);
   $('modeProject').classList.toggle('active', !chatMode);
   $('modeChat').classList.toggle('active', chatMode);
-  $('input').placeholder = chatMode ? 'Discuter avec l’IA…' : 'Demander quelque chose au projet…';
+  $('input').placeholder = chatMode ? trad('Discuter avec l’IA…') : trad('Demander quelque chose au projet…');
   if (chatMode) {
-    $('title').textContent = 'Conversation';
-    $('subtitle').textContent = 'Discussion générale — aucun accès aux fichiers';
-    $('workspaceBadge').textContent = '💬 Mode Conversation : aucun fichier n’est lu ni modifié';
-    $('messages').innerHTML = '<div class="empty">Mode Conversation. Cliquez sur « Nouvelle discussion » ou choisissez une discussion existante.</div>';
+    $('title').textContent = trad('Conversation');
+    $('subtitle').textContent = trad('Discussion générale — aucun accès aux fichiers');
+    $('workspaceBadge').textContent = trad('💬 Mode Conversation : aucun fichier n’est lu ni modifié');
+    $('messages').innerHTML = '<div class="empty">' + trad('Mode Conversation. Cliquez sur « Nouvelle discussion » ou choisissez une discussion existante.') + '</div>';
   } else if (active) {
     $('title').textContent = active.name;
     $('subtitle').textContent = active.active;
-    $('messages').innerHTML = '<div class="empty">Racine de travail active. Cliquez sur « Nouvelle discussion » pour commencer.</div>';
+    $('messages').innerHTML = '<div class="empty">' + trad('Racine de travail active. Cliquez sur « Nouvelle discussion » pour commencer.') + '</div>';
   } else {
-    $('title').textContent = 'Projet IA';
-    $('subtitle').textContent = 'Naviguez à gauche puis choisissez « Travailler ici »';
-    $('messages').innerHTML = '<div class="empty">Naviguez dans vos dossiers (à gauche) puis cliquez « 🛡️ Travailler ici » pour définir la racine de travail.</div>';
+    $('title').textContent = trad('Projet IA');
+    $('subtitle').textContent = trad('Naviguez à gauche puis choisissez « Travailler ici »');
+    $('messages').innerHTML = '<div class="empty">' + trad('Naviguez dans vos dossiers (à gauche) puis cliquez « 🛡️ Travailler ici » pour définir la racine de travail.') + '</div>';
   }
   if (!chatMode) updateRootUi();
   renderChatList();
@@ -2039,7 +2041,7 @@ function openChat(id) {
   }
   $('messages').innerHTML = '';
   if (!chat.messages.length) {
-    $('messages').innerHTML = '<div class="empty">Discussion vide. Commencez votre travail.</div>';
+    $('messages').innerHTML = '<div class="empty">' + trad('Discussion vide. Commencez votre travail.') + '</div>';
   } else {
     chat.messages.forEach(m => {
       if (m.activity && typeof m.activity === 'object' && Array.isArray(m.activity.events)) {
@@ -2106,13 +2108,13 @@ function askPermission(dir, what) {
     const overlay = el('div', 'modal-overlay');
     const box = el('div', 'modal-box perm-box');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-    box.appendChild(el('h3', null, '🔐 Accès à un dossier hors de la racine de travail'));
-    const p = el('p'); p.textContent = 'L’agent demande à accéder à :\n' + dir + '\n\nOpération : ' + what + '\n\nRacine de travail actuelle : ' + ((active && active.active) || '—');
+    box.appendChild(el('h3', null, trad('🔐 Accès à un dossier hors de la racine de travail')));
+    const p = el('p'); p.textContent = trad('L’agent demande à accéder à :\n{0}\n\nOpération : {1}\n\nRacine de travail actuelle : {2}', dir, what, (active && active.active) || '—');
     box.appendChild(p);
     const row = el('div', 'modal-actions perm-actions');
-    const deny = el('button', null, 'Refuser');
-    const once = el('button', null, 'Autoriser cette opération');
-    const task = el('button', 'danger', 'Autoriser tout pour cette tâche');
+    const deny = el('button', null, trad('Refuser'));
+    const once = el('button', null, trad('Autoriser cette opération'));
+    const task = el('button', 'danger', trad('Autoriser tout pour cette tâche'));
     row.append(deny, once, task); box.appendChild(row); overlay.appendChild(box);
     const btns = [deny, once, task];
     const close = v => { overlay.remove(); document.removeEventListener('keydown', onKey, true); resolve(v); };
@@ -2127,7 +2129,7 @@ function askPermission(dir, what) {
     deny.focus();
   });
 }
-function askConfirm(message, okLabel = 'Confirmer') {
+function askConfirm(message, okLabel = trad('Confirmer')) {
   return new Promise(resolve => {
     if (document.querySelector('.modal-overlay')) return resolve(false);
     const overlay = el('div', 'modal-overlay');
@@ -2138,7 +2140,7 @@ function askConfirm(message, okLabel = 'Confirmer') {
     p.textContent = message;
     const row = el('div', 'modal-actions');
     const cancel = el('button');
-    cancel.textContent = 'Annuler';
+    cancel.textContent = trad('Annuler');
     const ok = el('button', 'danger');
     ok.textContent = okLabel;
     row.append(cancel, ok);
@@ -2181,7 +2183,7 @@ function askText(message, value = '', okLabel = 'OK') {
     const p = el('p', null, message);
     const inp = el('input', 'modal-input'); inp.type = 'text'; inp.value = value; inp.maxLength = 80; inp.spellcheck = false;
     const row = el('div', 'modal-actions');
-    const cancel = el('button', null, 'Annuler'), ok = el('button', 'primary', okLabel);
+    const cancel = el('button', null, trad('Annuler')), ok = el('button', 'primary', okLabel);
     row.append(cancel, ok); box.append(p, inp, row); overlay.appendChild(box);
     const close = v => { document.removeEventListener('keydown', onKey, true); overlay.remove(); $('input').focus(); resolve(v); };
     const onKey = e => {
@@ -2545,11 +2547,11 @@ $('mic').addEventListener('click', async () => {
   $('input').focus();
   try {
     const r = await api.voiceDictation();
-    if (r && r.ok) notify('Dictée Windows activée : parlez, le texte s’écrit dans la zone de saisie. Vous pouvez le corriger avant d’envoyer.');
-    else if (r && r.unsupported) notify('La dictée du système n’existe que sous Windows. Utilisez ⏺ (message audio) : l’enregistrement est transcrit par le moteur choisi dans Paramètres › Audio et voix.');
-    else notify('Dictée automatique indisponible' + (r && r.error ? ' (' + r.error + ')' : '') + '. Cliquez dans la zone de saisie puis appuyez sur Windows+H.');
+    if (r && r.ok) notify(trad('Dictée Windows activée : parlez, le texte s’écrit dans la zone de saisie. Vous pouvez le corriger avant d’envoyer.'));
+    else if (r && r.unsupported) notify(trad('La dictée du système n’existe que sous Windows. Utilisez ⏺ (message audio) : l’enregistrement est transcrit par le moteur choisi dans Paramètres › Audio et voix.'));
+    else notify(trad('Dictée automatique indisponible{0}. Cliquez dans la zone de saisie puis appuyez sur Windows+H.', r && r.error ? ' (' + r.error + ')' : ''));
   } catch (e) {
-    notify('Dictée automatique indisponible. Cliquez dans la zone de saisie puis appuyez sur Windows+H.');
+    notify(trad('Dictée automatique indisponible. Cliquez dans la zone de saisie puis appuyez sur Windows+H.'));
   }
 });
 
@@ -2567,11 +2569,11 @@ async function refreshConnection() {
   btn.classList.add('spin');
   let reloading = false;
   try {
-    if (pendingRequests > 0 && !(await askConfirm('Une réponse est encore en cours : recharger l’interface l’interrompra.\nContinuer ?', 'Recharger'))) return;
+    if (pendingRequests > 0 && !(await askConfirm(trad('Une réponse est encore en cours : recharger l’interface l’interrompra.\nContinuer ?'), trad('Recharger')))) return;
     const ephN = chats.filter(c => c.ephemeral && (c.messages || []).length).length;
-    if (ephN && !(await askConfirm(ephN + ' discussion(s) éphémère(s) ouverte(s) : recharger l’interface les effacera (elles ne sont jamais enregistrées).\nContinuer ?', 'Recharger'))) return;
-    $('setstatus').textContent = 'Reconnexion à OmniRoute…';
-    status('reconnexion…');
+    if (ephN && !(await askConfirm(trad('{0} discussion(s) éphémère(s) ouverte(s) : recharger l’interface les effacera (elles ne sont jamais enregistrées).\nContinuer ?', ephN), trad('Recharger')))) return;
+    $('setstatus').textContent = trad('Reconnexion à OmniRoute…');
+    status(trad('reconnexion…'));
     let res = null;
     for (let k = 0; k < PING_ATTEMPTS; k++) {
       try { res = await api.omniPing(config()); } catch (e) { res = { ok: false, error: e.message }; }
@@ -2579,11 +2581,11 @@ async function refreshConnection() {
       if (k < PING_ATTEMPTS - 1) await sleep(PING_RETRY_MS);
     }
     if (!res || !res.ok) {
-      $('setstatus').textContent = 'OmniRoute injoignable (' + ((res && (res.error || ('HTTP ' + res.status))) || 'pas de réponse') + '). Vérifiez qu’il est lancé puis réessayez ↻. Rien n’a été modifié.';
+      $('setstatus').textContent = trad('OmniRoute injoignable ({0}). Vérifiez qu’il est lancé puis réessayez ↻. Rien n’a été modifié.', (res && (res.error || ('HTTP ' + res.status))) || trad('pas de réponse'));
       status('injoignable');
       return;
     }
-    $('setstatus').textContent = 'OmniRoute joignable (' + res.ms + ' ms). Rechargement de l’interface…';
+    $('setstatus').textContent = trad('OmniRoute joignable ({0} ms). Rechargement de l’interface…', res.ms);
     persistChats();
     try { if (currentChat) sessionStorage.setItem('reloadChat', currentChat.id); } catch {}
     reloading = true;
@@ -2601,7 +2603,7 @@ async function init() {
     try {
       const inst = api.instanceInfo ? await api.instanceInfo() : { primary: true };
       if (inst && inst.primary === false) {
-        const w = el('div', 'instance-warn', '⚠️ Une autre fenêtre « Rosacorde » est déjà ouverte : dans cette fenêtre, la clé, les réglages et les conversations peuvent ne pas être lus ni sauvegardés. Fermez toutes les fenêtres puis relancez une seule fois.');
+        const w = el('div', 'instance-warn', trad('⚠️ Une autre fenêtre « Rosacordia » est déjà ouverte : dans cette fenêtre, la clé, les réglages et les conversations peuvent ne pas être lus ni sauvegardés. Fermez toutes les fenêtres puis relancez une seule fois.'));
         $('messages').before(w);
       }
     } catch {}
@@ -2611,8 +2613,8 @@ async function init() {
       let last = null;
       try { last = localStorage.getItem('lastRootRel'); } catch {}
       if (last) {
-        try { active = await api.setWorkspace(last); notify('🛡️ Racine de travail restaurée : ' + active.active); }
-        catch (e) { active = null; try { localStorage.removeItem('lastRootRel'); } catch {} notify('La dernière racine de travail n’est plus valide (' + cleanErr(e) + '). Choisissez-en une avec « Travailler ici ».'); }
+        try { active = await api.setWorkspace(last); notify(trad('🛡️ Racine de travail restaurée : {0}', active.active)); }
+        catch (e) { active = null; try { localStorage.removeItem('lastRootRel'); } catch {} notify(trad('La dernière racine de travail n’est plus valide ({0}). Choisissez-en une avec « Travailler ici ».', cleanErr(e))); }
       }
     }
     let startRel = '.';
@@ -2631,7 +2633,7 @@ async function init() {
     } catch {}
     status();
   } catch (e) {
-    notify('Initialisation impossible : ' + e.message);
+    notify(trad('Initialisation impossible : {0}', e.message));
   }
 }
 
@@ -2648,17 +2650,17 @@ function updateRootUi() {
     $('rootName').textContent = active.name;
     $('rootLabel').textContent = active.active;
     $('workspaceBadge').innerHTML = '';
-    $('workspaceBadge').append('🛡️ Racine de travail : ', el('b', null, active.active));
-    if (navInfo && relNorm(navInfo.rel) !== relNorm(active.rel)) $('workspaceBadge').append('   ·   affichage : ' + (navInfo.top ? 'Projets' : navInfo.pc ? 'Ce PC' : navInfo.rel));
+    $('workspaceBadge').append(trad('🛡️ Racine de travail : '), el('b', null, active.active));
+    if (navInfo && relNorm(navInfo.rel) !== relNorm(active.rel)) $('workspaceBadge').append(trad('   ·   affichage : {0}', navInfo.top ? trad('Projets') : navInfo.pc ? trad('Ce PC') : navInfo.rel));
   } else {
-    $('rootName').textContent = 'Aucune';
-    $('rootLabel').textContent = 'Naviguez puis cliquez « Travailler ici »';
-    $('workspaceBadge').textContent = '🛡️ Aucune racine de travail : naviguez à gauche puis cliquez « Travailler ici »';
+    $('rootName').textContent = trad('Aucune');
+    $('rootLabel').textContent = trad('Naviguez puis cliquez « Travailler ici »');
+    $('workspaceBadge').textContent = trad('🛡️ Aucune racine de travail : naviguez à gauche puis cliquez « Travailler ici »');
   }
   const here = navInfo && !navInfo.top && active && relNorm(navInfo.rel).toLowerCase() === relNorm(active.rel).toLowerCase();
   const noRoot = !navInfo || navInfo.top || navInfo.pc;
   $('workHere').disabled = noRoot || here;
-  $('workHere').textContent = here ? '✓ Racine de travail actuelle' : (noRoot && navInfo ? 'Ouvrez un dossier pour y travailler' : '🛡️ Travailler ici');
+  $('workHere').textContent = here ? trad('✓ Racine de travail actuelle') : (noRoot && navInfo ? trad('Ouvrez un dossier pour y travailler') : trad('🛡️ Travailler ici'));
 }
 
 async function navTo(rel) {
@@ -2673,23 +2675,23 @@ async function navTo(rel) {
     const box = $('nav');
     box.innerHTML = '';
     box.scrollTop = 0;
-    if (!info.entries.length) box.appendChild(el('div', 'empty', 'Dossier vide'));
+    if (!info.entries.length) box.appendChild(el('div', 'empty', trad('Dossier vide')));
     for (const x of info.entries) {
       const isRoot = active && x.type === 'dir' && relNorm(x.rel).toLowerCase() === relNorm(active.rel).toLowerCase();
       const inRoot = active && isUnder(x.rel, active.rel);
       const d = el('div', 'item ' + x.type + (isRoot ? ' isroot' : '') + (x.type === 'file' && !inRoot ? ' out' : ''));
       d.appendChild(el('span', 'nm', (x.type === 'dir' ? '📁 ' : '📄 ') + x.name));
-      if (isRoot) d.appendChild(el('span', 'tag', '🛡️ racine'));
-      d.title = x.type === 'dir' ? 'Ouvrir ce dossier (ne change pas la racine)' : (inRoot ? 'Afficher le fichier' : 'Hors de la racine de travail');
+      if (isRoot) d.appendChild(el('span', 'tag', trad('🛡️ racine')));
+      d.title = x.type === 'dir' ? trad('Ouvrir ce dossier (ne change pas la racine)') : (inRoot ? trad('Afficher le fichier') : trad('Hors de la racine de travail'));
       d.onclick = () => {
         if (x.type === 'dir') return navTo(x.rel);
-        if (!inRoot) return notify('Ce fichier est hors de la racine de travail : il n’est pas lisible par l’application.');
+        if (!inRoot) return notify(trad('Ce fichier est hors de la racine de travail : il n’est pas lisible par l’application.'));
         const inside = relNorm(x.rel).slice(relNorm(active.rel).length + 1).replace(/\\/g, /^\/|\//.test(x.rel) ? '/' : '\\');
         preview(inside);
       };
       box.appendChild(d);
     }
-    if (info.more) box.appendChild(el('div', 'empty', '… ' + info.more + ' autres éléments'));
+    if (info.more) box.appendChild(el('div', 'empty', trad('… {0} autres éléments', info.more)));
     updateRootUi();
   } catch (e) {
     notify(cleanErr(e));
@@ -2712,7 +2714,7 @@ async function workHere(chosen) { // chosen === true : dossier d'un projet, déj
   if (!navInfo || navInfo.top) return;
   // Racine large : avertir (sans bloquer) si le dossier contient plusieurs sous-dossiers.
   const subdirs = (navInfo.entries || []).filter(x => x.type === 'dir').length;
-  if (chosen !== true && subdirs >= 2 && !(await askConfirm('⚠️ Attention\nCette racine contient ' + subdirs + ' dossiers (plusieurs projets possibles).\nL’agent pourra travailler sur tous les fichiers situés dans cette racine.', 'Travailler ici'))) return;
+  if (chosen !== true && subdirs >= 2 && !(await askConfirm(trad('⚠️ Attention\nCette racine contient {0} dossiers (plusieurs projets possibles).\nL’agent pourra travailler sur tous les fichiers situés dans cette racine.', subdirs), trad('Travailler ici')))) return;
   try {
     const prev = active && active.active;
     active = await api.setWorkspace(navInfo.rel);
@@ -2723,11 +2725,11 @@ async function workHere(chosen) { // chosen === true : dossier d'un projet, déj
       $('title').textContent = active.name;
       $('subtitle').textContent = active.active;
       $('messages').innerHTML = '';
-      $('messages').appendChild(el('div', 'empty', 'Nouvelle racine de travail : ' + active.active + '. Cliquez sur « Nouvelle discussion » ou écrivez directement votre demande.'));
+      $('messages').appendChild(el('div', 'empty', trad('Nouvelle racine de travail : {0}. Cliquez sur « Nouvelle discussion » ou écrivez directement votre demande.', active.active)));
       renderChatList();
     }
     await navTo(navInfo.rel);
-    notify('🛡️ Racine de travail : ' + active.active);
+    notify(trad('🛡️ Racine de travail : {0}', active.active));
   } catch (e) {
     notify(cleanErr(e));
   }
@@ -2868,10 +2870,10 @@ function isQuickQuestion(q) {
   const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim();
   if (!t || t.length > 600) return false;
   const urgent = /r[ée]ponse (imm[ée]diate|rapide)|r[ée]ponds?(-moi)? (de suite|tout de suite|imm[ée]diatement|maintenant)|arr[êe]te\w* (de )?(lancer|tester|v[ée]rifier)|sans (rien )?(lancer|tester|v[ée]rifier|modifier)/.test(t);
-  if (urgent) return true;
+  if (urgent || trad.demande('urgent', t)) return true;
   const question = /\?|(^| )[àa] quoi (sert|[çc]a sert|il sert|elle sert)|(^| )explique|c'est quoi|qu'est[- ]ce|(^| )comment (ça|ca|je |on |il |elle |l'|le |la |faire marcher)|(^| )pourquoi|(^| )(r[ée]sume|d[ée]cris|dis-moi|montre-moi)|(^| )(que|qu') (fait|contient|y a)|(^| )o[ùu] (est|sont|se trouve)/.test(t);
   const action = /(^| )(cr[ée]e|cr[ée]er|construis|construire|corrige|corriger|r[ée]pare|r[ée]parer|modifie|modifier|ajoute|ajouter|[ée]cris|[ée]crire|impl[ée]mente|g[ée]n[èe]re|g[ée]n[ée]rer|refais|refactor|supprime|installe|d[ée]veloppe|fais|am[ée]liore|mets|met|change|trouve)( |$|,|\.|!)/.test(t);
-  return question && !action;
+  return (question || !!trad.demande('demandeInfo', t)) && !action && !trad.demande('action', t);
 }
 const AGENT_FORCE_ANSWER = '\nRAPPEL SYSTÈME — RÉPONDS MAINTENANT : tu as assez lu. Réponds directement à la question de l’utilisateur avec ce que tu sais déjà, en texte clair et complet, SANS aucun bloc outil, sans rien relire, sans rien tester ni modifier. Commence par « BILAN : ». Si une information manque, dis-le simplement.';
 const AGENT_MAX_ERRORS = AGENT_DEFAULTS.maxConsecutiveErrors; // conservés pour compatibilité
@@ -2883,7 +2885,7 @@ const AGENT_KEEP_RESULT_CHARS = 40000; // résultats d'outils récents gardés e
 let agentRun = null; // { stop: bool, streamId }
 
 const AGENT_SYSTEM = root => `MODE AGENT — ENVIRONNEMENT D'EXÉCUTION RÉEL.
-Tu es un agent de développement autonome branché sur l'application « Rosacorde ». Tu as accès à de VRAIS outils locaux (lecture/recherche/modification de fichiers, exécution de tests). L'application exécute réellement chaque outil que tu demandes et te renvoie le résultat dans le message suivant. Ceci n'est PAS une simulation et tu n'es PAS dans une simple conversation : ne réponds JAMAIS que tu ne peux pas exécuter d'outils ou accéder aux fichiers — demande l'outil.
+Tu es un agent de développement autonome branché sur l'application « Rosacordia ». Tu as accès à de VRAIS outils locaux (lecture/recherche/modification de fichiers, exécution de tests). L'application exécute réellement chaque outil que tu demandes et te renvoie le résultat dans le message suivant. Ceci n'est PAS une simulation et tu n'es PAS dans une simple conversation : ne réponds JAMAIS que tu ne peux pas exécuter d'outils ou accéder aux fichiers — demande l'outil.
 Périmètre : UNIQUEMENT le projet dont la racine est : ${root}
 Cycle : ANALYSE → ACTION → TEST → RÉSULTAT → CORRECTION → TEST.
 
@@ -2916,7 +2918,7 @@ TÂCHES LONGUES : tu peux enchaîner autant d'actions que nécessaire (dizaines 
 5. si une action échoue, explique la cause en une phrase et essaie une AUTRE approche (ne répète pas la même action à l'identique) ;
 6. après une action réussie, VÉRIFIE le résultat (relis le fichier, relance le test ou la commande) ; 7. continue jusqu'à ce que l'objectif soit réellement atteint et vérifié.
 « Outil exécuté » ne veut pas dire « tâche terminée ». Ne termine (réponse sans bloc outil) que lorsque tout est fait et vérifié, ou si c'est impossible (explique pourquoi). Ta réponse finale commence obligatoirement par « BILAN : » suivi du résumé (ce qui a été fait, fichiers, vérifications). Utilise need_human seulement si une information ou une décision humaine manque.
-Le moteur de l'application (fichiers src/main.js, src/preload.js, src/renderer.js, src/agent-tools.js de Rosacorde) ne doit jamais être modifié sauf demande explicite de l'utilisateur.
+Le moteur de l'application (fichiers src/main.js, src/preload.js, src/renderer.js, src/agent-tools.js de Rosacordia) ne doit jamais être modifié sauf demande explicite de l'utilisateur.
 
 RÈGLES : commence par agir (par ex. list_dir ou run_command "npm test") plutôt que de discuter ; lis avant de modifier ; modifications petites et ciblées ; relance les tests après chaque modification ; si un test échoue, lis l'erreur, corrige, relance. Ne prétends jamais avoir fait une action sans l'avoir réalisée via un outil. Réponds dans la langue de l'utilisateur.
 
@@ -4602,7 +4604,7 @@ $('navBack').onclick = navParent;
 $('navBrowse').onclick = navBrowse;
 $('restartApp').onclick = async () => {
   if (pendingRequests > 0 && !(await askConfirm('Une tâche est en cours : redémarrer l’interrompra.\nContinuer ?', 'Redémarrer'))) return;
-  if (!(await askConfirm('Redémarrer complètement Rosacorde ?\nLes conversations sont enregistrées ; la racine de travail sera restaurée si elle est toujours valide.', 'Redémarrer'))) return;
+  if (!(await askConfirm('Redémarrer complètement Rosacordia ?\nLes conversations sont enregistrées ; la racine de travail sera restaurée si elle est toujours valide.', 'Redémarrer'))) return;
   persistChats();
   try { await api.relaunch(); } catch (e) { notify('Redémarrage impossible : ' + cleanErr(e)); }
 };
