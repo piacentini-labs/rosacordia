@@ -1,6 +1,6 @@
 # Guide de démarrage rapide
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce guide vous mène de l'installation à votre première réponse, en une quinzaine de minutes. Vous n'avez besoin d'aucune connaissance technique.
 
@@ -24,7 +24,7 @@ Rosacordia ne fournit pas lui-même de modèle d'IA. Il se branche sur des servi
 
 ## 3. Installer Rosacordia
 
-Rosacordia 0.3.0 existe en **version installée** et en **version portable** (un seul dossier, données comprises, que l'on peut déplacer). Téléchargez le fichier qui vous convient sur la [page des versions](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0).
+Rosacordia 0.3.0 existe en **version installée** et en **version portable** (un seul dossier, données comprises, que l'on peut déplacer). Téléchargez le fichier qui vous convient sur la [page des versions](https://github.com/piacentini-labs/rosacordia/releases/tag/v0.3.0).
 
 | Votre ordinateur | Installer | Sans installer (portable) |
 |---|---|---|

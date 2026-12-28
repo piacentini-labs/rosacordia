@@ -1171,10 +1171,10 @@ ipcMain.handle('report-view', (_, file) => {
   return fs.readFileSync(f, 'utf8');
 });
 
-ipcMain.handle('report-copy', (_, file) => {
+ipcMain.handle('report-copy', async (_, file) => {
   const f = resolveReportFile(file);
   const content = fs.readFileSync(f, 'utf8');
-  clipboard.writeText(content);
+  await clipboard.writeText(content);
   return true;
 });
 

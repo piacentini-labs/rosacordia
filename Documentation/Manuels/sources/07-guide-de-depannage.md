@@ -1,6 +1,6 @@
 # Guide de dépannage
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Commencez toujours par **⚙ Paramètres › Démarrage et dépannage › Refaire le diagnostic** : chaque problème y est expliqué avec l'action à faire, et rien n'est modifié tant que vous ne cliquez pas sur une action.
 

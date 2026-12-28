@@ -261,7 +261,6 @@
  "❌ Test non concluant : {0}": "❌ Inconclusive test: {0}",
  "Langue": "Language",
  "Langue de l’interface": "Interface language",
- "essai, à relire": "trial, to be reviewed",
  "Changer de langue recharge l’interface : la réponse ou la tâche en cours sera interrompue, et les discussions éphémères seront effacées.\nContinuer ?": "Changing the language reloads the interface: the response or task in progress will be interrupted, and temporary chats will be erased.\nContinue?",
  "Changer de langue": "Change language",
  "Vos discussions, projets et réglages ne changent pas. L’interface se recharge aussitôt.": "Your chats, projects and settings do not change. The interface reloads immediately.",

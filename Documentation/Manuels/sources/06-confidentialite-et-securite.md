@@ -1,6 +1,6 @@
 # Manuel de la confidentialité et de la sécurité
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce manuel dit sans détour **ce qui reste chez vous**, **ce qui sort de votre ordinateur**, et comment garder la main. Il complète la [politique de confidentialité](../../../PRIVACY.md).
 

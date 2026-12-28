@@ -34,7 +34,7 @@ for (const l of I.LANGUES.filter(l => l.code !== 'fr')) {
   ok(!bords.length, l.nom + ' : espaces de début et de fin conservés ' + JSON.stringify(bords));
   ok(!Object.values(D).some(v => /##/.test(v)), l.nom + ' : aucun contexte affiché');
 }
-ok(!I.LANGUES[0].essai && I.LANGUES[0].code === 'fr' && I.LANGUES.find(l => l.code === 'en').essai === true, 'l’anglais est annoncé comme un essai');
+ok(I.LANGUES[0].code === 'fr' && I.LANGUES.every(l => !('essai' in l)), 'français en premier ; l’état des traductions est dans TRANSLATIONS.md, pas dans l’interface');
 
 console.log('[2 bis] Textes traduits à l’affichage (trad.msg) et protection de ce qu’écrit l’utilisateur');
 // Une clé reste utile tant que chacun de ses morceaux fixes se trouve encore dans le code.

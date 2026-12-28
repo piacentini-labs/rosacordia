@@ -63,7 +63,7 @@ function sansExe() {
 // Electron Windows officiel, téléchargé depuis un autre système (empreintes publiées par Electron, vérifiées par @electron/get).
 async function electronWindows() {
   const d = path.join(travail, 'electron-win32-x64-' + versionE); if (fs.existsSync(path.join(d, 'electron.exe'))) return d;
-  const z = await require(path.join(racine, 'node_modules', '@electron', 'get')).downloadArtifact({ version: versionE, artifactName: 'electron', platform: 'win32', arch: 'x64' });
+  const z = await (await import('@electron/get')).downloadArtifact({ version: versionE, artifactName: 'electron', platform: 'win32', arch: 'x64' });
   vider(d); lancer('unzip', ['-q', z, '-d', d]); return d;
 }
 async function electronBuilder(cible, cherche, nom) {

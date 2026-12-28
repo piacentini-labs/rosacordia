@@ -1,6 +1,6 @@
 # Glossaire
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Les termes techniques rencontrés dans Rosacordia et dans ses manuels, expliqués simplement.
 

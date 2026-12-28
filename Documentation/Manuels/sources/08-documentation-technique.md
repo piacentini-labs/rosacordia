@@ -1,6 +1,6 @@
 # Documentation technique pour les développeurs
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce document s'adresse aux personnes qui veulent comprendre, tester, compiler ou améliorer Rosacordia. Il décrit l'état réel du code de la version 0.3.0.
 
@@ -103,7 +103,7 @@ Lancez aussi l'application avec `--user-data-dir=<dossier>` pour isoler les donn
 ## 6. Installer l'environnement de développement
 
 ```powershell
-git clone https://github.com/piacentini-labs/rosacorde.git
+git clone https://github.com/piacentini-labs/rosacordia.git
 cd rosacorde
 npm ci
 npm start
@@ -122,7 +122,7 @@ node run_parallel.js
 | Élément | Précision |
 |---|---|
 | Lanceurs | `run_parallel.js` répartit les fichiers sur plusieurs processus ; `run_suite.js` exécute chaque fichier `test_*.js` séparément et compte les lignes ✔ et ✘ ; code de sortie 1 en cas d'échec ou de plantage |
-| Ampleur | 120 fichiers de test et 3 420 vérifications (version 0.3.0 en préparation : 0 échec sous Windows 11 et sous Ubuntu 24.04) |
+| Ampleur | 120 fichiers de test et 3 420 vérifications (version 0.3.0 : 0 échec sous Windows 11 et sous Ubuntu 24.04) |
 | Doubles | `fake_omniroute.js` simule OmniRoute ; `harness_renderer.js` sert aux tests de l'interface |
 | Cible | un fichier : `node run_suite.js test_projets_droits.js` |
 
@@ -133,11 +133,11 @@ node run_parallel.js
 | Essai | Windows 11 | Ubuntu 24.04 (WSL2) |
 |---|---|---|
 | Suite automatique | réussi | réussi |
-| Installation, usage, désinstallation | `.exe` et « sans exe » | `.deb` ; AppImage lancée et relancée |
+| Installation, usage, désinstallation | « sans exe » ; `.exe` sous Wine seulement en 0.3.0 | `.deb` ; AppImage lancée et relancée |
 | Portable : redémarrage, déplacement, chemins avec espaces et accents | réussi | réussi |
-| Copie de dix instances OmniRoute, vraies réponses obtenues | réussi, y compris après déplacement | réussi |
+| Copie de dix instances OmniRoute, vraies réponses obtenues (en 0.2.0) | réussi, y compris après déplacement | réussi |
 
-WSL2 utilise un vrai noyau Linux, mais ce n'est **pas** un PC Linux physique. **Non testés :** micro, caméra et son sous Linux, bureaux GNOME et KDE complets, autres distributions, Windows 10, processeurs ARM, second ordinateur, vraie clé USB. Détail : `docs/publication/RAPPORT-TESTS-0.2.0.md`.
+WSL2 utilise un vrai noyau Linux, mais ce n'est **pas** un PC Linux physique. **Non testés :** micro, caméra et son sous Linux, bureaux GNOME et KDE complets, autres distributions, Windows 10, processeurs ARM, second ordinateur, vraie clé USB. Détail : `docs/publication/RAPPORT-TESTS-0.3.0.md`.
 
 > ❗ **Erreur fréquente : un test échoue seulement chez vous.** Vérifiez l'encodage de la console (la sortie de `installer.ps1` est en UTF-8), que Node.js est installé, et que votre dossier de TEMP est accessible.
 
@@ -157,7 +157,7 @@ node outils-construction/construire.js
 
 Les fichiers et `SHA256SUMS.txt` sont créés dans `distributions/`. L'exécutable Electron inclus est le fichier officiel, **non modifié** (vérifié par empreinte), et la construction s'arrête si elle trouve une donnée personnelle, une clé ou un chemin d'ordinateur. Le workflow `.github/workflows/construire.yml` lance les tests sous Windows et Linux, puis vérifie que toutes les distributions se construisent.
 
-**Aucune signature numérique n'est appliquée aujourd'hui.** Les fichiers publiés de la 0.2.0 sont ceux qui ont été construits et essayés par le mainteneur : ils n'ont pas d'attestation de provenance GitHub. Leur intégrité se vérifie avec `SHA256SUMS.txt`.
+**Aucune signature numérique n'est appliquée aujourd'hui.** Les fichiers publiés de la 0.2.0 et de la 0.3.0 sont ceux qui ont été construits et essayés par le mainteneur : ils n'ont pas d'attestation de provenance GitHub. Leur intégrité se vérifie avec `SHA256SUMS.txt`.
 
 ## 9. Contribuer
 
@@ -173,7 +173,6 @@ Les fichiers et `SHA256SUMS.txt` sont créés dans `distributions/`. L'exécutab
 |---|---|
 | Plateformes | Windows et Linux, 64 bits x86 uniquement ; pas de version macOS ni ARM |
 | Linux | pas de dictée hors ligne ; micro, caméra et son non testés sur un vrai PC |
-| Premier lancement | la liste des Paramètres est incomplète jusqu'à ce qu'on les ferme et les rouvre (déjà le cas en 0.1.0) |
 | Vidéo et avatar | génération vidéo par IA et avatar parlant : non intégrés |
 | Signature | aucun exécutable n'est signé numériquement |
 | OmniRoute | nécessaire pour la plupart des modèles distants ; installé séparément |

@@ -922,7 +922,7 @@
       const LG = window.i18n;
       if (LG && api.langueChoisir) {
         h3(box, trad('Langue')); const row = el('div', 'cc-row'), sel = el('select'); sel.id = 'langueSel'; sel.setAttribute('aria-label', trad('Langue de l’interface'));
-        for (const l of LG.LANGUES) { const o = el('option', null, l.nom + (l.essai ? ' (' + trad('essai, à relire') + ')' : '')); o.value = l.code; o.lang = l.code; sel.appendChild(o); }
+        for (const l of LG.LANGUES) { const o = el('option', null, l.nom); o.value = l.code; o.lang = l.code; sel.appendChild(o); }
         sel.value = LG.code(); row.append(el('span', null, trad('Langue de l’interface :') + ' '), sel); box.appendChild(row);
         sel.onchange = async () => {
           // Recharger l'interface : mêmes précautions que « Reconnecter » (réponse en cours, discussions éphémères).

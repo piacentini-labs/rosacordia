@@ -1,6 +1,6 @@
 # Manuels de Rosacordia
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Des manuels en français, écrits pour des personnes débutantes en intelligence artificielle ou peu à l'aise avec l'informatique. Ils décrivent uniquement ce que la version 0.3.0 sait réellement faire.
 

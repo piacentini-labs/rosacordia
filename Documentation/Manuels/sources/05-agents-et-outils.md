@@ -1,6 +1,6 @@
 # Guide des agents et des outils
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Un **agent** est une IA qui ne se contente pas de répondre : elle *agit* par étapes (lire des fichiers, en écrire, lancer un test…) pour atteindre un but que vous avez fixé. Ce guide explique ce que fait celui de Rosacordia, comment le cadrer, et comment garder le contrôle.
 

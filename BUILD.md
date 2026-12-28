@@ -50,7 +50,7 @@ Chaque version publie les empreintes SHA-256. Dans PowerShell :
 ```powershell
 Get-FileHash .\Rosacordia-0.3.0-Windows-Installation.exe -Algorithm SHA256
 ```
-Comparez le résultat avec la ligne correspondante de `SHA256SUMS.txt` (ils doivent être identiques). Sous Linux : `sha256sum -c SHA256SUMS.txt --ignore-missing`. Les fichiers de la 0.2.0 n'ont pas d'attestation de provenance GitHub ; ceux de la 0.1.0 en ont une (`gh attestation verify <fichier> --repo piacentini-labs/rosacorde`).
+Comparez le résultat avec la ligne correspondante de `SHA256SUMS.txt` (ils doivent être identiques). Sous Linux : `sha256sum -c SHA256SUMS.txt --ignore-missing`. Les fichiers de la 0.2.0 et de la 0.3.0 n'ont pas d'attestation de provenance GitHub ; ceux de la 0.1.0 en ont une (`gh attestation verify <fichier> --repo piacentini-labs/rosacorde`).
 
 ## 6. Signature numérique
 **Les fichiers publiés ne sont pas signés pour l'instant.** Windows peut donc afficher un avertissement (SmartScreen, contrôle intelligent des applications). La politique envisagée est décrite dans `docs/signature/`.
