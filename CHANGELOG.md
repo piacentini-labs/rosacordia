@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 0.3.0
+## 0.3.0 (28/12/2026)
 **Nouveau nom**
 - **Rosacorde devient Rosacordia** : nom, logo, programmes, installateurs et guides. Vos données restent au même endroit et sont retrouvées sans rien faire : les dossiers `rosacorde` et `Documents/Rosacorde`, les fichiers exportés et le chiffrement des clés ne changent pas.
 - L'installation de Rosacordia remplace celle de Rosacorde (Windows et paquet `.deb`).
