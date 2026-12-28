@@ -1,6 +1,6 @@
 # Manuel de l'utilisateur
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce manuel décrit chaque zone, chaque bouton et chaque rubrique de réglage de Rosacordia. Il se lit dans l'ordre, ou par rubrique grâce au sommaire et à l'index. Pour une prise en main rapide, commencez par le *Guide de démarrage rapide*.
 

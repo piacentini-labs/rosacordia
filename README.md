@@ -6,16 +6,16 @@
 
 Application gratuite pour Windows et Linux qui réunit plusieurs intelligences artificielles, fournisseurs, modèles, outils et agents dans un même atelier. Éditée par **Piacentini Labs**.
 
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-2A2168) ![Linux](https://img.shields.io/badge/Linux-x86__64-2A2168) ![Electron](https://img.shields.io/badge/Electron-38-4B3BC4) ![Statut](https://img.shields.io/badge/version-0.2.0-4B3BC4) ![Licence](https://img.shields.io/badge/licence-GPL--3.0-blue)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-2A2168) ![Linux](https://img.shields.io/badge/Linux-x86__64-2A2168) ![Electron](https://img.shields.io/badge/Electron-44-4B3BC4) ![Statut](https://img.shields.io/badge/version-0.3.0-4B3BC4) ![Licence](https://img.shields.io/badge/licence-GPL--3.0-blue)
 
-## Télécharger la version 0.2.0
+## Télécharger la version 0.3.0
 
 | | Installer | Portable (rien à installer, dossier déplaçable) |
 |---|---|---|
-| **Windows** 10 et 11 | [**Installateur .exe**](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/Rosacorde-0.2.0-Windows-Installation.exe) · [archive « sans exe »](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/Rosacorde-0.2.0-Windows-Installation-sans-exe.zip), si Windows bloque l'installateur | [**Archive .zip**](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/Rosacorde-0.2.0-Windows-portable.zip) |
-| **Linux** x86_64 | [**Paquet .deb**](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/Rosacorde-0.2.0-Linux-installation.deb) (Ubuntu, Debian, Mint) · [AppImage](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/Rosacorde-0.2.0-Linux-x86_64.AppImage) (autres) | [**Archive .tar.gz**](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/Rosacorde-0.2.0-Linux-portable.tar.gz) |
+| **Windows** 10 et 11 | [**Installateur .exe**](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/Rosacordia-0.3.0-Windows-Installation.exe) · [archive « sans exe »](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/Rosacordia-0.3.0-Windows-Installation-sans-exe.zip), si Windows bloque l'installateur | [**Archive .zip**](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/Rosacordia-0.3.0-Windows-portable.zip) |
+| **Linux** x86_64 | [**Paquet .deb**](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/Rosacordia-0.3.0-Linux-installation.deb) (Ubuntu, Debian, Mint) · [AppImage](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/Rosacordia-0.3.0-Linux-x86_64.AppImage) (autres) | [**Archive .tar.gz**](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/Rosacordia-0.3.0-Linux-portable.tar.gz) |
 
-[Empreintes SHA-256](https://github.com/piacentini-labs/rosacorde/releases/download/v0.2.0/SHA256SUMS.txt) · [Notes de version](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0) · [Toutes les versions, dont la 0.1.0](https://github.com/piacentini-labs/rosacorde/releases)
+[Empreintes SHA-256](https://github.com/piacentini-labs/rosacordia/releases/download/v0.3.0/SHA256SUMS.txt) · [Notes de version](https://github.com/piacentini-labs/rosacordia/releases/tag/v0.3.0) · [Toutes les versions, dont la 0.1.0](https://github.com/piacentini-labs/rosacordia/releases)
 
 > **Les fichiers ne sont pas signés numériquement.** Windows peut afficher un avertissement ou bloquer l'installateur. Ne désactivez pas cette protection : utilisez l'archive « sans exe » ou la version portable, et [comparez l'empreinte](BUILD.md#5-vérifier-un-téléchargement).
 
@@ -23,13 +23,12 @@ Application gratuite pour Windows et Linux qui réunit plusieurs intelligences a
 
 ![L'écran principal de Rosacordia](Documentation/Manuels/sources/images/conversation-exemple.png)
 
-Page du logiciel : https://jessy-piacentini.com/rosacorde · Contact : jessypiacentini1984@gmail.com
+Page du logiciel : https://jessy-piacentini.com/rosacordia · Contact : jessypiacentini1984@gmail.com
 
-## Nouveautés de la 0.2.0
-- **Linux**, en plus de Windows.
-- **Version portable** : réglages, clés, projets et instances OmniRoute dans un seul dossier, que l'on peut déplacer.
-- **Copie de votre environnement** vers une version portable, depuis les Paramètres.
-- Clés, réglages et discussions de la 0.1.0 repris sans conversion.
+## Nouveautés de la 0.3.0
+- **Rosacorde devient Rosacordia.** L'installation remplace l'ancien programme ; vos clés, réglages et discussions sont conservés.
+- **Quatre langues** : français, anglais, néerlandais et allemand ([état des traductions](TRANSLATIONS.md)).
+- **Sécurité** : moteur Electron 44, qui corrige les failles connues de la version précédente.
 
 Détail : [CHANGELOG.md](CHANGELOG.md).
 
@@ -51,19 +50,19 @@ Aujourd'hui, il réunit plusieurs fournisseurs et modèles dans un même atelier
 - **Mes projets** : dossiers liés (droits accordés à chaque session) et projets autonomes avec documents, versions et export.
 - **Bibliothèque** : fichiers entrants et produits, aperçu, filtres, sélection multiple ; suppression vers la corbeille du système, après confirmation.
 - Plusieurs fournisseurs et instances via OmniRoute, modèles gratuits ou payants.
-- Interface en modules, cinq dispositions, thèmes clair et sombre.
+- Interface en modules, cinq dispositions, thèmes clair et sombre, en quatre langues.
 
 ## Compatibilité
 
 | Système | État |
 |---|---|
-| Windows 11 (64 bits) | testé : installation, version portable, déplacement du dossier |
+| Windows 11 (64 bits) | testé : installation « sans exe », version portable, déplacement du dossier |
 | Ubuntu 24.04 | testé dans WSL2 : `.deb`, AppImage, version portable, déplacement du dossier |
 | Windows 10, PC Linux physique, autres distributions | prévu, pas encore testé |
 | Micro, caméra et son sous Linux | pas encore testés |
 | macOS, ARM | non pris en charge |
 
-Détail : [rapport de tests](docs/publication/RAPPORT-TESTS-0.2.0.md).
+Détail : [rapport de tests](docs/publication/RAPPORT-TESTS-0.3.0.md).
 
 ## Documentation
 | Vous voulez | Lisez |
@@ -119,4 +118,4 @@ Voir la [notice de marque](NOTICE-BRAND.md) ([PDF](NOTICE-BRAND.pdf)).
 
 ![Piacentini Labs](docs/identite-visuelle/piacentini-labs/piacentini-labs-horizontal-clair.png)
 
-Rosacordia est le premier logiciel publié par **Piacentini Labs**, éditeur fondé par Jessy Piacentini : [organisation GitHub](https://github.com/piacentini-labs) · [page officielle de Rosacordia](https://jessy-piacentini.com/rosacorde) · [tous les logiciels](https://jessy-piacentini.com/logiciels-gratuits) · [site de Jessy Piacentini](https://jessy-piacentini.com/)
+Rosacordia est le premier logiciel publié par **Piacentini Labs**, éditeur fondé par Jessy Piacentini : [organisation GitHub](https://github.com/piacentini-labs) · [page officielle de Rosacordia](https://jessy-piacentini.com/rosacordia) · [tous les logiciels](https://jessy-piacentini.com/logiciels-gratuits) · [site de Jessy Piacentini](https://jessy-piacentini.com/)

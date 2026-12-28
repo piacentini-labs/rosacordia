@@ -1,6 +1,6 @@
 # Guide des conversations et des projets
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce guide explique comment mener vos discussions, les retrouver, et comment organiser un travail suivi avec les **projets** et la **bibliothèque**.
 

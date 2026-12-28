@@ -1,6 +1,6 @@
 # Politique de confidentialité de Rosacordia
 
-Dernière mise à jour : 26/12/2026 · Version du logiciel : 0.3.0 · Éditeur : Jessy Piacentini (Piacentini Labs) · Contact : jessypiacentini1984@gmail.com
+Dernière mise à jour : 28/12/2026 · Version du logiciel : 0.3.0 · Éditeur : Jessy Piacentini (Piacentini Labs) · Contact : jessypiacentini1984@gmail.com
 
 ## En bref
 - Rosacordia **ne contient aucune télémétrie** : pas de compteur d'usage, pas de rapport d'erreur automatique, pas de mise à jour automatique, pas de compte obligatoire.

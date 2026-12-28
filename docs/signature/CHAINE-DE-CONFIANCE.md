@@ -3,7 +3,7 @@
 Ce document décrit comment un fichier téléchargé se rattache au code source. **Aucune signature numérique n'existe à ce jour** ; les étapes marquées « futur » ne sont pas en place.
 
 ```
-code source (dépôt GitHub piacentini-labs/rosacorde, branche protégée)
+code source (dépôt GitHub piacentini-labs/rosacordia, branche protégée)
    │  construire.js (ordinateur du mainteneur) → six fichiers + SHA256SUMS.txt
    ▼
 essais réels de ces fichiers (Windows 11, Ubuntu 24.04 dans WSL2)

@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'sources'), HTML = path.join(ROOT, 'html'), PDF = path.join(ROOT, 'pdf');
 const pkg = JSON.parse(fs.readFileSync(path.resolve(ROOT, '..', '..', 'package.json'), 'utf8'));
-const VERSION = pkg.version, DATE = '26/12/2026';
+const VERSION = pkg.version, DATE = '28/12/2026';
 const DOCS = [
   ['00-glossaire', 'Glossaire', 'Glossaire'],
   ['01-demarrage-rapide', 'Guide de démarrage rapide', 'Demarrage-rapide'],
@@ -27,7 +27,7 @@ function inline(t) {
   // Fichiers situés à la racine du dépôt (../../../X.md) : pas de version HTML hors ligne, on renvoie vers leur page publique sur GitHub.
   t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, a, u) => {
     const racine = /^(?:\.\.\/){3}([^/#)]+\.md)(#.*)?$/.exec(u);
-    if (racine) return '<a href="https://github.com/piacentini-labs/rosacorde/blob/main/' + racine[1] + (racine[2] || '') + '">' + a + '</a>';
+    if (racine) return '<a href="https://github.com/piacentini-labs/rosacordia/blob/main/' + racine[1] + (racine[2] || '') + '">' + a + '</a>';
     return '<a href="' + u.replace(/\.md(#|$)/, '.html$1') + '">' + a + '</a>';
   });
   t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[\s(>«])\*([^*\s][^*]*?)\*(?=[\s).,;:<»]|$)/g, '$1<em>$2</em>');

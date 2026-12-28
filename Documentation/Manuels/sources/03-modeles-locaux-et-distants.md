@@ -1,6 +1,6 @@
 # Guide des modèles locaux et distants
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce guide explique d'où viennent les réponses de Rosacordia, comment brancher une IA installée sur votre ordinateur ou un service sur Internet, et comment Rosacordia choisit entre elles.
 

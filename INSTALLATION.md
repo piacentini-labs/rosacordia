@@ -1,6 +1,6 @@
 # Installer Rosacordia
 
-**[Télécharger la version 0.2.0](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0)** · [quel fichier choisir ?](Documentation/Distributions/README.md) · [guide complet en PDF](Documentation/Manuels/pdf/Rosacordia-0.3.0-09-Installation-et-versions-portables.pdf)
+**[Télécharger la version 0.3.0](https://github.com/piacentini-labs/rosacordia/releases/tag/v0.3.0)** · [quel fichier choisir ?](Documentation/Distributions/README.md) · [guide complet en PDF](Documentation/Manuels/pdf/Rosacordia-0.3.0-09-Installation-et-versions-portables.pdf)
 
 | Système | Installer | Portable |
 |---|---|---|

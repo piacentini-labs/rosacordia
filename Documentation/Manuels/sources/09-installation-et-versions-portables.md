@@ -1,12 +1,12 @@
 # Guide d'installation et des versions portables
 
-*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 26/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Rosacordia 0.3.0 fonctionne sous Windows et Linux, installé ou portable. Ce guide vous aide à choisir, installer, déplacer, mettre à jour et supprimer chaque version.
 
 ## 1. Choisir sa version
 
-Tous les fichiers sont sur la [page de la version 0.2.0](https://github.com/piacentini-labs/rosacorde/releases/tag/v0.2.0).
+Tous les fichiers sont sur la [page de la version 0.3.0](https://github.com/piacentini-labs/rosacordia/releases/tag/v0.3.0).
 
 | Fichier | Pour qui |
 |---|---|

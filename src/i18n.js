@@ -10,9 +10,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   // « essai » : traduction pas encore relue par une personne, signalée comme telle dans les Paramètres.
-  const LANGUES = [{ code: 'fr', nom: 'Français', regle: 'fr-BE', ia: 'français' }, { code: 'en', nom: 'English', regle: 'en-GB', ia: 'anglais', essai: true },
-    { code: 'nl', nom: 'Nederlands', regle: 'nl-BE', ia: 'néerlandais', essai: true },
-    { code: 'de', nom: 'Deutsch', regle: 'de-DE', ia: 'allemand', guillemets: '„“', essai: true }];
+  const LANGUES = [{ code: 'fr', nom: 'Français', regle: 'fr-BE', ia: 'français' }, { code: 'en', nom: 'English', regle: 'en-GB', ia: 'anglais' },
+    { code: 'nl', nom: 'Nederlands', regle: 'nl-BE', ia: 'néerlandais' },
+    { code: 'de', nom: 'Deutsch', regle: 'de-DE', ia: 'allemand', guillemets: '„“' }];
   const connue = c => LANGUES.some(l => l.code === c);
   let code = 'fr', dico = {}, messages = {};
   const sources = new Map(); // texte affiché → texte français : pour ce qui se décide sur les mots (couleur d'une notification)
