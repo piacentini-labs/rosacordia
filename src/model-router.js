@@ -1,5 +1,6 @@
 'use strict';
 (function (root) {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const MIN = 60000, H = 3600000;
   const norm = m => String(m || '').toLowerCase().replace(/[._]/g, '-');
   const isStrategy = m => /^auto($|\/)/i.test(String(m || ''));
@@ -109,7 +110,7 @@
   function classifyTask(text, { agent = false, attachments = null } = {}) {
     const t = String(text || '').slice(0, 20000);
     const scores = { multimodal: 0, coding: 0, research: 0, chat: 0 }, hits = {};
-    for (const id of Object.keys(TASK_RULES)) for (const r of TASK_RULES[id]) {
+    for (const id of Object.keys(TASK_RULES)) for (const r of trad.mots && trad.mots(id) ? [...TASK_RULES[id], words(trad.mots(id), 2)] : TASK_RULES[id]) { // mots de la langue de l'interface en plus
       const m = t.match(r.re); if (m && m.length) { scores[id] += m.length * r.w; (hits[id] = hits[id] || []).push(...m.slice(0, 3).map(x => x.trim())); }
     }
     const att = Array.isArray(attachments) ? attachments : [];

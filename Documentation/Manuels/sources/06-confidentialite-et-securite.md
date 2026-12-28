@@ -1,12 +1,12 @@
 # Manuel de la confidentialité et de la sécurité
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
 Ce manuel dit sans détour **ce qui reste chez vous**, **ce qui sort de votre ordinateur**, et comment garder la main. Il complète la [politique de confidentialité](../../../PRIVACY.md).
 
 ## 1. Les principes
 
-- **Aucune télémétrie.** Rosacorde n'envoie aucune statistique d'usage ni aucun rapport d'erreur à son éditeur, et ne se met pas à jour tout seul.
+- **Aucune télémétrie.** Rosacordia n'envoie aucune statistique d'usage ni aucun rapport d'erreur à son éditeur, et ne se met pas à jour tout seul.
 - **Vos données sont chez vous.** Discussions, projets, mémoire et réglages sont stockés sur votre ordinateur.
 - **Vous décidez de ce qui sort.** Un contenu ne quitte l'ordinateur que lorsque vous utilisez une fonction qui a besoin d'un service extérieur.
 - **L'agent est confiné.** Il ne travaille que dans le dossier que vous lui donnez, avec les droits que vous lui accordez.
@@ -17,7 +17,7 @@ Ce manuel dit sans détour **ce qui reste chez vous**, **ce qui sort de votre or
 |---|---|---|
 | Discussions | stockage local de l'application | une discussion **éphémère** n'est jamais enregistrée |
 | Projets autonomes | dossier de votre choix | **Paramètres › Historique et stockage** |
-| Projets liés | leur dossier d'origine | Rosacorde n'en fait pas de copie |
+| Projets liés | leur dossier d'origine | Rosacordia n'en fait pas de copie |
 | Bibliothèque | références vers vos fichiers | pas de copie des fichiers |
 | Mémoire du projet | un fichier par mémoire | peut être exportée ou supprimée |
 | Tâches, rapports, médias | dossiers de données de l'application | un dossier par tâche, rapports par date |
@@ -32,9 +32,9 @@ Ce manuel dit sans détour **ce qui reste chez vous**, **ce qui sort de votre or
 |---|---|
 | Windows, installée | `%APPDATA%\rosacorde` et `%USERPROFILE%\.omniroute*` |
 | Linux, installée | `~/.config/rosacorde` et `~/.omniroute*` |
-| Portable | `Donnees-personnelles`, dans le dossier de Rosacorde |
+| Portable | `Donnees-personnelles`, dans le dossier de Rosacordia |
 
-> ℹ️ **À savoir.** Désinstaller Rosacorde **ne supprime pas** vos données : le dossier de données est à vous. Pour les effacer, supprimez-le vous-même après avoir fermé l'application.
+> ℹ️ **À savoir.** Désinstaller Rosacordia **ne supprime pas** vos données : le dossier de données est à vous. Pour les effacer, supprimez-le vous-même après avoir fermé l'application.
 
 ## 3. Ce qui peut sortir de votre ordinateur
 
@@ -48,7 +48,7 @@ Le tableau exact, adapté à *votre* configuration, se trouve dans **Paramètres
 | Transcription par un moteur extérieur | le fichier audio est envoyé (par exemple à OVHcloud) | vous ; la dictée de Windows reste locale |
 | Installation d'OmniRoute, ou ajout dans une version portable | téléchargements depuis nodejs.org et npm | vous |
 
-> ⚠️ **Attention : OmniRoute garde des journaux.** En discussion normale, OmniRoute peut conserver le contenu des échanges dans ses journaux d'appels. En discussion **éphémère**, chaque instance utilise une clé « sans journal ». Le fournisseur d'IA, lui, reste hors du contrôle de Rosacorde.
+> ⚠️ **Attention : OmniRoute garde des journaux.** En discussion normale, OmniRoute peut conserver le contenu des échanges dans ses journaux d'appels. En discussion **éphémère**, chaque instance utilise une clé « sans journal ». Le fournisseur d'IA, lui, reste hors du contrôle de Rosacordia.
 
 ![Confidentialité et données](images/param-confidentialite.png)
 
@@ -82,7 +82,7 @@ Elle n'est jamais enregistrée, utilise des clés sans journal, ne lance pas de 
 | Linux, installée, sans trousseau | votre compte sur cet ordinateur (clé locale) |
 | **Portable** | **toute personne qui possède le dossier `Donnees-personnelles`** |
 
-> ⚠️ **Attention : la version portable.** Pour fonctionner partout, elle garde la clé de déchiffrement avec les données. Ne publiez, n'envoyez et ne prêtez jamais son dossier. Pour donner Rosacorde à quelqu'un, donnez l'archive d'origine. Sur une clé USB, un support chiffré (BitLocker, LUKS) ajoute une protection en cas de perte. Rosacorde refuse de copier votre environnement dans un dossier suivi par Git.
+> ⚠️ **Attention : la version portable.** Pour fonctionner partout, elle garde la clé de déchiffrement avec les données. Ne publiez, n'envoyez et ne prêtez jamais son dossier. Pour donner Rosacordia à quelqu'un, donnez l'archive d'origine. Sur une clé USB, un support chiffré (BitLocker, LUKS) ajoute une protection en cas de perte. Rosacordia refuse de copier votre environnement dans un dossier suivi par Git.
 
 **Bons réflexes :**
 
@@ -101,12 +101,12 @@ Elle n'est jamais enregistrée, utilise des clés sans journal, ne lance pas de 
 
 ## 9. Vérifier un téléchargement
 
-Les fichiers de la version 0.2.0 **ne sont pas signés**. Comparez leur empreinte avec la ligne correspondante de `SHA256SUMS.txt`, publié sur la même page.
+Les fichiers de la version 0.3.0 **ne sont pas signés**. Comparez leur empreinte avec la ligne correspondante de `SHA256SUMS.txt`, publié sur la même page.
 
 Sous Windows, dans PowerShell :
 
 ```powershell
-Get-FileHash .\Rosacorde-0.2.0-Windows-portable.zip -Algorithm SHA256
+Get-FileHash .\Rosacordia-0.3.0-Windows-portable.zip -Algorithm SHA256
 ```
 
 Sous Linux, avec `SHA256SUMS.txt` dans le même dossier :

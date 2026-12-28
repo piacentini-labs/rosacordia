@@ -1,5 +1,6 @@
 'use strict';
 (function () {
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const W = typeof window !== 'undefined' ? window : globalThis;
   const doc = typeof document !== 'undefined' ? document : null;
   if (!doc || !W.freeModel || !W.freeModelLib) return;
@@ -14,21 +15,21 @@
     const sel = doc.getElementById('freeModelSel'); if (!sel) return;
     const act = R.activeId() || '', list = R.list().filter(p => p.enabled && p.targets.some(t => t.enabled !== false));
     sel.textContent = '';
-    const o0 = mk('option', null, 'Routage normal'); o0.value = ''; sel.appendChild(o0);
+    const o0 = mk('option', null, trad('Routage normal')); o0.value = ''; sel.appendChild(o0);
     for (const p of list) { const o = mk('option', null, '🆓 ' + p.name); o.value = p.id; sel.appendChild(o); }
     sel.value = list.some(p => p.id === act) ? act : '';
     const on = !!sel.value; sel.dataset.active = on ? '1' : '0';
     const p = on ? list.find(x => x.id === sel.value) : null;
     // Profil actif : le champ « Modèle » et le choix Auto / Manuel ne s'appliquent plus (le profil décide) — atténués et expliqués.
     const row = sel.closest ? sel.closest('.model-row') : null; if (row) row.classList.toggle('fm-on', on);
-    for (const id of ['model', 'routeMode']) { const e = doc.getElementById(id); if (!e) continue; if (on) { if (e.dataset.fmTitle === undefined) e.dataset.fmTitle = e.title || ''; e.title = 'Sans effet tant que le « Modèle libre » est actif : le profil choisit les cibles (Paramètres › Modèle libre).'; } else if (e.dataset.fmTitle !== undefined) { e.title = e.dataset.fmTitle; delete e.dataset.fmTitle; } }
-    sel.title = on && p ? 'Modèle libre actif : « ' + p.name + ' » — cibles : ' + p.targets.filter(t => t.enabled !== false).map(t => t.model).join(' → ') + '. Les conversations (hors agent) utilisent ce profil au lieu du routage automatique.'
-      : 'Modèle libre : utiliser un profil (vos cibles, vos instructions système, vos paramètres) à la place du routage automatique. « Routage normal » = comportement habituel. Se règle dans Paramètres › Modèle libre.';
+    for (const id of ['model', 'routeMode']) { const e = doc.getElementById(id); if (!e) continue; if (on) { if (e.dataset.fmTitle === undefined) e.dataset.fmTitle = e.title || ''; e.title = trad('Sans effet tant que le « Modèle libre » est actif : le profil choisit les cibles (Paramètres › Modèle libre).'); } else if (e.dataset.fmTitle !== undefined) { e.title = e.dataset.fmTitle; delete e.dataset.fmTitle; } }
+    sel.title = on && p ? trad('Modèle libre actif : « {0} » — cibles : {1}. Les conversations (hors agent) utilisent ce profil au lieu du routage automatique.', p.name, p.targets.filter(t => t.enabled !== false).map(t => t.model).join(' → '))
+      : trad('Modèle libre : utiliser un profil (vos cibles, vos instructions système, vos paramètres) à la place du routage automatique. « Routage normal » = comportement habituel. Se règle dans Paramètres › Modèle libre.');
   }
   const selEl = doc.getElementById('freeModelSel');
   if (selEl) selEl.onchange = () => {
-    try { R.setActive(selEl.value || null); say(selEl.value ? 'Modèle libre activé : « ' + (R.getActive() || {}).name + ' ». Les prochaines conversations l’utilisent (hors agent).' : 'Routage normal rétabli.'); }
-    catch (e) { say('Modèle libre : ' + errText(e)); }
+    try { R.setActive(selEl.value || null); say(selEl.value ? trad('Modèle libre activé : « {0} ». Les prochaines conversations l’utilisent (hors agent).', (R.getActive() || {}).name) : trad('Routage normal rétabli.')); }
+    catch (e) { say(trad('Modèle libre : {0}', errText(e))); }
     paintSelector();
   };
   R.onChange(paintSelector); if (R.onLoad) R.onLoad(paintSelector); paintSelector();

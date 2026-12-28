@@ -10,6 +10,6 @@ labels: anomalie
 
 **Ce qui s'est passé** (message exact)
 
-**Version de Rosacorde et de Windows**
+**Version de Rosacordia et de Windows**
 
 Ne joignez jamais de clé d'API, de discussion privée ni de chemin personnel.

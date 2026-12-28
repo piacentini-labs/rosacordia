@@ -1,4 +1,5 @@
 'use strict';
+const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
 // ===== MOTEURS LOCAUX SOUS LINUX : même interface que win-media.js, avec les outils libres du système S'ILS SONT INSTALLÉS =====
 //   OCR : tesseract (paquets tesseract-ocr, tesseract-ocr-fra) ; voix : espeak-ng (paquet espeak-ng).
 //   Transcription : aucun équivalent hors ligne fourni par le système → les autres moteurs « audio » (Whisper…) prennent le relais.
@@ -13,7 +14,7 @@ function createLinuxMedia({ run = null, tmpDir = os.tmpdir() } = {}) {
     if (caps && !force) return caps;
     const ocrL = await exec('tesseract', ['--list-langs'], { ms: 10000 }).then(o => o.split('\n').slice(1).map(s => s.trim()).filter(s => s && s !== 'osd'), () => []);
     const voices = await exec('espeak-ng', ['--voices'], { ms: 10000 }).then(o => o.split('\n').slice(1).map(l => l.trim().split(/\s+/)).filter(c => c.length > 3).map(c => ({ name: c[3], culture: c[1], gender: /F$/.test(c[2]) ? 'Female' : 'Male' })), () => []);
-    voices.sort((a, b) => /^fr/.test(b.culture) - /^fr/.test(a.culture));
+    const l = trad.code ? trad.code() : 'fr'; voices.sort((a, b) => b.culture.startsWith(l) - a.culture.startsWith(l));
     return (caps = { ocr: ocrL, voices, recognizers: [], ...(ocrL.length || voices.length ? {} : { error: 'tesseract et espeak-ng ne sont pas installés' }) });
   }
   async function ocr(image, ext = 'png', { lang = '' } = {}) {

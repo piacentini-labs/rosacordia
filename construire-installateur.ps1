@@ -1,4 +1,4 @@
-﻿# ===== Construction des versions Windows de Rosacorde =====
+﻿# ===== Construction des versions Windows de Rosacordia =====
 # Conservé pour les habitudes : l'outil commun à Windows et Linux est outils-construction/construire.js (voir BUILD.md).
 #   -Format portable (par défaut), sans-exe ou nsis. Les fichiers sont produits dans « distributions ».
 param([ValidateSet('portable', 'sans-exe', 'nsis')][string]$Format = 'portable')

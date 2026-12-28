@@ -1,8 +1,8 @@
-# Construction de Rosacorde sur GitHub (machines fournies par GitHub). Ce workflow NE SIGNE RIEN :
+# Construction de Rosacordia sur GitHub (machines fournies par GitHub). Ce workflow NE SIGNE RIEN :
 # il lance les tests sous Windows et Linux, puis vérifie que toutes les distributions se construisent. Il NE PUBLIE RIEN : la release contient
 # les fichiers essayés par le mainteneur (voir BUILD.md, § 4).
 # Il se lance à la main (onglet Actions), en poussant une étiquette de version (v0.2.0) ou à l'ouverture d'une demande de fusion vers main (vérification exigée avant fusion).
-name: Construire Rosacorde
+name: Construire Rosacordia
 
 on:
   workflow_dispatch:
@@ -89,8 +89,8 @@ jobs:
       - name: Conserver les fichiers (non signés)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rosacorde-non-signe-${{ matrix.nom }}
-          path: distributions/Rosacorde-*
+          name: rosacordia-non-signe-${{ matrix.nom }}
+          path: distributions/Rosacordia-*
           if-no-files-found: error
           retention-days: 30
 
@@ -113,7 +113,7 @@ jobs:
       - name: Réunir les fichiers et calculer les empreintes SHA-256
         run: |
           mkdir -p distributions
-          for n in windows linux; do gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "rosacorde-non-signe-$n" --dir distributions; done
+          for n in windows linux; do gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "rosacordia-non-signe-$n" --dir distributions; done
           node outils-construction/construire.js sommes
       - name: Conserver les empreintes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

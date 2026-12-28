@@ -1,8 +1,8 @@
 # Guide des modèles locaux et distants
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
-Ce guide explique d'où viennent les réponses de Rosacorde, comment brancher une IA installée sur votre ordinateur ou un service sur Internet, et comment Rosacorde choisit entre elles.
+Ce guide explique d'où viennent les réponses de Rosacordia, comment brancher une IA installée sur votre ordinateur ou un service sur Internet, et comment Rosacordia choisit entre elles.
 
 ## 1. Les mots à connaître
 
@@ -12,11 +12,11 @@ Ce guide explique d'où viennent les réponses de Rosacorde, comment brancher un
 | **Fournisseur** | l'entreprise ou le programme qui héberge des modèles |
 | **Local** | tourne sur *votre* ordinateur : vos textes n'en sortent pas |
 | **Distant** | tourne chez un fournisseur sur Internet : votre demande lui est envoyée |
-| **OmniRoute** | programme compagnon, installé sur votre ordinateur, qui relie Rosacorde à de nombreux fournisseurs distants |
+| **OmniRoute** | programme compagnon, installé sur votre ordinateur, qui relie Rosacordia à de nombreux fournisseurs distants |
 | **Instance** | un exemplaire d'OmniRoute avec son port, ses données et ses clés propres (OmniRoute A, B…) |
 | **Clé d'API** | un « mot de passe » fourni par un fournisseur pour utiliser son service |
 
-> ℹ️ **À savoir.** Rosacorde ne contient aucun modèle d'IA. Il en pilote : ceux d'OmniRoute (distants), ceux de serveurs locaux que vous installez, et quelques moteurs gratuits pour les images, la voix et la transcription.
+> ℹ️ **À savoir.** Rosacordia ne contient aucun modèle d'IA. Il en pilote : ceux d'OmniRoute (distants), ceux de serveurs locaux que vous installez, et quelques moteurs gratuits pour les images, la voix et la transcription.
 
 ## 2. Local ou distant : comment choisir ?
 
@@ -34,7 +34,7 @@ Ce sont des tendances générales ; elles varient d'un modèle à l'autre.
 1. Vérifiez dans **Paramètres › Démarrage et dépannage** si OmniRoute est installé.
 2. S'il manque, installez Node.js, puis tapez dans PowerShell (Windows) ou un terminal (Linux) : `npm install -g omniroute`. En version portable, vous pouvez aussi le placer dans le dossier (voir § 3.2).
 3. Ouvrez **Paramètres › OmniRoute**. La carte **OmniRoute A** montre son port (20128 par défaut), sa disponibilité et ses comptes.
-4. Cliquez **▶ Démarrer**, puis **↻ Vérifier**. Rosacorde surveille ensuite l'instance et la relance seule en cas de panne (trois fois au plus par période de dix minutes).
+4. Cliquez **▶ Démarrer**, puis **↻ Vérifier**. Rosacordia surveille ensuite l'instance et la relance seule en cas de panne (trois fois au plus par période de dix minutes).
 
 ![La rubrique OmniRoute](images/param-omniroute.png)
 
@@ -52,9 +52,9 @@ Dans **Paramètres › OmniRoute › Ajouter une instance OmniRoute**, le port p
 | Données des autres instances | `.omniroute-<port>`, au même endroit | `Donnees-personnelles/omniroute/.omniroute-<port>` |
 | Programme OmniRoute | celui de l'ordinateur | celui du dossier `moteur` s'il existe, sinon celui de l'ordinateur |
 
-- **Sous Windows**, les instances lancées par Rosacorde s'arrêtent quand vous le fermez.
+- **Sous Windows**, les instances lancées par Rosacordia s'arrêtent quand vous le fermez.
 - **Sous Linux**, elles continuent après la fermeture. Arrêtez-les dans **Paramètres › OmniRoute** avant de déplacer une version portable.
-- **Sous Linux**, Rosacorde cherche OmniRoute dans `/usr`, `/usr/local`, `~/.npm-global`, `~/.local`, nvm, fnm et Volta.
+- **Sous Linux**, Rosacordia cherche OmniRoute dans `/usr`, `/usr/local`, `~/.npm-global`, `~/.local`, nvm, fnm et Volta.
 
 **Placer OmniRoute dans une version portable.** Lancez `Ajouter-OmniRoute.bat` (Windows) ou `./ajouter-omniroute.sh` (Linux). Le script télécharge Node.js (empreinte vérifiée) et OmniRoute dans `moteur` : environ 3 Go, Internet nécessaire une fois. Rien n'est installé sur l'ordinateur. `moteur` est propre à chaque système : un dossier utilisé sous Windows et sous Linux a besoin des deux.
 
@@ -76,7 +76,7 @@ Dans **Paramètres › OmniRoute › Fournisseurs gratuits sans compte**, vous p
 | OVHcloud AI Endpoints | discussion, analyse d'images, images, transcription | 2 demandes par minute et par modèle |
 | UncloseAI | discussion (plus lent) | non publiée |
 
-Les limites valent pour l'ordinateur entier. Quand l'une est atteinte, Rosacorde passe à un autre modèle ou à une autre ressource.
+Les limites valent pour l'ordinateur entier. Quand l'une est atteinte, Rosacordia passe à un autre modèle ou à une autre ressource.
 
 > ⚠️ **Attention.** Ces services reçoivent le texte (et les images jointes) de vos demandes : **n'y envoyez rien de confidentiel**. Une discussion éphémère évite les traces sur votre ordinateur, pas chez le service.
 
@@ -84,7 +84,7 @@ Les limites valent pour l'ordinateur entier. Quand l'une est atteinte, Rosacorde
 
 1. Créez un compte chez le fournisseur et obtenez une clé d'API.
 2. Dans **Paramètres › Comptes et clés API**, ajoutez la clé. Elle est chiffrée et n'est plus jamais réaffichée (voir § 4.3).
-3. Vous pouvez ajouter **plusieurs comptes** d'un même fournisseur : en cas de quota atteint, de limite de débit ou de clé refusée, Rosacorde passe au compte suivant et l'indique dans l'activité. Un second compte n'apporte que la capacité réelle de ce compte.
+3. Vous pouvez ajouter **plusieurs comptes** d'un même fournisseur : en cas de quota atteint, de limite de débit ou de clé refusée, Rosacordia passe au compte suivant et l'indique dans l'activité. Un second compte n'apporte que la capacité réelle de ce compte.
 
 ![Comptes et clés API](images/param-cles.png)
 
@@ -105,7 +105,7 @@ Les limites valent pour l'ordinateur entier. Quand l'une est atteinte, Rosacorde
 
 1. Installez et démarrez le serveur local de votre choix, en suivant sa propre documentation.
 2. Dans **Paramètres › IA locale**, cliquez **🔍 Détecter les serveurs locaux**, puis **Ajouter** pour celui qui est trouvé.
-3. Une fois ajouté, il devient un **fournisseur de secours** : Rosacorde l'utilise dans l'ordre de priorité, sans clé, et affiche dans l'activité le modèle réellement utilisé.
+3. Une fois ajouté, il devient un **fournisseur de secours** : Rosacordia l'utilise dans l'ordre de priorité, sans clé, et affiche dans l'activité le modèle réellement utilisé.
 
 Vous pouvez aussi ajouter un fournisseur à la main dans **Paramètres › Fournisseurs** : choisissez **LOCAL (sur cette machine)** ou **DISTANT (avec clé)**, donnez le nom, l'adresse de base (par exemple `http://localhost:11434/v1` pour Ollama), le modèle par défaut, puis **Tester**. La compatibilité n'est jamais supposée : utilisez toujours « Tester ».
 
@@ -113,13 +113,13 @@ Vous pouvez aussi ajouter un fournisseur à la main dans **Paramètres › Fourn
 
 ![Les fournisseurs](images/param-fournisseurs.png)
 
-## 6. Comment Rosacorde choisit un modèle
+## 6. Comment Rosacordia choisit un modèle
 
 ### 6.1 Automatique ou manuel
 
 Sous la saisie, le sélecteur **Auto / Manuel** décide :
 
-- **Auto** : Rosacorde essaie le modèle choisi et, s'il échoue (quota, modèle invalide…), passe à la ressource suivante ;
+- **Auto** : Rosacordia essaie le modèle choisi et, s'il échoue (quota, modèle invalide…), passe à la ressource suivante ;
 - **Manuel** : uniquement le modèle choisi, sans remplacement silencieux.
 
 ### 6.2 L'ordre de continuité

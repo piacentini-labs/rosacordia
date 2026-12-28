@@ -1,4 +1,4 @@
-# Contribuer à Rosacorde
+# Contribuer à Rosacordia
 
 Merci de votre intérêt. Le projet est sous **GPL-3.0** : en proposant une contribution, vous acceptez qu'elle soit distribuée sous cette licence. Les signalements de problèmes et les suggestions sont bienvenus dès la publication.
 

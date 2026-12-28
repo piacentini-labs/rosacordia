@@ -1,6 +1,6 @@
 # Logo Piacentini Labs
 
-Identité visuelle de l'éditeur **Piacentini Labs** (https://github.com/piacentini-labs). Elle est distincte de celle de Rosacorde (dossiers voisins) et de toute identité personnelle.
+Identité visuelle de l'éditeur **Piacentini Labs** (https://github.com/piacentini-labs). Elle est distincte de celle de Rosacordia (dossiers voisins) et de toute identité personnelle.
 
 | Fichier | Usage |
 |---|---|
@@ -11,4 +11,4 @@ Identité visuelle de l'éditeur **Piacentini Labs** (https://github.com/piacent
 
 Les déclinaisons sont obtenues par recadrage et redimensionnement de l'image d'origine ; le médaillon n'est jamais redessiné.
 
-Comme pour le nom Rosacorde, ce logo identifie l'éditeur : il n'est pas concédé avec la licence GPL-3.0 du code (voir [NOTICE-BRAND](../../../NOTICE-BRAND.md)).
+Comme pour le nom Rosacordia, ce logo identifie l'éditeur : il n'est pas concédé avec la licence GPL-3.0 du code (voir [NOTICE-BRAND](../../../NOTICE-BRAND.md)).

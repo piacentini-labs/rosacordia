@@ -3,14 +3,15 @@
 // L'écran principal ne reçoit qu'un petit voyant et un bouton ⚙ ; tout le détail est dans les Paramètres.
 (function () {
   'use strict';
+  const trad = globalThis.trad || Object.assign((s, ...a) => s.replace(/\{(\d+)\}/g, (m, i) => (+i < a.length ? String(a[i]) : m)), { source: t => t, regle: r => r, msg: t => t, demande: () => null });
   const CC = { omni: null, keys: null, perms: [], tasks: [], at: 0 };
   try { CC.selectedTaskId = localStorage.getItem('selectedTaskId') || null; } catch {} // tâche sélectionnée (liste Tâches › Ouvrir)
   const LV = { ok: 0, attention: 1, warning: 2, error: 3, critical: 4 };
   const SYM = ['●', '●', '▲', '●', '▲'];
-  const LVNAME = ['normal', 'attention', 'avertissement', 'problème important', 'problème critique'];
-  const fmtTime = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('fr-BE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
-  const KSTAT = { ok: ['OK', 'ok'], unknown: ['non testée', 'attention'], cooldown: ['en pause', 'warning'], quota: ['quota atteint', 'warning'], rate_limit: ['limite de débit', 'warning'], invalid: ['refusée', 'error'], disabled: ['désactivée', 'attention'], error: ['erreur', 'warning'] };
-  const RES_STATUS = { disabled: 'désactivé', invalid: 'clé refusée', quota_exhausted: 'quota épuisé', quota: 'quota (en pause)', rate_limit: 'limite de débit', cooldown: 'en pause', provider_disabled: 'fournisseur désactivé', ok: 'disponible', unknown: 'non testé' };
+  const LVNAME = [trad('normal'), trad('attention'), trad('avertissement'), trad('problème important'), trad('problème critique')];
+  const fmtTime = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString(trad.regle('fr-BE'), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+  const KSTAT = { ok: ['OK', 'ok'], unknown: [trad('non testée'), 'attention'], cooldown: [trad('en pause'), 'warning'], quota: [trad('quota atteint'), 'warning'], rate_limit: [trad('limite de débit'), 'warning'], invalid: [trad('refusée'), 'error'], disabled: [trad('désactivée'), 'attention'], error: [trad('erreur'), 'warning'] };
+  const RES_STATUS = { disabled: trad('désactivé'), invalid: trad('clé refusée'), quota_exhausted: trad('quota épuisé'), quota: trad('quota (en pause)'), rate_limit: trad('limite de débit'), cooldown: trad('en pause'), provider_disabled: trad('fournisseur désactivé'), ok: trad('disponible'), unknown: trad('non testé') };
 
   async function refresh() {
     try { if (api.omniStatus) CC.omni = await api.omniStatus(); } catch {}
@@ -32,7 +33,7 @@
     const items = [];
     const o = CC.omni;
     const insts = (CC.instances || []).filter(i => i.enabled);
-    if ((CC.instances || []).length && !insts.length) items.push({ id: 'omni', label: 'OmniRoute', lv: LV.critical, text: 'aucune instance activée', hint: 'Paramètres › OmniRoute : activez au moins une instance.' });
+    if ((CC.instances || []).length && !insts.length) items.push({ id: 'omni', label: 'OmniRoute', lv: LV.critical, text: trad('aucune instance activée'), hint: trad('Paramètres › OmniRoute : activez au moins une instance.') });
     else if (insts.length && typeof instanceStatus === 'function') {
       // Une ligne PAR instance OmniRoute activée (A, B, C…), chacune avec son état réel. Critique seulement si AUCUNE
       // instance n'est utilisable ; une instance arrêtée parmi d'autres utilisables est un problème, pas un blocage.
@@ -40,47 +41,47 @@
       const anyUsable = rows.some(r => r.s.usable);
       for (const { i, s } of rows) {
         const lv = s.code === 'stopped' && !anyUsable ? LV.critical : (!anyUsable && s.level < LV.error && s.code !== 'starting' && s.code !== 'unknown' ? LV.error : s.level);
-        items.push({ id: i.primary ? 'omni' : 'omni-' + i.id, label: i.name + ' — ' + i.port, lv, text: s.text, hint: s.code === 'stopped' ? 'Paramètres › OmniRoute › Démarrer.' : s.code === 'nokey' ? 'Paramètres › OmniRoute : activez ou ajoutez une clé pour cette instance.' : '' });
+        items.push({ id: i.primary ? 'omni' : 'omni-' + i.id, label: i.name + ' — ' + i.port, lv, text: s.text, hint: s.code === 'stopped' ? trad('Paramètres › OmniRoute › Démarrer.') : s.code === 'nokey' ? trad('Paramètres › OmniRoute : activez ou ajoutez une clé pour cette instance.') : '' });
       }
     }
-    else if (!o) items.push({ id: 'omni', label: 'OmniRoute', lv: LV.attention, text: 'surveillance non disponible (redémarrer l’app après mise à jour)' });
+    else if (!o) items.push({ id: 'omni', label: 'OmniRoute', lv: LV.attention, text: trad('surveillance non disponible (redémarrer l’app après mise à jour)') });
     else {
       const map = {
-        ok: [LV.ok, 'fonctionnel' + (o.models ? ' — ' + o.models + ' modèles' : '')],
-        auth: [LV.warning, 'répond, mais ' + (o.detail || 'clé refusée')],
-        starting: [LV.attention, 'démarrage en cours…'],
-        unknown: [LV.attention, 'vérification en cours…'],
-        unavailable: [LV.error, 'démarré mais indisponible (' + (o.detail || '?') + ')'],
-        stopped: [LV.critical, 'arrêté' + (o.lastLaunchError ? ' — ' + o.lastLaunchError : (o.autostart ? '' : ' — démarrage automatique désactivé'))]
+        ok: [LV.ok, trad('fonctionnel') + (o.models ? trad(' — {0} modèles', o.models) : '')],
+        auth: [LV.warning, trad('répond, mais {0}', o.detail || trad('clé refusée'))],
+        starting: [LV.attention, trad('démarrage en cours…')],
+        unknown: [LV.attention, trad('vérification en cours…')],
+        unavailable: [LV.error, trad('démarré mais indisponible ({0})', o.detail || '?')],
+        stopped: [LV.critical, trad('arrêté{0}', o.lastLaunchError ? ' — ' + o.lastLaunchError : (o.autostart ? '' : trad(' — démarrage automatique désactivé')))]
       };
       const [lv, text] = map[o.state] || [LV.attention, o.state];
-      items.push({ id: 'omni', label: 'OmniRoute', lv, text, hint: o.state === 'stopped' ? 'Cliquez « Démarrer OmniRoute ».' : '' });
+      items.push({ id: 'omni', label: 'OmniRoute', lv, text, hint: o.state === 'stopped' ? trad('Cliquez « Démarrer OmniRoute ».') : '' });
     }
     const keys = (CC.keys && CC.keys.keys) || [];
     const legacy = !!($('key') && $('key').value.trim());
-    if (!keys.length) items.push({ id: 'keys', label: 'Clés API', lv: legacy ? LV.attention : LV.critical, text: legacy ? 'clé saisie en clair (non chiffrée)' : 'aucune clé enregistrée', hint: 'Paramètres › Comptes et clés API.' });
+    if (!keys.length) items.push({ id: 'keys', label: trad('Clés API'), lv: legacy ? LV.attention : LV.critical, text: legacy ? trad('clé saisie en clair (non chiffrée)') : trad('aucune clé enregistrée'), hint: trad('Paramètres › Comptes et clés API.') });
     else {
       const usable = keys.filter(k => k.enabled && ['ok', 'unknown'].includes(k.status));
       const bad = keys.filter(k => !['ok', 'unknown', 'disabled'].includes(k.status));
       const lv = !usable.length ? LV.error : bad.length ? LV.warning : LV.ok;
-      items.push({ id: 'keys', label: 'Clés API', lv, text: usable.length + '/' + keys.filter(k => k.enabled).length + ' utilisable(s)' });
+      items.push({ id: 'keys', label: trad('Clés API'), lv, text: usable.length + '/' + keys.filter(k => k.enabled).length + ' utilisable(s)' });
       for (const k of keys.filter(x => x.enabled)) {
         const [t, l] = KSTAT[k.status] || [k.status, 'attention'];
         const pvo = (CC.keys.providers || []).find(p => p.id === k.providerId) || {};
         const pv = pvo.family === 'omniroute' && pvo.instanceLabel ? 'OmniRoute ' + pvo.instanceLabel : (pvo.label || k.providerId);
-        items.push({ id: 'key-' + k.id, label: '  ' + k.account + ' (' + pv + ')', lv: LV[l], text: t + (k.cooldownUntil ? ' — reprise vers ' + new Date(k.cooldownUntil).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) : '') + (k.quotaNote ? ' — ' + k.quotaNote : ''), sub: true });
+        items.push({ id: 'key-' + k.id, label: '  ' + k.account + ' (' + pv + ')', lv: LV[l], text: t + (k.cooldownUntil ? trad(' — reprise vers {0}', new Date(k.cooldownUntil).toLocaleTimeString(trad.regle('fr-BE'), { hour: '2-digit', minute: '2-digit' })) : '') + (k.quotaNote ? ' — ' + k.quotaNote : ''), sub: true });
       }
     }
     const resumable = (CC.tasks || []).filter(t => ['interrupted', 'paused', 'stopped', 'waiting_human', 'running'].includes(t.status));
-    items.push({ id: 'agent', label: 'Agent autonome', lv: (typeof agentRun !== 'undefined' && agentRun) ? LV.ok : resumable.length ? LV.warning : LV.ok, text: (typeof agentRun !== 'undefined' && agentRun) ? 'tâche en cours' : resumable.length ? resumable.length + ' tâche(s) à reprendre' : 'prêt' });
+    items.push({ id: 'agent', label: trad('Agent autonome'), lv: (typeof agentRun !== 'undefined' && agentRun) ? LV.ok : resumable.length ? LV.warning : LV.ok, text: (typeof agentRun !== 'undefined' && agentRun) ? trad('tâche en cours') : resumable.length ? trad('{0} tâche(s) à reprendre', resumable.length) : trad('prêt') });
     let storageOk = true; try { localStorage.setItem('__cc', '1'); localStorage.removeItem('__cc'); } catch { storageOk = false; }
-    items.push({ id: 'storage', label: 'Stockage', lv: storageOk ? LV.ok : LV.error, text: storageOk ? 'OK' : 'écriture impossible (historique non sauvegardé)' });
+    items.push({ id: 'storage', label: trad('Stockage'), lv: storageOk ? LV.ok : LV.error, text: storageOk ? 'OK' : trad('écriture impossible (historique non sauvegardé)') });
     const d = typeof lastDiag !== 'undefined' ? lastDiag : null;
-    items.push({ id: 'test', label: 'Dernier test', lv: !d ? LV.attention : d.ok ? LV.ok : LV.error, text: !d ? 'aucun test dans cette session' : (d.ok ? 'OK' : 'échec') + ' (HTTP ' + (d.status || '—') + (d.ms != null ? ', ' + d.ms + ' ms' : '') + (d.account ? ', ' + d.account : '') + ')' });
-    if ((CC.perms || []).length) items.push({ id: 'perms', label: 'Dossiers autorisés', lv: LV.ok, text: CC.perms.length + ' hors racine' });
+    items.push({ id: 'test', label: trad('Dernier test'), lv: !d ? LV.attention : d.ok ? LV.ok : LV.error, text: !d ? trad('aucun test dans cette session') : (d.ok ? 'OK' : trad('échec')) + ' (HTTP ' + (d.status || '—') + (d.ms != null ? ', ' + d.ms + ' ms' : '') + (d.account ? ', ' + d.account : '') + ')' });
+    if ((CC.perms || []).length) items.push({ id: 'perms', label: trad('Dossiers autorisés'), lv: LV.ok, text: trad('{0} hors racine', CC.perms.length) });
     if (CC.maint) {
       const open = (CC.maint.tasks || []).filter(t => t.status !== 'résolue'); const L = CC.maint.last;
-      items.push({ id: 'maint', label: 'Maintenance', lv: open.length ? LV.warning : LV.ok, text: CC.maint.running ? 'diagnostic en cours…' : open.length ? open.length + ' tâche(s) de maintenance ouverte(s)' : L ? 'dernier diagnostic ' + fmtTime(L.startedAt) + (L.problems && L.problems.length ? '' : ' — aucun problème') : 'aucun diagnostic (Paramètres › Maintenance)', hint: open.length ? 'Paramètres › Maintenance.' : '' });
+      items.push({ id: 'maint', label: trad('Maintenance'), lv: open.length ? LV.warning : LV.ok, text: CC.maint.running ? trad('diagnostic en cours…') : open.length ? trad('{0} tâche(s) de maintenance ouverte(s)', open.length) : L ? trad('dernier diagnostic {0}{1}', fmtTime(L.startedAt), L.problems && L.problems.length ? '' : trad(' — aucun problème')) : trad('aucun diagnostic (Paramètres › Maintenance)'), hint: open.length ? trad('Paramètres › Maintenance.') : '' });
     }
     const top = items.filter(i => !i.sub).reduce((m, i) => Math.max(m, i.lv), 0);
     return { items, top };
@@ -91,8 +92,8 @@
   function mountIndicator() {
     const bar = document.querySelector('.top-actions');
     if (!bar || document.getElementById('ccHealth')) return;
-    btn = el('button', 'cc-health', '●'); btn.id = 'ccHealth'; btn.setAttribute('aria-label', 'Santé du système');
-    const gear = el('button', 'refresh cc-gear', '⚙'); gear.id = 'ccSettings'; gear.title = 'Paramètres'; gear.setAttribute('aria-label', 'Paramètres');
+    btn = el('button', 'cc-health', '●'); btn.id = 'ccHealth'; btn.setAttribute('aria-label', trad('Santé du système'));
+    const gear = el('button', 'refresh cc-gear', '⚙'); gear.id = 'ccSettings'; gear.title = trad('Paramètres'); gear.setAttribute('aria-label', trad('Paramètres'));
     bar.insertBefore(gear, bar.firstChild); bar.insertBefore(btn, bar.firstChild);
     btn.onclick = e => { e.stopPropagation(); pop ? closePop() : openPop(); };
     gear.onclick = () => openSettings('health');
@@ -103,7 +104,7 @@
     if (!btn) return;
     const h = health();
     btn.textContent = SYM[h.top]; btn.dataset.level = String(h.top);
-    btn.title = 'Santé du système : ' + LVNAME[h.top] + '\n' + h.items.filter(i => !i.sub).map(i => i.label + ' : ' + i.text).join('\n');
+    btn.title = trad('Santé du système : {0}\n{1}', LVNAME[h.top], h.items.filter(i => !i.sub).map(i => i.label + ' : ' + i.text).join('\n'));
     if (pop) fillPop();
   }
   function line(i) {
@@ -112,51 +113,54 @@
     r.append(s, el('span', 'cc-lbl', i.label.trim()), el('span', 'cc-txt', i.text));
     return r;
   }
-  function openPop() { pop = el('div', 'cc-pop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Santé du système'); document.body.appendChild(pop); fillPop(); refresh(); }
+  function openPop() { pop = el('div', 'cc-pop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', trad('Santé du système')); document.body.appendChild(pop); fillPop(); refresh(); }
   function closePop() { if (pop) pop.remove(); pop = null; }
   function fillPop() {
     const h = health(); pop.innerHTML = '';
     const hd = el('div', 'cc-pop-h'); const s = el('span', 'cc-sym', SYM[h.top]); s.dataset.level = String(h.top);
-    hd.append(s, el('b', null, ' Santé du système — ' + LVNAME[h.top])); pop.appendChild(hd);
+    hd.append(s, el('b', null, trad(' Santé du système — {0}', LVNAME[h.top]))); pop.appendChild(hd);
     h.items.forEach(i => pop.appendChild(line(i)));
     const row = el('div', 'cc-pop-actions');
-    const re = el('button', null, '↻ Revérifier'); re.onclick = async () => { re.disabled = true; try { if (api.omniCheck) CC.omni = await api.omniCheck(); } catch {} await refresh(); re.disabled = false; };
+    const re = el('button', null, trad('↻ Revérifier')); re.onclick = async () => { re.disabled = true; try { if (api.omniCheck) CC.omni = await api.omniCheck(); } catch {} await refresh(); re.disabled = false; };
     row.appendChild(re);
-    if (CC.omni && CC.omni.state === 'stopped' && api.omniStart) { const st = el('button', null, '▶ Démarrer OmniRoute'); st.onclick = () => startOmni(st); row.appendChild(st); }
-    const det = el('button', null, 'Détails…'); det.onclick = () => { closePop(); openSettings('health'); };
+    if (CC.omni && CC.omni.state === 'stopped' && api.omniStart) { const st = el('button', null, trad('▶ Démarrer OmniRoute')); st.onclick = () => startOmni(st); row.appendChild(st); }
+    const det = el('button', null, trad('Détails…')); det.onclick = () => { closePop(); openSettings('health'); };
     row.appendChild(det); pop.appendChild(row);
     const r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, window.innerWidth - r.right - 4) + 'px';
   }
   async function startOmni(b) {
-    if (b) { b.disabled = true; b.textContent = 'Démarrage…'; }
-    try { CC.omni = await api.omniStart(); notify('OmniRoute : ' + CC.omni.state + (CC.omni.detail ? ' — ' + CC.omni.detail : '')); }
-    catch (e) { notify('Démarrage impossible : ' + cleanErr(e)); }
+    if (b) { b.disabled = true; b.textContent = trad('Démarrage…'); }
+    try { CC.omni = await api.omniStart(); notify(trad('OmniRoute : {0}{1}', CC.omni.state, CC.omni.detail ? ' — ' + CC.omni.detail : '')); }
+    catch (e) { notify(trad('Démarrage impossible : {0}', cleanErr(e))); }
     await refresh(); if (cur) render(cur);
   }
 
   // ---- paramètres (fenêtre dédiée, n'utilise pas .modal-overlay : les confirmations de l'agent restent possibles)
   const SECTIONS = [
-    ['health', 'Santé du système'], ['general', 'Général'], ['models', 'Modèles IA'], ['resview', 'Ressources / OmniRoute'], ['resources', 'Ressources'], ['providers', 'Fournisseurs'], ['keys', 'Comptes et clés API'], ['routing', 'Routage'], ['quotas', 'Comptes et quotas'],
-    ['agent', 'Agent autonome'], ['perms', 'Fichiers et permissions'], ['storage', 'Historique et stockage'], ['image', 'Image'], ['video', 'Vidéo'], ['voice', 'Audio et voix'], ['avatar', 'Avatar'],
-    ['omni', 'OmniRoute'], ['local', 'IA locale'], ['maintenance', 'Maintenance'], ['advanced', 'Avancé']
+    ['health', trad('Santé du système')], ['general', trad('Général')], ['models', trad('Modèles IA')], ['resview', trad('Ressources / OmniRoute')], ['resources', trad('Ressources')], ['providers', trad('Fournisseurs')], ['keys', trad('Comptes et clés API')], ['routing', trad('Routage')], ['quotas', trad('Comptes et quotas')],
+    ['agent', trad('Agent autonome')], ['perms', trad('Fichiers et permissions')], ['storage', trad('Historique et stockage')], ['image', trad('Image')], ['video', trad('Vidéo')], ['voice', trad('Audio et voix')], ['avatar', trad('Avatar')],
+    ['omni', 'OmniRoute'], ['local', trad('IA locale')], ['maintenance', trad('Maintenance')], ['advanced', trad('Avancé')]
   ];
   // Navigation regroupée : les intitulés de catégorie ne changent pas ; elles sont seulement rangées sous un titre de groupe.
   // Une catégorie inconnue de cette table (ajoutée par un autre script via ccRegisterSection) va dans le groupe qu'il indique, sinon « Système ».
-  const NAV_GROUPS = [['state', 'État'], ['ui', 'Interface'], ['ai', 'Intelligence'], ['res', 'Ressources'], ['media', 'Médias'], ['system', 'Système']];
+  const NAV_GROUPS = [['state', trad('État')], ['ui', trad('Interface')], ['ai', trad('Intelligence')], ['res', trad('Ressources')], ['media', trad('Médias')], ['system', trad('Système')]];
   const SEC_GROUP = { health: 'state', general: 'ui', models: 'ai', routing: 'ai', agent: 'ai', resview: 'res', resources: 'res', providers: 'res', keys: 'res', quotas: 'res', omni: 'res', local: 'res', image: 'media', video: 'media', voice: 'media', avatar: 'media', perms: 'system', storage: 'system', maintenance: 'system', advanced: 'system' };
   let ov = null, body = null, cur = null;
   let instBusy = false; // une action d'instance (démarrer/arrêter) est en cours : ne pas reconstruire la page sous le bouton
-  function openSettings(sec = 'health') {
-    if (ov) { render(sec); return; }
-    ov = el('div', 'cc-overlay');
-    const box = el('div', 'cc-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Paramètres');
-    const nav = el('nav', 'cc-nav'); nav.appendChild(el('div', 'cc-nav-h', '⚙ Paramètres'));
+  function fillNav(nav) {
+    const y = nav.scrollTop; nav.textContent = ''; nav.appendChild(el('div', 'cc-nav-h', trad('⚙ Paramètres')));
     for (const [g, gLabel] of NAV_GROUPS) {
       const items = SECTIONS.filter(([id]) => (SEC_GROUP[id] || 'system') === g); if (!items.length) continue;
       nav.appendChild(el('div', 'cc-nav-g', gLabel));
-      for (const [id, label] of items) { const b = el('button', 'cc-nav-i', label); b.dataset.sec = id; b.onclick = () => render(id); nav.appendChild(b); }
+      for (const [id, label] of items) { const b = el('button', 'cc-nav-i' + (id === cur ? ' on' : ''), trad(label)); b.dataset.sec = id; b.onclick = () => render(id); nav.appendChild(b); }
     }
-    const close = el('button', 'cc-close', 'Fermer'); close.onclick = closeSettings; nav.appendChild(close);
+    const close = el('button', 'cc-close', trad('Fermer')); close.onclick = closeSettings; nav.appendChild(close); nav.scrollTop = y;
+  }
+  function openSettings(sec = 'health') {
+    if (ov) { render(sec); return; }
+    ov = el('div', 'cc-overlay');
+    const box = el('div', 'cc-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', trad('Paramètres'));
+    const nav = el('nav', 'cc-nav'); fillNav(nav);
     body = el('div', 'cc-body');
     box.append(nav, body); ov.appendChild(box); document.body.appendChild(ov);
     ov.addEventListener('mousedown', e => { if (e.target === ov) closeSettings(); });
@@ -183,24 +187,24 @@
   const h4 = (box, t) => box.appendChild(el('h4', null, t));
   const note = (box, t) => box.appendChild(el('p', 'cc-note', t));
   const btnEl = (t, fn, cls) => { const b = el('button', cls || null, t); b.onclick = fn; return b; };
-  const twoStep = (t, fn) => { const b = el('button', 'cc-del', t); let armed = false; b.onclick = async () => { if (!armed) { armed = true; b.textContent = 'Confirmer ?'; setTimeout(() => { armed = false; b.textContent = t; }, 3000); return; } await fn(); }; return b; };
-  const act = async (fn, okMsg) => { try { await fn(); if (okMsg) notify(okMsg); } catch (e) { notify('Erreur : ' + cleanErr(e)); } await refresh(); if (typeof refreshPoolKeys === 'function') await refreshPoolKeys(); render(cur); };
+  const twoStep = (t, fn) => { const b = el('button', 'cc-del', t); let armed = false; b.onclick = async () => { if (!armed) { armed = true; b.textContent = trad('Confirmer ?'); setTimeout(() => { armed = false; b.textContent = t; }, 3000); return; } await fn(); }; return b; };
+  const act = async (fn, okMsg) => { try { await fn(); if (okMsg) notify(okMsg); } catch (e) { notify(trad('Erreur : {0}', cleanErr(e))); } await refresh(); if (typeof refreshPoolKeys === 'function') await refreshPoolKeys(); render(cur); };
   // Mode installé / portable : où sont les données, dossier de départ des projets, copie de l'environnement vers une version portable.
   function sectionMode(box, info) {
     const portable = info.mode === 'portable';
-    h3(box, 'Version ' + (portable ? 'portable' : 'installée'));
-    note(box, portable ? 'Tout est rangé dans ' + info.racine + ' : vous pouvez déplacer ou copier ce dossier (application fermée). Vos clés sont dans « Donnees-personnelles » : ne partagez jamais ce dossier.'
-      : 'Le programme et vos données sont séparés : désinstaller ou mettre à jour Rosacorde ne touche pas à vos données.');
-    const l = el('div', 'cc-note', 'Dossier de départ des projets : ' + info.projets), dit = r => { if (r) { l.textContent = 'Dossier de départ des projets : ' + r.dir + ' (au prochain démarrage de Rosacorde)'; } };
-    box.append(l, btnEl('Changer ce dossier…', () => api.dossierProjetsChoisir(false).then(dit).catch(e => notify(cleanErr(e)))), btnEl('Dossier par défaut', () => api.dossierProjetsChoisir(true).then(dit).catch(e => notify(cleanErr(e)))));
-    h3(box, 'Copier mon environnement vers une version portable');
-    note(box, 'Copie vos comptes et clés, vos instances OmniRoute avec leurs connexions, le routage, l’apparence et les réglages. Les discussions, projets et médias ne sont pas copiés. Fermez d’abord la version portable de destination.');
-    const b = btnEl('Choisir le dossier portable…', async () => {
-      if (!(await askConfirm('Copier vos clés API dans une version portable ?\nElles y seront chiffrées, mais la clé de déchiffrement est dans le même dossier : quiconque obtient ce dossier peut les utiliser.', 'Copier mon environnement'))) return;
+    h3(box, portable ? trad('Version portable') : trad('Version installée'));
+    note(box, portable ? trad('Tout est rangé dans {0} : vous pouvez déplacer ou copier ce dossier (application fermée). Vos clés sont dans « Donnees-personnelles » : ne partagez jamais ce dossier.', info.racine)
+      : trad('Le programme et vos données sont séparés : désinstaller ou mettre à jour Rosacordia ne touche pas à vos données.'));
+    const l = el('div', 'cc-note', trad('Dossier de départ des projets : {0}', info.projets)), dit = r => { if (r) { l.textContent = trad('Dossier de départ des projets : {0} (au prochain démarrage de Rosacordia)', r.dir); } };
+    box.append(l, btnEl(trad('Changer ce dossier…'), () => api.dossierProjetsChoisir(false).then(dit).catch(e => notify(cleanErr(e)))), btnEl(trad('Dossier par défaut'), () => api.dossierProjetsChoisir(true).then(dit).catch(e => notify(cleanErr(e)))));
+    h3(box, trad('Copier mon environnement vers une version portable'));
+    note(box, trad('Copie vos comptes et clés, vos instances OmniRoute avec leurs connexions, le routage, l’apparence et les réglages. Les discussions, projets et médias ne sont pas copiés. Fermez d’abord la version portable de destination.'));
+    const b = btnEl(trad('Choisir le dossier portable…'), async () => {
+      if (!(await askConfirm(trad('Copier vos clés API dans une version portable ?\nElles y seront chiffrées, mais la clé de déchiffrement est dans le même dossier : quiconque obtient ce dossier peut les utiliser.'), trad('Copier mon environnement')))) return;
       b.disabled = true;
       try {
         const r = await api.portableExporter({ ...localStorage });
-        if (r) { const ko = r.instances.filter(i => i.erreur); note(box, '✔ Copié dans ' + r.racine + ' : ' + r.cles + ' clé(s), ' + r.instances.length + ' instance(s) OmniRoute, ' + r.reglages + ' réglage(s) de l’interface.' + (r.clesIllisibles ? ' ' + r.clesIllisibles + ' clé(s) illisible(s) non copiée(s).' : '') + (ko.length ? ' À vérifier : ' + ko.map(i => i.nom + ' (' + i.erreur + ')').join(', ') + '.' : '') + (r.misDeCote ? ' Les données déjà présentes ont été mises de côté : ' + r.misDeCote + '.' : '')); }
+        if (r) { const ko = r.instances.filter(i => i.erreur); note(box, trad('✔ Copié dans {0} : {1} clé(s), {2} instance(s) OmniRoute, {3} réglage(s) de l’interface.{4}{5}{6}', r.racine, r.cles, r.instances.length, r.reglages, r.clesIllisibles ? trad(' {0} clé(s) illisible(s) non copiée(s).', r.clesIllisibles) : '', ko.length ? trad(' À vérifier : {0}.', ko.map(i => i.nom + ' (' + i.erreur + ')').join(', ')) : '', r.misDeCote ? trad(' Les données déjà présentes ont été mises de côté : {0}.', r.misDeCote) : '')); }
       } catch (e) { notify(cleanErr(e)); } finally { b.disabled = false; }
     });
     box.appendChild(b);
@@ -536,66 +540,66 @@
 
   const R = {
     health(box) {
-      h3(box, 'Santé du système');
+      h3(box, trad('Santé du système'));
       const h = health();
-      const t = table(['', 'Élément', 'État'], h.items.map(i => { const s = el('span', 'cc-sym', SYM[i.lv]); s.dataset.level = String(i.lv); return [s, i.label.trim(), i.text + (i.hint ? ' — ' + i.hint : '')]; }));
+      const t = table(['', trad('Élément'), trad('État')], h.items.map(i => { const s = el('span', 'cc-sym', SYM[i.lv]); s.dataset.level = String(i.lv); return [s, i.label.trim(), i.text + (i.hint ? ' — ' + i.hint : '')]; }));
       box.appendChild(t);
       const row = el('div', 'cc-row');
-      row.append(btnEl('↻ Revérifier maintenant', async () => { try { if (api.omniCheck) CC.omni = await api.omniCheck(); } catch {} await refresh(); render('health'); }));
-      if (api.omniStart && CC.omni && CC.omni.state !== 'ok') row.append(btnEl('▶ Démarrer OmniRoute', e => startOmni(e.target)));
+      row.append(btnEl(trad('↻ Revérifier maintenant'), async () => { try { if (api.omniCheck) CC.omni = await api.omniCheck(); } catch {} await refresh(); render('health'); }));
+      if (api.omniStart && CC.omni && CC.omni.state !== 'ok') row.append(btnEl(trad('▶ Démarrer OmniRoute'), e => startOmni(e.target)));
       box.appendChild(row);
-      h3(box, 'Lecture du voyant');
-      box.appendChild(table(['Voyant', 'Signification'], [
-        [badge('●', 0), 'Vert : tout fonctionne normalement.'],
-        [badge('●', 1), 'Orange : attention — un élément est en cours de vérification, non testé ou non configuré de façon optimale.'],
-        [badge('▲', 2), 'Triangle orange : avertissement — le travail continue, mais une ressource est dégradée (compte en quota, clé refusée, tâche à reprendre).'],
-        [badge('●', 3), 'Rouge : problème important — une fonction essentielle est indisponible (OmniRoute ne répond pas, aucune clé utilisable).'],
-        [badge('▲', 4), 'Triangle rouge : problème critique — OmniRoute arrêté ou aucune clé : l’agent ne peut pas travailler.']
+      h3(box, trad('Lecture du voyant'));
+      box.appendChild(table([trad('Voyant'), trad('Signification')], [
+        [badge('●', 0), trad('Vert : tout fonctionne normalement.')],
+        [badge('●', 1), trad('Orange : attention — un élément est en cours de vérification, non testé ou non configuré de façon optimale.')],
+        [badge('▲', 2), trad('Triangle orange : avertissement — le travail continue, mais une ressource est dégradée (compte en quota, clé refusée, tâche à reprendre).')],
+        [badge('●', 3), trad('Rouge : problème important — une fonction essentielle est indisponible (OmniRoute ne répond pas, aucune clé utilisable).')],
+        [badge('▲', 4), trad('Triangle rouge : problème critique — OmniRoute arrêté ou aucune clé : l’agent ne peut pas travailler.')]
       ]));
-      h3(box, 'États d’OmniRoute');
-      box.appendChild(table(['État', 'Signification'], [
-        ['arrêté', 'Rien n’écoute sur le port (connexion refusée). Démarrage automatique tenté au lancement de l’application et en cas de panne (3 fois maximum par 10 minutes).'],
-        ['démarré mais indisponible', 'Le port répond, mais /v1/models ne répond pas correctement (délai dépassé ou erreur serveur).'],
-        ['répond, clé refusée', 'OmniRoute fonctionne ; la clé utilisée pour la vérification est refusée ou absente.'],
-        ['fonctionnel', '/v1/models répond normalement (nombre de modèles indiqué).'],
-        ['modèle / fournisseur indisponible', 'Visible dans l’activité de l’agent : le modèle est mis en quarantaine et l’agent passe au modèle, au compte ou au fournisseur suivant, en indiquant la cause.']
+      h3(box, trad('États d’OmniRoute'));
+      box.appendChild(table([trad('État'), trad('Signification')], [
+        [trad('arrêté'), trad('Rien n’écoute sur le port (connexion refusée). Démarrage automatique tenté au lancement de l’application et en cas de panne (3 fois maximum par 10 minutes).')],
+        [trad('démarré mais indisponible'), trad('Le port répond, mais /v1/models ne répond pas correctement (délai dépassé ou erreur serveur).')],
+        [trad('répond, clé refusée'), trad('OmniRoute fonctionne ; la clé utilisée pour la vérification est refusée ou absente.')],
+        [trad('fonctionnel'), trad('/v1/models répond normalement (nombre de modèles indiqué).')],
+        [trad('modèle / fournisseur indisponible'), trad('Visible dans l’activité de l’agent : le modèle est mis en quarantaine et l’agent passe au modèle, au compte ou au fournisseur suivant, en indiquant la cause.')]
       ]));
-      note(box, 'Dernière vérification : ' + (CC.at ? new Date(CC.at).toLocaleTimeString('fr-BE') : '—') + '. Le voyant se met à jour automatiquement.');
+      note(box, trad('Dernière vérification : {0}. Le voyant se met à jour automatiquement.', CC.at ? new Date(CC.at).toLocaleTimeString(trad.regle('fr-BE')) : '—'));
     },
 
     keys(box) {
-      h3(box, 'Comptes et clés API');
-      note(box, 'Les clés sont ' + ((window.SYS || {}).clesDetail || 'chiffrées par Windows (DPAPI, liées à votre session)') + '. Elles ne sont jamais réaffichées. Plusieurs comptes d’un même fournisseur : en cas de quota atteint, de limite de débit ou de clé refusée, l’application passe automatiquement au compte suivant et l’indique dans l’activité. Les limites propres à chaque fournisseur restent applicables : un second compte n’apporte que la capacité réelle de ce compte.');
-      if (!api.keysList) { note(box, 'Fonction indisponible dans cette version (redémarrez l’application).'); return; }
+      h3(box, trad('Comptes et clés API'));
+      note(box, trad('Les clés sont {0}. Elles ne sont jamais réaffichées. Plusieurs comptes d’un même fournisseur : en cas de quota atteint, de limite de débit ou de clé refusée, l’application passe automatiquement au compte suivant et l’indique dans l’activité. Les limites propres à chaque fournisseur restent applicables : un second compte n’apporte que la capacité réelle de ce compte.', (window.SYS || {}).clesDetail || trad('chiffrées par Windows (DPAPI, liées à votre session)')));
+      if (!api.keysList) { note(box, trad('Fonction indisponible dans cette version (redémarrez l’application).')); return; }
       if ($('key') && $('key').value.trim()) {
-        const w = el('div', 'cc-warn'); w.append(el('span', null, '⚠️ Une clé est encore saisie en clair dans « Connexion OmniRoute ». '));
-        w.appendChild(btnEl('La chiffrer maintenant', () => act(async () => { if (!(await migrateLegacyKey())) throw Error('migration impossible'); }, 'Clé chiffrée et ajoutée aux comptes.'))); box.appendChild(w);
+        const w = el('div', 'cc-warn'); w.append(el('span', null, trad('⚠️ Une clé est encore saisie en clair dans « Connexion OmniRoute ». ')));
+        w.appendChild(btnEl(trad('La chiffrer maintenant'), () => act(async () => { if (!(await migrateLegacyKey())) throw Error(trad('migration impossible')); }, trad('Clé chiffrée et ajoutée aux comptes.')))); box.appendChild(w);
       }
       const L = CC.keys || { providers: [], keys: [] };
       for (const p of L.providers) {
         const ks = L.keys.filter(k => k.providerId === p.id);
         box.appendChild(el('h4', null, p.label + ' — ' + p.baseUrl + (p.kind === 'local' ? ' (local)' : ' (distant)')));
-        if (!ks.length) { note(box, p.kind === 'local' ? 'Aucune clé (un serveur local peut fonctionner sans clé).' : 'Aucune clé.'); continue; }
-        box.appendChild(table(['Compte', 'Clé', 'Statut', 'Priorité', 'Dernier usage', 'Dernière erreur', 'Quota connu', ''], ks.map(k => {
+        if (!ks.length) { note(box, p.kind === 'local' ? trad('Aucune clé (un serveur local peut fonctionner sans clé).') : trad('Aucune clé.')); continue; }
+        box.appendChild(table([trad('Compte'), trad('Clé'), trad('Statut'), trad('Priorité'), trad('Dernier usage'), trad('Dernière erreur'), trad('Quota connu'), ''], ks.map(k => {
           const [t, l] = KSTAT[k.status] || [k.status, 'attention'];
           const acts = el('div', 'cc-acts');
           acts.append(
-            btnEl('Tester', async e => { e.target.disabled = true; e.target.textContent = '…'; try { const r = await api.keyTest(k.id); notify(k.account + ' : ' + (r.ok ? 'OK — ' + r.models + ' modèles, ' + r.ms + ' ms' : 'échec — ' + r.error)); } catch (er) { notify('Test : ' + cleanErr(er)); } await refresh(); render('keys'); }),
-            btnEl(k.enabled ? 'Désactiver' : 'Activer', () => act(() => api.keySet(k.id, { enabled: !k.enabled }))),
+            btnEl(trad('Tester'), async e => { e.target.disabled = true; e.target.textContent = '…'; try { const r = await api.keyTest(k.id); notify(k.account + ' : ' + (r.ok ? trad('OK — {0} modèles, {1} ms', r.models, r.ms) : trad('échec — {0}', r.error))); } catch (er) { notify(trad('Test : {0}', cleanErr(er))); } await refresh(); render('keys'); }),
+            btnEl(k.enabled ? trad('Désactiver') : trad('Activer'), () => act(() => api.keySet(k.id, { enabled: !k.enabled }))),
             btnEl('▲', () => act(() => api.keySet(k.id, { priority: Math.max(1, k.priority - 1) })), 'cc-mini'),
             btnEl('▼', () => act(() => api.keySet(k.id, { priority: k.priority + 1 })), 'cc-mini'),
-            btnEl('Note quota', () => { const i = input('ex. 10 000 neurones/jour', 'text', k.quotaNote || ''); const ok = btnEl('OK', () => act(() => api.keySet(k.id, { quotaNote: i.value }))); acts.innerHTML = ''; acts.append(i, ok); i.focus(); }),
-            k.cooldownUntil || k.status === 'invalid' ? btnEl('Lever la pause', () => act(() => api.keySet(k.id, { resetCooldown: true, enabled: true }))) : el('span'),
-            twoStep('Supprimer', () => act(() => api.keyRemove(k.id), 'Clé supprimée.'))
+            btnEl(trad('Note quota'), () => { const i = input('ex. 10 000 neurones/jour', 'text', k.quotaNote || ''); const ok = btnEl('OK', () => act(() => api.keySet(k.id, { quotaNote: i.value }))); acts.innerHTML = ''; acts.append(i, ok); i.focus(); }),
+            k.cooldownUntil || k.status === 'invalid' ? btnEl(trad('Lever la pause'), () => act(() => api.keySet(k.id, { resetCooldown: true, enabled: true }))) : el('span'),
+            twoStep(trad('Supprimer'), () => act(() => api.keyRemove(k.id), trad('Clé supprimée.')))
           );
           return [k.account, k.hint, badge(t, LV[l]), k.priority, fmtTime(k.lastUsedAt), k.lastError ? fmtTime(k.lastErrorAt) + ' — ' + k.lastError.slice(0, 90) : '—', k.quotaNote || '—', acts];
         })));
       }
-      h3(box, 'Ajouter une clé');
+      h3(box, trad('Ajouter une clé'));
       const f = el('div', 'cc-form');
       const sel = el('select'); L.providers.forEach(p => { const o = el('option', null, p.label); o.value = p.id; sel.appendChild(o); });
-      const acc = input('Nom du compte (ex. Compte 2)'), key = input('Clé API', 'password'), pr = input('Priorité (1 = d’abord)', 'number');
-      f.append(sel, acc, key, pr, btnEl('Ajouter', () => act(async () => { await api.keyAdd({ providerId: sel.value, account: acc.value.trim() || undefined, secret: key.value, priority: Number(pr.value) || undefined }); key.value = ''; }, 'Clé ajoutée (chiffrée).')));
+      const acc = input(trad('Nom du compte (ex. Compte 2)')), key = input(trad('Clé API'), 'password'), pr = input(trad('Priorité (1 = d’abord)'), 'number');
+      f.append(sel, acc, key, pr, btnEl(trad('Ajouter'), () => act(async () => { await api.keyAdd({ providerId: sel.value, account: acc.value.trim() || undefined, secret: key.value, priority: Number(pr.value) || undefined }); key.value = ''; }, trad('Clé ajoutée (chiffrée).'))));
       box.appendChild(f);
     },
 
@@ -628,12 +632,12 @@
       // ===== Instances OmniRoute (A, B, C…) — architecture extensible : chaque instance est un fournisseur
       // marqué family:'omniroute' dans le pool, avec son propre port, ses propres clés/comptes et sa propre
       // priorité. Ajouter une instance C, D… ne demande aucune modification de code : seulement « Ajouter ».
-      h4(box, 'Instances OmniRoute');
-      note(box, 'Chaque instance OmniRoute tourne sur son propre port, avec son propre dossier de données et ses propres comptes/clés — jamais partagés entre instances. Chaque instance activée est sondée, démarrée si nécessaire et surveillée indépendamment par l’application : son état réel est affiché ci-dessous (« Disponibilité »). Le sélecteur « Instance » au-dessus de la conversation choisit laquelle le chat utilise.');
+      h4(box, trad('Instances OmniRoute'));
+      note(box, trad('Chaque instance OmniRoute tourne sur son propre port, avec son propre dossier de données et ses propres comptes/clés — jamais partagés entre instances. Chaque instance activée est sondée, démarrée si nécessaire et surveillée indépendamment par l’application : son état réel est affiché ci-dessous (« Disponibilité »). Le sélecteur « Instance » au-dessus de la conversation choisit laquelle le chat utilise.'));
       if (api.keysList) {
         const L = CC.keys || { providers: [], keys: [] };
         const insts = L.providers.filter(p => p.family === 'omniroute').sort((a, b) => String(a.instanceLabel || '').localeCompare(String(b.instanceLabel || '')));
-        if (!insts.length) note(box, 'Aucune instance OmniRoute détectée.');
+        if (!insts.length) note(box, trad('Aucune instance OmniRoute détectée.'));
         for (const p of insts) {
           let port = '—'; try { port = new URL(p.baseUrl).port || '—'; } catch {}
           const ks = L.keys.filter(k => k.providerId === p.id);
@@ -641,24 +645,24 @@
           const card = el('div', 'cc-card');
           const inst = instOf(p.id);                                             // état réel du service de CETTE instance
           const st = typeof instanceStatus === 'function' && inst ? instanceStatus(inst, actives) : null;
-          const title = el('h5', null, 'OmniRoute ' + (p.instanceLabel || '?') + ' — ' + port + (p.builtin ? ' (principale)' : ''));
+          const title = el('h5', null, 'OmniRoute ' + (p.instanceLabel || '?') + ' — ' + port + (p.builtin ? trad(' (principale)') : ''));
           card.appendChild(title);
           const sv = inst && inst.service;
           const rows = [
-            ['URL de base', p.baseUrl],
-            ['Disponibilité', st ? badge(st.text, st.level) : badge('état non fourni (redémarrez l’application)', LV.attention)],
-            ['Comptes/clés', !ks.length ? badge('aucune clé', LV.error) : badge(actives + ' active(s) sur ' + ks.length, actives ? LV.ok : LV.error)]
+            [trad('URL de base'), p.baseUrl],
+            [trad('Disponibilité'), st ? badge(st.text, st.level) : badge(trad('état non fourni (redémarrez l’application)'), LV.attention)],
+            [trad('Comptes/clés'), !ks.length ? badge(trad('aucune clé'), LV.error) : badge(actives + ' active(s) sur ' + ks.length, actives ? LV.ok : LV.error)]
           ];
           if (inst) {
-            rows.push(['Dossier de données', inst.dataDir + (inst.dataDirExists ? '' : ' — pas encore créé')]);
-            if (sv) rows.push(['Dernière vérification', (sv.at ? new Date(sv.at).toLocaleTimeString('fr-BE') : '—') + (sv.status ? ' — HTTP ' + sv.status + ' en ' + sv.ms + ' ms' : '') + (sv.launchedByApp ? ' — lancée par l’application' : '') + (sv.restarts ? ' — ' + sv.restarts + ' relance(s) en 10 min' : '')]);
-            if (sv && !sv.launcherAvailable && !p.builtin && inst.local) rows.push(['Lanceur', 'indisponible' + (sv.lastLaunchError ? ' — ' + sv.lastLaunchError : '')]);
+            rows.push([trad('Dossier de données'), inst.dataDir + (inst.dataDirExists ? '' : trad(' — pas encore créé'))]);
+            if (sv) rows.push([trad('Dernière vérification'), (sv.at ? new Date(sv.at).toLocaleTimeString(trad.regle('fr-BE')) : '—') + (sv.status ? trad(' — HTTP {0} en {1} ms', sv.status, sv.ms) : '') + (sv.launchedByApp ? trad(' — lancée par l’application') : '') + (sv.restarts ? ' — ' + sv.restarts + ' relance(s) en 10 min' : '')]);
+            if (sv && !sv.launcherAvailable && !p.builtin && inst.local) rows.push([trad('Lanceur'), 'indisponible' + (sv.lastLaunchError ? ' — ' + sv.lastLaunchError : '')]);
           }
           card.appendChild(table(['', ''], rows));
           const acts = el('div', 'cc-acts');
           const onToggle = el('input'); onToggle.type = 'checkbox'; onToggle.checked = p.enabled;
           onToggle.onchange = () => act(() => api.providerSet(p.id, { enabled: onToggle.checked }));
-          const labToggle = el('label', 'cc-check'); labToggle.append(onToggle, el('span', null, ' Activée'));
+          const labToggle = el('label', 'cc-check'); labToggle.append(onToggle, el('span', null, trad(' Activée')));
           // Action d'instance (démarrer / arrêter / vérifier) : bouton occupé pendant l'opération, résultat annoncé, page rafraîchie.
           const instAct = (label, busyLabel, fn) => btnEl(label, async e => {
             const b = e.target; b.disabled = true; b.textContent = busyLabel; instBusy = true;
@@ -668,80 +672,80 @@
           });
           acts.append(
             labToggle,
-            el('span', null, ' Priorité ' + p.priority + ' '),
+            el('span', null, trad(' Priorité {0} ', p.priority)),
             btnEl('▲', () => act(() => api.providerMove(p.id, 'up', 'family')), 'cc-mini'),
             btnEl('▼', () => act(() => api.providerMove(p.id, 'down', 'family')), 'cc-mini')
           );
-          if (inst && api.omniInstanceCheck) acts.append(instAct('↻ Vérifier', '…', () => api.omniInstanceCheck(p.id)));
-          if (inst && inst.local && sv && (sv.state === 'stopped' || sv.state === 'unknown') && api.omniInstanceStart) acts.append(instAct('▶ Démarrer', 'Démarrage… (jusqu’à 1 min 30)', () => api.omniInstanceStart(p.id)));
-          if (inst && !p.builtin && inst.local && sv && sv.state !== 'stopped' && api.omniInstanceStop) acts.append(twoStep('■ Arrêter', async () => { instBusy = true; try { const r = await api.omniInstanceStop(p.id); notify('OmniRoute ' + p.instanceLabel + ' : ' + instanceStatus(r, actives).text); } catch (er) { notify('OmniRoute ' + p.instanceLabel + ' : ' + cleanErr(er)); } instBusy = false; await refresh(); if (cur === 'omni') render('omni'); }));
+          if (inst && api.omniInstanceCheck) acts.append(instAct(trad('↻ Vérifier'), '…', () => api.omniInstanceCheck(p.id)));
+          if (inst && inst.local && sv && (sv.state === 'stopped' || sv.state === 'unknown') && api.omniInstanceStart) acts.append(instAct(trad('▶ Démarrer'), trad('Démarrage… (jusqu’à 1 min 30)'), () => api.omniInstanceStart(p.id)));
+          if (inst && !p.builtin && inst.local && sv && sv.state !== 'stopped' && api.omniInstanceStop) acts.append(twoStep(trad('■ Arrêter'), async () => { instBusy = true; try { const r = await api.omniInstanceStop(p.id); notify('OmniRoute ' + p.instanceLabel + ' : ' + instanceStatus(r, actives).text); } catch (er) { notify('OmniRoute ' + p.instanceLabel + ' : ' + cleanErr(er)); } instBusy = false; await refresh(); if (cur === 'omni') render('omni'); }));
           acts.append(
-            btnEl('Tester l’instance', async e => { e.target.disabled = true; e.target.textContent = '…'; try { const r = await api.providerTest(p.id); notify('OmniRoute ' + p.instanceLabel + ' : ' + (r.ok ? 'OK — ' + r.models + ' modèles (' + (r.sample || []).slice(0, 5).join(', ') + ')' : 'échec — ' + r.error)); } catch (er) { notify('Test : ' + cleanErr(er)); } await refresh(); render('omni'); }),
-            p.builtin ? el('span') : twoStep('Supprimer l’instance', () => act(() => api.providerRemove(p.id), 'Instance supprimée.'))
+            btnEl(trad('Tester l’instance'), async e => { e.target.disabled = true; e.target.textContent = '…'; try { const r = await api.providerTest(p.id); notify('OmniRoute ' + p.instanceLabel + ' : ' + (r.ok ? trad('OK — {0} modèles ({1})', r.models, (r.sample || []).slice(0, 5).join(', ')) : trad('échec — {0}', r.error))); } catch (er) { notify(trad('Test : {0}', cleanErr(er))); } await refresh(); render('omni'); }),
+            p.builtin ? el('span') : twoStep(trad('Supprimer l’instance'), () => act(() => api.providerRemove(p.id), trad('Instance supprimée.')))
           );
           card.appendChild(acts);
           if (inst && !p.builtin && inst.local && api.omniInstanceAutostart) {
             const la = el('label', 'cc-check'); const ca = el('input'); ca.type = 'checkbox'; ca.checked = !!inst.autostart;
-            ca.onchange = () => act(() => api.omniInstanceAutostart(p.id, ca.checked), ca.checked ? 'OmniRoute ' + p.instanceLabel + ' : démarrage et relance automatiques activés.' : 'OmniRoute ' + p.instanceLabel + ' : démarrage et relance automatiques désactivés.');
-            la.append(ca, el('span', null, ' Démarrer et relancer cette instance automatiquement (au lancement de l’application et en cas de panne)'));
+            ca.onchange = () => act(() => api.omniInstanceAutostart(p.id, ca.checked), ca.checked ? trad('OmniRoute {0} : démarrage et relance automatiques activés.', p.instanceLabel) : trad('OmniRoute {0} : démarrage et relance automatiques désactivés.', p.instanceLabel));
+            la.append(ca, el('span', null, trad(' Démarrer et relancer cette instance automatiquement (au lancement de l’application et en cas de panne)')));
             card.appendChild(la);
-          } else if (p.builtin) note(card, 'Démarrage et relance automatiques de l’instance principale : voir « Surveillance et démarrage » plus bas.');
+          } else if (p.builtin) note(card, trad('Démarrage et relance automatiques de l’instance principale : voir « Surveillance et démarrage » plus bas.'));
           if (ks.length) {
-            card.appendChild(table(['Compte', 'Clé', 'Statut', 'Priorité', ''], ks.map(k => {
+            card.appendChild(table([trad('Compte'), trad('Clé'), trad('Statut'), trad('Priorité'), ''], ks.map(k => {
               const [t, l] = KSTAT[k.status] || [k.status, 'attention'];
               const kacts = el('div', 'cc-acts');
               kacts.append(
-                btnEl('Tester', async e => { e.target.disabled = true; e.target.textContent = '…'; try { const r = await api.keyTest(k.id); notify(k.account + ' : ' + (r.ok ? 'OK — ' + r.models + ' modèles, ' + r.ms + ' ms' : 'échec — ' + r.error)); } catch (er) { notify('Test : ' + cleanErr(er)); } await refresh(); render('omni'); }),
-                btnEl(k.enabled ? 'Désactiver' : 'Activer', () => act(() => api.keySet(k.id, { enabled: !k.enabled }))),
-                k.cooldownUntil || k.status === 'invalid' ? btnEl('Lever la pause', () => act(() => api.keySet(k.id, { resetCooldown: true, enabled: true }))) : el('span')
+                btnEl(trad('Tester'), async e => { e.target.disabled = true; e.target.textContent = '…'; try { const r = await api.keyTest(k.id); notify(k.account + ' : ' + (r.ok ? trad('OK — {0} modèles, {1} ms', r.models, r.ms) : trad('échec — {0}', r.error))); } catch (er) { notify(trad('Test : {0}', cleanErr(er))); } await refresh(); render('omni'); }),
+                btnEl(k.enabled ? trad('Désactiver') : trad('Activer'), () => act(() => api.keySet(k.id, { enabled: !k.enabled }))),
+                k.cooldownUntil || k.status === 'invalid' ? btnEl(trad('Lever la pause'), () => act(() => api.keySet(k.id, { resetCooldown: true, enabled: true }))) : el('span')
               );
               return [k.account, k.hint, badge(t, LV[l]), k.priority, kacts];
             })));
-          } else note(card, 'Aucune clé pour cette instance — ajoutez-en une ci-dessous.');
-          h4(card, 'Ajouter un compte/clé pour cette instance');
+          } else note(card, trad('Aucune clé pour cette instance — ajoutez-en une ci-dessous.'));
+          h4(card, trad('Ajouter un compte/clé pour cette instance'));
           const kf = el('div', 'cc-form');
-          const kacc = input('Nom du compte (ex. Compte ' + (ks.length + 1) + ')'), kkey = input('Clé API', 'password');
-          kf.append(kacc, kkey, btnEl('Ajouter', () => act(async () => { await api.keyAdd({ providerId: p.id, account: kacc.value.trim() || undefined, secret: kkey.value }); kkey.value = ''; }, 'Clé ajoutée (chiffrée).')));
+          const kacc = input(trad('Nom du compte (ex. Compte {0})', ks.length + 1)), kkey = input(trad('Clé API'), 'password');
+          kf.append(kacc, kkey, btnEl(trad('Ajouter'), () => act(async () => { await api.keyAdd({ providerId: p.id, account: kacc.value.trim() || undefined, secret: kkey.value }); kkey.value = ''; }, trad('Clé ajoutée (chiffrée).'))));
           card.appendChild(kf);
           box.appendChild(card);
         }
       }
-      h4(box, 'Ajouter une instance OmniRoute');
-      note(box, 'Le port proposé continue la série déjà utilisée, mais reste modifiable. L’ajout déclare l’instance ; son dossier de données (' + ((window.SYS || {}).portable ? 'dans Donnees-personnelles/omniroute' : '~/.omniroute-<port>') + ') n’est créé que lorsque vous cliquez « ▶ Démarrer » sur sa carte.');
+      h4(box, trad('Ajouter une instance OmniRoute'));
+      note(box, trad('Le port proposé continue la série déjà utilisée, mais reste modifiable. L’ajout déclare l’instance ; son dossier de données ({0}) n’est créé que lorsque vous cliquez « ▶ Démarrer » sur sa carte.', (window.SYS || {}).portable ? trad('dans Donnees-personnelles/omniroute') : '~/.omniroute-<port>'));
       {
         const nf = el('div', 'cc-form');
-        const portI = input('Port (ex. 20130)', 'number');
-        const labI = input('Repère (facultatif, ex. C — attribué automatiquement sinon)');
-        if (api.omniInstanceNext) api.omniInstanceNext().then(nx => { portI.value = nx.port; labI.placeholder = 'Repère (ex. ' + nx.label + ' — attribué automatiquement sinon)'; }).catch(() => {});
-        nf.append(portI, labI, btnEl('Ajouter l’instance', () => act(async () => { await api.omniInstanceAdd({ port: Number(portI.value) || undefined, label: labI.value.trim() || undefined }); }, 'Instance ajoutée — ajoutez-lui un compte/clé puis testez-la.')));
+        const portI = input(trad('Port (ex. 20130)'), 'number');
+        const labI = input(trad('Repère (facultatif, ex. C — attribué automatiquement sinon)'));
+        if (api.omniInstanceNext) api.omniInstanceNext().then(nx => { portI.value = nx.port; labI.placeholder = trad('Repère (ex. {0} — attribué automatiquement sinon)', nx.label); }).catch(() => {});
+        nf.append(portI, labI, btnEl(trad('Ajouter l’instance'), () => act(async () => { await api.omniInstanceAdd({ port: Number(portI.value) || undefined, label: labI.value.trim() || undefined }); }, trad('Instance ajoutée — ajoutez-lui un compte/clé puis testez-la.'))));
         box.appendChild(nf);
       }
 
       // ===== Fournisseurs GRATUITS SANS COMPTE : connectés par l'application dans chaque instance locale, sans clé ni compte.
       if (api.omniFreeConnect && api.omniFreeStatus) {
-        h4(box, 'Fournisseurs gratuits sans compte (Kilo, OVHcloud, UncloseAI)');
-        note(box, 'Connecte dans les instances locales des services d’IA réellement gratuits qui ne demandent NI compte NI clé (vérifiés le 14/10/2026) : Kilo Gateway (modèles « :free » ; 200 requêtes / heure par adresse IP), OVHcloud AI Endpoints (2 requêtes / minute par IP et par modèle ; Llama 3.3 70B, gpt-oss-120b, Qwen 3.5 397B, Mistral Small, vision Qwen2.5-VL), UncloseAI (un modèle Qwen). Les limites sont par ADRESSE IP : elles sont partagées entre toutes les instances de ce PC. Les demandes passent par ces services : n’y envoyez rien de confidentiel. Vos propres connexions ne sont jamais modifiées ; l’opération utilise le jeton local d’OmniRoute (le même que la commande « omniroute » de ce PC), sans mot de passe.');
+        h4(box, trad('Fournisseurs gratuits sans compte (Kilo, OVHcloud, UncloseAI)'));
+        note(box, trad('Connecte dans les instances locales des services d’IA réellement gratuits qui ne demandent NI compte NI clé (vérifiés le 14/10/2026) : Kilo Gateway (modèles « :free » ; 200 requêtes / heure par adresse IP), OVHcloud AI Endpoints (2 requêtes / minute par IP et par modèle ; Llama 3.3 70B, gpt-oss-120b, Qwen 3.5 397B, Mistral Small, vision Qwen2.5-VL), UncloseAI (un modèle Qwen). Les limites sont par ADRESSE IP : elles sont partagées entre toutes les instances de ce PC. Les demandes passent par ces services : n’y envoyez rien de confidentiel. Vos propres connexions ne sont jamais modifiées ; l’opération utilise le jeton local d’OmniRoute (le même que la commande « omniroute » de ce PC), sans mot de passe.'));
         const fRow = el('div', 'cc-row'), fOut = el('div', 'cc-note'); fOut.style.whiteSpace = 'pre-wrap'; fOut.textContent = (CC.freeLog || []).join('\n');
         const running = () => (CC.instances || []).filter(i => i.local && i.enabled && i.service && i.service.state === 'ok');
-        const showStatus = rows => { if (CC.freeTable) CC.freeTable.remove(); CC.freeTable = table(['Instance', 'Kilo Gateway', 'OVHcloud', 'UncloseAI'], rows); fOut.after(CC.freeTable); };
-        const cell = s => !s ? '—' : !s.connected ? badge('absent', LV.attention) : badge((s.active && s.test === 'active' ? 'actif' : 'à réactiver (' + (s.test || '?') + ')') + (s.own ? '' : ' — vôtre'), s.active && s.test === 'active' ? LV.ok : LV.error);
+        const showStatus = rows => { if (CC.freeTable) CC.freeTable.remove(); CC.freeTable = table([trad('Instance'), trad('Kilo Gateway'), 'OVHcloud', trad('UncloseAI')], rows); fOut.after(CC.freeTable); };
+        const cell = s => !s ? '—' : !s.connected ? badge('absent', LV.attention) : badge((s.active && s.test === 'active' ? 'actif' : trad('à réactiver ({0})', s.test || '?')) + (s.own ? '' : trad(' — vôtre')), s.active && s.test === 'active' ? LV.ok : LV.error);
         fRow.append(
-          btnEl('🔍 État dans les instances', async e => {
+          btnEl(trad('🔍 État dans les instances'), async e => {
             e.target.disabled = true; const rows = [];
             for (const i of running()) { try { const st = await api.omniFreeStatus(i.id); rows.push([i.name, ...['kilo-gateway', 'ovha', 'unca'].map(id => cell(st.find(x => x.id === id)))]); } catch (er) { rows.push([i.name, cleanErr(er), '', '']); } }
-            if (!rows.length) rows.push(['aucune instance locale en marche', '', '', '']);
+            if (!rows.length) rows.push([trad('aucune instance locale en marche'), '', '', '']);
             showStatus(rows); e.target.disabled = false;
           }),
-          twoStep('Connecter sur toutes les instances en marche', async () => {
-            CC.freeLog = ['⏳ Connexion des fournisseurs gratuits…']; fOut.textContent = CC.freeLog.join('\n');
+          twoStep(trad('Connecter sur toutes les instances en marche'), async () => {
+            CC.freeLog = [trad('⏳ Connexion des fournisseurs gratuits…')]; fOut.textContent = CC.freeLog.join('\n');
             for (const i of running()) {
               try {
                 const r = await api.omniFreeConnect(i.id);
-                CC.freeLog.push(i.name + ' : ' + r.results.map(x => x.label + ' ' + x.action + (x.ok ? ' ✔' : ' ✖ ' + x.detail) + (x.models != null ? ' (' + x.models + ' modèles)' : '')).join(' · '));
+                CC.freeLog.push(i.name + ' : ' + r.results.map(x => x.label + ' ' + x.action + (x.ok ? ' ✔' : ' ✖ ' + x.detail) + (x.models != null ? trad(' ({0} modèles)', x.models) : '')).join(' · '));
               } catch (er) { CC.freeLog.push(i.name + ' : ⛔ ' + cleanErr(er)); }
               fOut.textContent = CC.freeLog.join('\n');
             }
-            CC.freeLog.push('✔ Terminé. Les nouveaux modèles apparaissent dans le catalogue de chaque instance (≤ 10 min, ou « ↻ » de la liste des modèles).');
+            CC.freeLog.push(trad('✔ Terminé. Les nouveaux modèles apparaissent dans le catalogue de chaque instance (≤ 10 min, ou « ↻ » de la liste des modèles).'));
             fOut.textContent = CC.freeLog.join('\n');
             try { if (window.refreshOmniNodeNames) await window.refreshOmniNodeNames(); } catch {}
           })
@@ -750,8 +754,8 @@
         if (api.omniFreeAuto) {
           const la = el('label', 'cc-check'), ca = el('input'); ca.type = 'checkbox'; ca.checked = true; ca.disabled = true;
           api.omniFreeAuto().then(s => { ca.checked = !!(s && s.auto); ca.disabled = false; }).catch(() => {});
-          ca.onchange = () => act(() => api.omniFreeAuto(ca.checked), ca.checked ? 'Les nouvelles instances recevront automatiquement les fournisseurs gratuits sans compte (une seule fois).' : 'Connexion automatique des fournisseurs gratuits désactivée.');
-          la.append(ca, el('span', null, ' Connecter automatiquement ces fournisseurs à chaque NOUVELLE instance (une seule fois ; une connexion que vous supprimez n’est jamais recréée)'));
+          ca.onchange = () => act(() => api.omniFreeAuto(ca.checked), ca.checked ? trad('Les nouvelles instances recevront automatiquement les fournisseurs gratuits sans compte (une seule fois).') : trad('Connexion automatique des fournisseurs gratuits désactivée.'));
+          la.append(ca, el('span', null, trad(' Connecter automatiquement ces fournisseurs à chaque NOUVELLE instance (une seule fois ; une connexion que vous supprimez n’est jamais recréée)')));
           box.appendChild(la);
         }
       }
@@ -759,23 +763,23 @@
       // ===== Auto-test RÉEL des 12 scénarios multi-instances (instance-selftest.js) : vraies instances, vraies requêtes.
       if (window.multiInstanceSelfTest) {
         const ST = window.multiInstanceSelfTest;
-        h4(box, 'Test réel du routage multi-instances (12 scénarios, 16 à partir de 3 instances)');
-        note(box, 'Envoie de vraies requêtes très courtes aux instances réelles : A seul, B seul, A + B, sélection manuelle A / B, mode automatique, fallback A → B et B → A, clé désactivée, instance indisponible, modèle invalide, instance redevenue disponible. À partir de 3 instances (C… J) : ordre de priorité à N instances, sélection manuelle de chacune, fallback en chaîne jusqu’à la prochaine instance disponible, retour des instances redémarrées. Le test modifie temporairement l’activation, les priorités, les clés et la sélection, arrête puis redémarre l’instance secondaire, et restaure tout à la fin (2 à 5 minutes). L’instance principale n’est jamais arrêtée.');
+        h4(box, trad('Test réel du routage multi-instances (12 scénarios, 16 à partir de 3 instances)'));
+        note(box, trad('Envoie de vraies requêtes très courtes aux instances réelles : A seul, B seul, A + B, sélection manuelle A / B, mode automatique, fallback A → B et B → A, clé désactivée, instance indisponible, modèle invalide, instance redevenue disponible. À partir de 3 instances (C… J) : ordre de priorité à N instances, sélection manuelle de chacune, fallback en chaîne jusqu’à la prochaine instance disponible, retour des instances redémarrées. Le test modifie temporairement l’activation, les priorités, les clés et la sélection, arrête puis redémarre l’instance secondaire, et restaure tout à la fin (2 à 5 minutes). L’instance principale n’est jamais arrêtée.'));
         const rowS = el('div', 'cc-row');
         const outT = el('div', 'cc-note'); outT.id = 'ccSelfTestOut'; outT.style.whiteSpace = 'pre-wrap'; outT.textContent = (CC.selftestLog || []).join('\n');
-        if (ST.running()) rowS.appendChild(el('span', 'cc-note', '⏳ Test en cours… (ne fermez pas l’application)'));
-        else rowS.appendChild(twoStep('Lancer les tests réels', async () => {
-          CC.selftestLog = ['⏳ Démarrage…']; instBusy = true;
+        if (ST.running()) rowS.appendChild(el('span', 'cc-note', trad('⏳ Test en cours… (ne fermez pas l’application)')));
+        else rowS.appendChild(twoStep(trad('Lancer les tests réels'), async () => {
+          CC.selftestLog = [trad('⏳ Démarrage…')]; instBusy = true;
           const o0 = document.getElementById('ccSelfTestOut'); if (o0) o0.textContent = CC.selftestLog.join('\n');
           try { await ST.run(t => { CC.selftestLog.push(t); const o = document.getElementById('ccSelfTestOut'); if (o) o.textContent = CC.selftestLog.join('\n'); }); }
-          catch (e) { notify('Auto-test : ' + cleanErr(e)); CC.selftestLog.push('⛔ ' + cleanErr(e)); }
+          catch (e) { notify(trad('Auto-test : {0}', cleanErr(e))); CC.selftestLog.push('⛔ ' + cleanErr(e)); }
           instBusy = false; await refresh(); if (cur === 'omni') render('omni');
         }));
         box.append(rowS, outT);
         const rep = ST.last() || CC.selftestLast;
         if (rep && rep.results) {
-          note(box, 'Dernier test : ' + fmtTime(rep.startedAt) + ' — ' + (rep.summary || '') + (rep.instances ? ' — ' + (rep.instances.all ? 'instances testées : ' + rep.instances.all.join(', ') : 'A = ' + rep.instances.A + ', B = ' + rep.instances.B) : ''));
-          box.appendChild(table(['#', 'Scénario', 'Résultat', 'Attendu', 'Constaté'], rep.results.map(r => [r.n, r.title, badge(r.ok ? 'réussi' : 'ÉCHEC', r.ok ? LV.ok : LV.error), r.expected, r.got])));
+          note(box, trad('Dernier test : {0} — {1}{2}', fmtTime(rep.startedAt), rep.summary || '', rep.instances ? ' — ' + (rep.instances.all ? trad('instances testées : {0}', rep.instances.all.join(', ')) : 'A = ' + rep.instances.A + ', B = ' + rep.instances.B) : ''));
+          box.appendChild(table(['#', trad('Scénario'), trad('Résultat'), trad('Attendu'), trad('Constaté')], rep.results.map(r => [r.n, r.title, badge(r.ok ? trad('réussi') : trad('ÉCHEC'), r.ok ? LV.ok : LV.error), r.expected, r.got])));
         } else if (api.selftestLast && !CC.selftestAsked) {
           CC.selftestAsked = true;
           api.selftestLast().then(r => { if (r) { CC.selftestLast = r; if (cur === 'omni' && !instBusy) render('omni'); } }).catch(() => {});
@@ -783,36 +787,36 @@
       }
 
       // Connexion OmniRoute déplacée ici depuis l'écran principal (mission §8) : base URL, clé chiffrée, tests, diagnostic.
-      h4(box, 'Connexion (champ technique — utilisez plutôt le sélecteur « Instance » au-dessus de la conversation)');
-      note(box, 'Base URL et clé API d’OmniRoute, test de la connexion et de Codex. La clé est chiffrée (jamais réaffichée).');
+      h4(box, trad('Connexion (champ technique — utilisez plutôt le sélecteur « Instance » au-dessus de la conversation)'));
+      note(box, trad('Base URL et clé API d’OmniRoute, test de la connexion et de Codex. La clé est chiffrée (jamais réaffichée).'));
       const _host = document.getElementById('omniHost'); if (_host) { _host.hidden = false; box.appendChild(_host); }
-      h4(box, 'Surveillance et démarrage');
+      h4(box, trad('Surveillance et démarrage'));
       const o = CC.omni;
-      if (!o) { note(box, 'Surveillance indisponible dans cette version (redémarrez l’application).'); return; }
+      if (!o) { note(box, trad('Surveillance indisponible dans cette version (redémarrez l’application).')); return; }
       box.appendChild(table(['', ''], [
-        ['État', o.state + (o.detail ? ' — ' + o.detail : '')], ['Réponse', o.status ? 'HTTP ' + o.status + ' en ' + o.ms + ' ms' : '—'],
-        ['Lancé par l’application', o.launchedByApp ? 'oui' : 'non (déjà en marche ou lancé ailleurs)'], ['Relances automatiques (10 min)', o.restarts],
-        ['Lanceur', o.launcherAvailable ? 'disponible (node.exe + OmniRoute, sans fenêtre)' : 'indisponible' + (o.lastLaunchError ? ' — ' + o.lastLaunchError : '')],
-        ['Dernière vérification', o.at ? new Date(o.at).toLocaleTimeString('fr-BE') : '—']
+        [trad('État'), o.state + (o.detail ? ' — ' + o.detail : '')], [trad('Réponse'), o.status ? 'HTTP ' + o.status + ' en ' + o.ms + ' ms' : '—'],
+        [trad('Lancé par l’application'), o.launchedByApp ? 'oui' : trad('non (déjà en marche ou lancé ailleurs)')], [trad('Relances automatiques (10 min)'), o.restarts],
+        [trad('Lanceur'), o.launcherAvailable ? trad('disponible (node.exe + OmniRoute, sans fenêtre)') : 'indisponible' + (o.lastLaunchError ? ' — ' + o.lastLaunchError : '')],
+        [trad('Dernière vérification'), o.at ? new Date(o.at).toLocaleTimeString(trad.regle('fr-BE')) : '—']
       ]));
-      const lab = el('label', 'cc-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!o.autostart; cb.onchange = () => act(() => api.omniAutostart(cb.checked), cb.checked ? 'Démarrage automatique activé.' : 'Démarrage automatique désactivé.');
-      lab.append(cb, el('span', null, ' Démarrer OmniRoute automatiquement (au lancement et en cas de panne)')); box.appendChild(lab);
-      const row = el('div', 'cc-row'); row.append(btnEl('↻ Vérifier', async () => { CC.omni = await api.omniCheck(); render('omni'); }), btnEl('▶ Démarrer maintenant', e => startOmni(e.target))); box.appendChild(row);
-      note(box, 'Si OmniRoute tourne déjà (même lancé en administrateur), l’application ne lance rien. Un OmniRoute lancé en administrateur ne peut pas être relancé par l’application.');
+      const lab = el('label', 'cc-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!o.autostart; cb.onchange = () => act(() => api.omniAutostart(cb.checked), cb.checked ? trad('Démarrage automatique activé.') : trad('Démarrage automatique désactivé.'));
+      lab.append(cb, el('span', null, trad(' Démarrer OmniRoute automatiquement (au lancement et en cas de panne)'))); box.appendChild(lab);
+      const row = el('div', 'cc-row'); row.append(btnEl(trad('↻ Vérifier'), async () => { CC.omni = await api.omniCheck(); render('omni'); }), btnEl(trad('▶ Démarrer maintenant'), e => startOmni(e.target))); box.appendChild(row);
+      note(box, trad('Si OmniRoute tourne déjà (même lancé en administrateur), l’application ne lance rien. Un OmniRoute lancé en administrateur ne peut pas être relancé par l’application.'));
       if (api.omniRestartTest) {
-        box.appendChild(el('h4', null, 'Auto-test de résilience'));
-        note(box, 'Arrête réellement OmniRoute (uniquement le processus reconnu comme OmniRoute) pour simuler une panne, puis vérifie que la surveillance le relance seule (jusqu’à ~1 min). Les conversations en cours peuvent être interrompues pendant ce temps.');
+        box.appendChild(el('h4', null, trad('Auto-test de résilience')));
+        note(box, trad('Arrête réellement OmniRoute (uniquement le processus reconnu comme OmniRoute) pour simuler une panne, puis vérifie que la surveillance le relance seule (jusqu’à ~1 min). Les conversations en cours peuvent être interrompues pendant ce temps.'));
         const out = el('div', 'cc-note'); out.style.whiteSpace = 'pre-wrap'; const rowT = el('div', 'cc-row');
         const lt = o.lastTest; // résultat conservé par le processus principal (survit aux rafraîchissements de l'écran)
-        if (lt && lt.running) rowT.appendChild(el('span', 'cc-note', '⏳ Test en cours… (ne fermez pas l’application)'));
-        else rowT.appendChild(twoStep('Tester la relance automatique', async () => {
-          out.textContent = '⏳ Test en cours… (panne simulée, attente de la relance par la surveillance)';
+        if (lt && lt.running) rowT.appendChild(el('span', 'cc-note', trad('⏳ Test en cours… (ne fermez pas l’application)')));
+        else rowT.appendChild(twoStep(trad('Tester la relance automatique'), async () => {
+          out.textContent = trad('⏳ Test en cours… (panne simulée, attente de la relance par la surveillance)');
           let r; try { r = await api.omniRestartTest(); } catch (e) { r = { ok: false, steps: [], reason: cleanErr(e) }; }
           CC.lastRestartTest = { at: Date.now(), ...r };
           try { await refresh(); } catch {} if (cur === 'omni') render('omni');
         }));
         const show = lt || CC.lastRestartTest;
-        if (show) out.textContent = (show.running ? '⏳ En cours' : show.ok ? '✅ Relance automatique validée' : '❌ Test non concluant : ' + show.reason) + (show.endedAt ? ' (' + new Date(show.endedAt).toLocaleTimeString('fr-BE') + ')' : '') + '\n' + (show.steps || []).map(s => '  ' + (s.ms / 1000).toFixed(1) + ' s — ' + s.text).join('\n');
+        if (show) out.textContent = (show.running ? trad('⏳ En cours') : show.ok ? trad('✅ Relance automatique validée') : trad('❌ Test non concluant : {0}', show.reason)) + (show.endedAt ? ' (' + new Date(show.endedAt).toLocaleTimeString(trad.regle('fr-BE')) + ')' : '') + '\n' + (show.steps || []).map(s => '  ' + (s.ms / 1000).toFixed(1) + ' s — ' + s.text).join('\n');
         box.append(rowT, out);
       }
     },
@@ -915,22 +919,35 @@
     },
 
     general(box) {
-      h3(box, 'Général');
-      note(box, 'L’écran principal reste simple : conversation, saisie, choix du moteur. Tous les réglages détaillés sont rangés ici, par catégorie.');
+      const LG = window.i18n;
+      if (LG && api.langueChoisir) {
+        h3(box, trad('Langue')); const row = el('div', 'cc-row'), sel = el('select'); sel.id = 'langueSel'; sel.setAttribute('aria-label', trad('Langue de l’interface'));
+        for (const l of LG.LANGUES) { const o = el('option', null, l.nom); o.value = l.code; o.lang = l.code; sel.appendChild(o); }
+        sel.value = LG.code(); row.append(el('span', null, trad('Langue de l’interface :') + ' '), sel); box.appendChild(row);
+        sel.onchange = async () => {
+          // Recharger l'interface : mêmes précautions que « Reconnecter » (réponse en cours, discussions éphémères).
+          const choix = sel.value, perdu = (typeof pendingRequests !== 'undefined' && pendingRequests > 0) || (typeof agentRun !== 'undefined' && !!agentRun) || (typeof chats !== 'undefined' && chats.some(c => c.ephemeral && (c.messages || []).length)); // eslint-disable-line no-undef
+          if (perdu && !(await askConfirm(trad('Changer de langue recharge l’interface : la réponse ou la tâche en cours sera interrompue, et les discussions éphémères seront effacées.\nContinuer ?'), trad('Changer de langue')))) { sel.value = LG.code(); return; }
+          try { await api.langueChoisir(choix); location.reload(); } catch (e) { sel.value = LG.code(); notify(trad('Erreur : {0}', cleanErr(e))); }
+        };
+        note(box, trad('Vos discussions, projets et réglages ne changent pas. L’interface se recharge aussitôt.'));
+      }
+      h3(box, trad('Général'));
+      note(box, trad('L’écran principal reste simple : conversation, saisie, choix du moteur. Tous les réglages détaillés sont rangés ici, par catégorie.'));
       let mediaAuto = true; try { mediaAuto = localStorage.getItem('mediaAuto') !== '0'; } catch {}
       const lab = el('label', 'cc-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = mediaAuto;
-      cb.onchange = () => { safeSet('mediaAuto', cb.checked ? '1' : '0'); notify(cb.checked ? 'Détection automatique des demandes d’image activée.' : 'Détection automatique désactivée : utilisez le mode « Image ».'); };
-      lab.append(cb, el('span', null, ' Détecter automatiquement les demandes d’image (« génère une image de… ») et les envoyer aux moteurs image')); box.appendChild(lab);
-      h3(box, 'Disposition des 6 zones');
+      cb.onchange = () => { safeSet('mediaAuto', cb.checked ? '1' : '0'); notify(cb.checked ? trad('Détection automatique des demandes d’image activée.') : trad('Détection automatique désactivée : utilisez le mode « Image ».')); };
+      lab.append(cb, el('span', null, trad(' Détecter automatiquement les demandes d’image (« génère une image de… ») et les envoyer aux moteurs image'))); box.appendChild(lab);
+      h3(box, trad('Disposition des 6 zones'));
       const Z = window.zoneLayout;
-      if (!Z) note(box, 'Gestionnaire de disposition indisponible.');
+      if (!Z) note(box, trad('Gestionnaire de disposition indisponible.'));
       else {
-        const st = Z.get(), pos = ['gauche', 'centre', 'droite'];
-        box.appendChild(table(['Zone', 'Position', 'Module', 'Colonne', 'État'], st.slots.map((m, i) => ['Zone ' + (i + 1), pos[i >> 1] + ' / ' + (i % 2 ? 'bas' : 'haut'), m ? Z.MODS[m].icon + ' ' + Z.MODS[m].title : '— libre —', Math.round(st.colW[i >> 1] * 100) + ' %', st.collapsed[i] ? 'réduite' : 'normale'])));
+        const st = Z.get(), pos = [trad('gauche'), trad('centre'), trad('droite')];
+        box.appendChild(table([trad('Zone'), trad('Position'), trad('Module'), trad('Colonne'), trad('État')], st.slots.map((m, i) => [trad('Zone {0}', i + 1), pos[i >> 1] + ' / ' + (i % 2 ? trad('bas') : trad('haut')), m ? Z.MODS[m].icon + ' ' + Z.MODS[m].title : trad('— libre —'), Math.round(st.colW[i >> 1] * 100) + ' %', st.collapsed[i] ? trad('réduite') : trad('normale')])));
         const row = el('div', 'cc-row');
-        row.append(btnEl('Disposition par défaut', () => { Z.reset(); notify('Disposition par défaut restaurée.'); render('general'); }), btnEl('Plein écran Conversation + Saisie', () => { closeSettings(); Z.combo(); }));
+        row.append(btnEl(trad('Disposition par défaut'), () => { Z.reset(); notify(trad('Disposition par défaut restaurée.')); render('general'); }), btnEl(trad('Plein écran Conversation + Saisie'), () => { closeSettings(); Z.combo(); }));
         box.appendChild(row);
-        note(box, 'Chaque zone a un en-tête : onglets, ＋ ajouter un module, ▁ réduire au minimum, ⛶ plein écran (Échap pour sortir), ✕ masquer. Glissez un en-tête au centre d’une zone pour les échanger, sur un bord pour créer une zone ; faites glisser les séparateurs pour redimensionner (double-clic : parts égales). La disposition est conservée après redémarrage.');
+        note(box, trad('Chaque zone a un en-tête : onglets, ＋ ajouter un module, ▁ réduire au minimum, ⛶ plein écran (Échap pour sortir), ✕ masquer. Glissez un en-tête au centre d’une zone pour les échanger, sur un bord pour créer une zone ; faites glisser les séparateurs pour redimensionner (double-clic : parts égales). La disposition est conservée après redémarrage.'));
       }
     },
 
@@ -1222,7 +1239,7 @@
       box.appendChild(table(['Compte', 'Fournisseur', 'Statut', 'Reprise', 'Utilisations', 'Échecs', 'Note de quota'], L.keys.map(k => {
         const [t, l] = KSTAT[k.status] || [k.status, 'attention'];
         const q = input('ex. 1000 req/jour', 'text', k.quotaNote || ''); q.onchange = () => act(() => api.keySet(k.id, { quotaNote: q.value }), 'Note enregistrée.');
-        return [k.account, pvl(k.providerId), badge(t, LV[l]), k.cooldownUntil ? new Date(k.cooldownUntil).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }) : '—', k.uses || 0, k.failures || 0, q];
+        return [k.account, pvl(k.providerId), badge(t, LV[l]), k.cooldownUntil ? new Date(k.cooldownUntil).toLocaleTimeString(trad.regle('fr-BE'), { hour: '2-digit', minute: '2-digit' }) : '—', k.uses || 0, k.failures || 0, q];
       })));
     },
 
@@ -1343,7 +1360,10 @@
   window.ccRegisterSection = (id, label, fn, { group = 'system', after = null } = {}) => {
     if (!/^[a-z][a-z0-9-]{0,31}$/.test(String(id)) || typeof fn !== 'function') return false;
     if (!SECTIONS.some(s => s[0] === id)) { const i = after ? SECTIONS.findIndex(s => s[0] === after) : -1; if (i >= 0) SECTIONS.splice(i + 1, 0, [id, label]); else SECTIONS.push([id, label]); }
-    SEC_GROUP[id] = group; R[id] = box => fn(box, UI); return true;
+    SEC_GROUP[id] = group; R[id] = box => fn(box, UI);
+    // Paramètres déjà ouverts (premier démarrage sans clé : ouverture avant le chargement des derniers scripts) : la rubrique apparaît aussitôt.
+    const nav = ov && ov.querySelector('.cc-nav'); if (nav) fillNav(nav);
+    return true;
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

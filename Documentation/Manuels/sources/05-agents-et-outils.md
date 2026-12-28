@@ -1,8 +1,8 @@
 # Guide des agents et des outils
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
-Un **agent** est une IA qui ne se contente pas de répondre : elle *agit* par étapes (lire des fichiers, en écrire, lancer un test…) pour atteindre un but que vous avez fixé. Ce guide explique ce que fait celui de Rosacorde, comment le cadrer, et comment garder le contrôle.
+Un **agent** est une IA qui ne se contente pas de répondre : elle *agit* par étapes (lire des fichiers, en écrire, lancer un test…) pour atteindre un but que vous avez fixé. Ce guide explique ce que fait celui de Rosacordia, comment le cadrer, et comment garder le contrôle.
 
 > ⚠️ **Attention.** Un agent peut se tromper. Donnez-lui un dossier de travail limité, des droits adaptés, et relisez ce qu'il produit.
 
@@ -78,7 +78,7 @@ Chaque étape affiche son état : ⏳ en attente, ▶️ en cours, ✅ terminé,
 
 « Crée une vidéo de 4 scènes sur… » produit un scénario, des images, des voix et un montage. Le projet est enregistré après chaque étape : une scène en échec n'arrête plus la vidéo, et **▶ Reprendre la vidéo** relance après une interruption. Sous la vidéo, **🎞️ Scènes** permet de refaire l'image d'une scène, de la remplacer par la vôtre, de réécrire une narration, de régler la durée, les sous-titres et la transition, puis **🎬 Remonter la vidéo**.
 
-> ℹ️ **À savoir.** Il s'agit d'un **montage d'images avec narration**. **Aucune séquence vidéo n'est générée par une IA** dans la version 0.2.0.
+> ℹ️ **À savoir.** Il s'agit d'un **montage d'images avec narration**. **Aucune séquence vidéo n'est générée par une IA** dans la version 0.3.0.
 
 ## 7. Les outils intégrés
 

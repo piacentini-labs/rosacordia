@@ -34,7 +34,7 @@ function build({ N, cat = CAT, ephFor = null, seq = true } = {}) {
   S.ephKeys = pub.providers.map((p, i) => ({ p, i })).filter(x => ephFor ? ephFor(x.i) : false).map(x => ({ id: 'e' + x.p.id, providerId: x.p.id, enabled: true, status: 'ok', purpose: 'ephemeral', noLogVerifiedAt: new Date().toISOString() }));
   S.states = pub.providers.map(p => ({ id: p.id, enabled: true, held: false, autostart: true, local: true, service: { state: 'ok', at: RealDate.now(), models: cat.length } }));
   const els = { base: { get value() { return S.base; }, set value(v) { S.base = v; } }, key: { value: '' }, omniInstance: { options: [], set innerHTML(v) { this.options = []; }, appendChild(o) { this.options.push(o); }, value: '' } };
-  const sb = {
+  const sb = { trad: require(require('path').resolve(SRC, 'i18n.js')).trad,
     console, Date: FD, localStorage: ls, setTimeout, clearTimeout, S, window: { resourceCatalog: rcx, modelRouterLib: RL, instanceRegistry: IR },
     api: { keysList: async () => ({ providers: S.providers.map(p => ({ ...p })), keys: S.keys.map(k => ({ ...k })), ephemeralKeys: S.ephKeys.map(k => ({ ...k })) }), omniInstances: async () => S.states.map(s => JSON.parse(JSON.stringify(s))),
       omniInstanceCheck: async () => {}, omniModels: async () => ({ data: [] }), omniStreamCancel: () => {} },

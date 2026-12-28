@@ -1,8 +1,8 @@
 # Manuel de l'utilisateur
 
-*Version de Rosacorde concernée : 0.2.0 · Dernière mise à jour : 22/12/2026*
+*Version de Rosacordia concernée : 0.3.0 · Dernière mise à jour : 28/12/2026*
 
-Ce manuel décrit chaque zone, chaque bouton et chaque rubrique de réglage de Rosacorde. Il se lit dans l'ordre, ou par rubrique grâce au sommaire et à l'index. Pour une prise en main rapide, commencez par le *Guide de démarrage rapide*.
+Ce manuel décrit chaque zone, chaque bouton et chaque rubrique de réglage de Rosacordia. Il se lit dans l'ordre, ou par rubrique grâce au sommaire et à l'index. Pour une prise en main rapide, commencez par le *Guide de démarrage rapide*.
 
 ## 1. L'écran en bref
 
@@ -130,7 +130,7 @@ Le voyant de la conversation (et **Paramètres › Santé du système**) résume
 
 ## 7. La recherche Internet
 
-Les modèles ne consultent pas Internet eux-mêmes : Rosacorde cherche, **lit** les premières pages et donne leur contenu au modèle, qui cite ses sources [1], [2]… Les adresses locales et privées ne sont jamais lues.
+Les modèles ne consultent pas Internet eux-mêmes : Rosacordia cherche, **lit** les premières pages et donne leur contenu au modèle, qui cite ses sources [1], [2]… Les adresses locales et privées ne sont jamais lues.
 
 - **Paramètres › Recherche Internet** : la case « Recherche Internet activée » et le comportement du bouton 🌐 (automatique pour l'actualité, les demandes explicites et les Modes IA de recherche).
 - Fournisseurs interrogés dans l'ordre : DuckDuckGo, Brave Search (page publique) et Wikipédia, sans clé ; Brave Search avec clé et votre propre instance SearXNG sont facultatifs.
@@ -165,7 +165,7 @@ Ouvrez-les avec ⚙ ou Ctrl + , ; le menu de gauche les range par groupes.
 | **Santé du système** | voyant et vérification de l'état |
 | **Centre de contrôle** | synthèse en lecture seule : instances, tâches, erreurs, mémoire, recherche, sauvegardes |
 | **Démarrage et dépannage** | diagnostic expliqué, avec l'action à faire pour chaque point |
-| **Général** | détection automatique des demandes d'image ; disposition des six zones |
+| **Général** | langue de l'interface ; détection automatique des demandes d'image ; disposition des six zones |
 | **Espaces de travail** | voir § 9 |
 | **Apparence** | voir § 9 |
 | **Apprentissage** | gestion des guides |
@@ -184,20 +184,20 @@ Ouvrez-les avec ⚙ ou Ctrl + , ; le menu de gauche les range par groupes.
 | **Fichiers et permissions** | racine de travail active et dossiers autorisés à l'agent |
 | **Historique et stockage** | où se trouvent discussions, tâches, rapports, médias et projets ; version installée ou portable ; copie de l'environnement (voir § 11) |
 | **Image**, **Audio et voix**, **Pièces jointes et voix** | moteurs d'images, de voix et de transcription |
-| **Vidéo**, **Avatar** | **non intégrés dans la version 0.2.0** (voir l'encadré ci-dessous) |
+| **Vidéo**, **Avatar** | **non intégrés dans la version 0.3.0** (voir l'encadré ci-dessous) |
 | **OmniRoute**, **IA locale** | instances OmniRoute ; serveurs d'IA locaux |
 | **Maintenance** | diagnostic complet et tests automatiques |
 | **Avancé** | emplacement des fichiers de configuration |
 | **Confidentialité et données** | ce qui reste sur l'ordinateur et ce qui part (voir le manuel *Confidentialité et sécurité*) |
-| **À propos de Rosacorde** | version, mode (installée ou portable), système, licence, notice de marque |
+| **À propos de Rosacordia** | version, mode (installée ou portable), système, licence, notice de marque |
 
-> ℹ️ **À savoir : fonctions non disponibles.** La **génération de vidéo par IA** (texte → vidéo) et l'**avatar parlant** ne sont **pas intégrés** dans la version 0.2.0. Rosacorde sait seulement *monter* une vidéo à partir d'images et de narrations (voir le guide *Agents et outils*).
+> ℹ️ **À savoir : fonctions non disponibles.** La **génération de vidéo par IA** (texte → vidéo) et l'**avatar parlant** ne sont **pas intégrés** dans la version 0.3.0. Rosacordia sait seulement *monter* une vidéo à partir d'images et de narrations (voir le guide *Agents et outils*).
 
 ![Le Centre de contrôle](images/param-centre-controle.png)
 
 ## 11. Version installée ou portable
 
-Rosacorde 0.2.0 fonctionne de deux façons. L'écran et les fonctions sont les mêmes ; seul l'emplacement de vos données change. Dans **Paramètres › Historique et stockage**, Rosacorde indique la version ouverte et propose :
+Rosacordia 0.3.0 fonctionne de deux façons. L'écran et les fonctions sont les mêmes ; seul l'emplacement de vos données change. Dans **Paramètres › Historique et stockage**, Rosacordia indique la version ouverte et propose :
 
 | Commande | Effet |
 |---|---|
@@ -213,13 +213,13 @@ Les discussions, projets et médias ne sont **pas** copiés. Si la version porta
 
 ## 12. Les guides intégrés
 
-Le module **Apprentissage** (bouton 📚) contient des guides fournis avec l'application (Débuter, Rosacorde) et vous permet d'**ajouter vos propres documents**.
+Le module **Apprentissage** (bouton 📚) contient des guides fournis avec l'application (Débuter, Rosacordia) et vous permet d'**ajouter vos propres documents**.
 
 ![Le module Apprentissage](images/module-apprentissage.png)
 
 ## 13. À propos
 
-**Paramètres › À propos de Rosacorde** affiche la version, le mode (installée ou portable), le système, la licence (GPL-3.0) et la notice de marque.
+**Paramètres › À propos de Rosacordia** affiche la version, le mode (installée ou portable), le système, la licence (GPL-3.0) et la notice de marque.
 
 ![À propos](images/param-a-propos.png)
 
