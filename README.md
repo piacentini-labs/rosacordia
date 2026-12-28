@@ -43,6 +43,9 @@ Depuis environ deux ans, je travaille sur plusieurs projets logiciels en parall�
 
 Aujourd'hui, il réunit plusieurs fournisseurs et modèles dans un même atelier, que chacun adapte à ses besoins. Il est gratuit et libre.
 
+### Une personne derrière le projet
+Rosacordia est imaginé et dirigé par Jessy Piacentini. Ce projet est le fruit d'environ deux ans de réflexion et de travail, dont plusieurs mois de construction. L'intelligence artificielle a servi d'appui, notamment pour écrire le code et faire les tests. Les idées, les choix et les décisions viennent de son créateur.
+
 **Créateur et concepteur :** Jessy Piacentini · **Éditeur :** Piacentini Labs
 
 ## Fonctions
